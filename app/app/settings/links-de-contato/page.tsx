@@ -14,6 +14,7 @@
  * Gate = admin, o mesmo da rota de escrita (`settings/catalogo` é a vizinha que
  * grava configuração da empresa).
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -25,7 +26,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { PainelDosTiposDeLink } from "./_painel";
 
-export const metadata = { title: "Tipos de link do contato" };
+export const metadata = { title: tituloDaAba("Tipos de link do contato") };
 export const dynamic = "force-dynamic";
 
 export default async function TiposDeLinkPage() {

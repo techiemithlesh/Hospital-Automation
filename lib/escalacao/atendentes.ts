@@ -12,6 +12,7 @@
  * (lib/routing/eligibility) — o mesmo predicado do worker de roteamento; aqui só
  * se junta o roster ao cálculo.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { estaPresente } from "@/lib/atendimento/presenca";
@@ -157,7 +158,7 @@ export async function carregarRosterDeAtendimento(
       capacidade: a?.capacity ?? null,
       capacidadeSemLimite: a?.capacity_unlimited === true,
       onlineAQualquerHora: a?.online_any_time === true,
-      agenda: a?.schedule ?? { timezone: "America/Sao_Paulo", windows: [] },
+      agenda: a?.schedule ?? { timezone: FUSO_PADRAO, windows: [] },
       atualizadoEm: a?.updated_at ?? null,
       cargaAtual: cargaPorUsuario.get(m.user_id) ?? 0,
       // Quem nunca emitiu sinal tem `last_heartbeat_at` null, e o roster diz

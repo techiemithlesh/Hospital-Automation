@@ -31,7 +31,7 @@ import { useContatosNovos } from "@/hooks/metrics/useContatosNovos";
 import type { LinhaDeAnuncio } from "@/lib/metrics/contatos-novos";
 import type { TotaisDaConversao } from "@/lib/metrics/conversao-por-anuncio";
 import type { JanelaDeMetricas } from "@/lib/metrics/periodo-do-desempenho";
-import { formatValorDoNegocio } from "@/lib/money";
+import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 import { ErroDoPainel } from "./ErroDoPainel";
 
 /** A mesma célula de número dos outros quadros: "Rótulo valor" no cartão do celular. */
@@ -121,7 +121,7 @@ export function ContatosNovosPanel({ janela }: Props) {
   const relatorio = data.data;
   const anuncios = relatorio.anuncios ?? [];
   const conversao = relatorio.conversao;
-  const moeda = conversao?.moeda ?? "BRL";
+  const moeda = conversao?.moeda ?? MOEDA_PADRAO;
   const porcentagem = new Intl.NumberFormat(tagDeIdioma, {
     style: "percent",
     maximumFractionDigits: 1,

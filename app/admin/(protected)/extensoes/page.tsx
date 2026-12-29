@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -38,7 +39,7 @@ function motivoDeSuspensao(artefato: unknown): MotivoDeSuspensao | null {
   return r.reason === "host_api_unsupported" ? "faixa" : "outro";
 }
 
-export const metadata = { title: "Extensões da instalação" };
+export const metadata = { title: tituloDaAba("Extensões da instalação") };
 export const dynamic = "force-dynamic";
 
 /**

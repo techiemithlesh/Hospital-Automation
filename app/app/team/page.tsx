@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -17,7 +18,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Equipe" };
+export const metadata: Metadata = { title: tituloDaAba("Equipe") };
 
 /**
  * As abas são endereçáveis, e isso não é conveniência.

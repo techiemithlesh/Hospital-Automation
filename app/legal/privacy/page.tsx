@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -8,7 +9,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Política de Privacidade" };
+export const metadata: Metadata = { title: tituloDaAba("Política de Privacidade") };
 
 export default async function PrivacyPage() {
   const op = await resolverOperador();

@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { format } from "date-fns";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -43,7 +44,7 @@ import { MudarStatus } from "./_status";
  * bom: a tela oferece exatamente o que a action aceita, sem cópia da régua.
  */
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ouvidoria" };
+export const metadata: Metadata = { title: tituloDaAba("Ouvidoria") };
 
 const CANAL_ROTULO: Record<CanalDaOuvidoria, string> = {
   whatsapp: "WhatsApp",

@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
@@ -12,7 +13,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { PainelDeConfiguracao } from "./_form";
 
-export const metadata = { title: "Configuração da instalação" };
+export const metadata = { title: tituloDaAba("Configuração da instalação") };
 export const dynamic = "force-dynamic";
 
 /**

@@ -26,6 +26,8 @@ export default defineConfig({
     testTimeout: 15_000,
     setupFiles: ["./tests/setup/vitest.setup.ts"],
     globals: true,
+    // A suíte do upstream descreve o Brasil; os casos da Índia declaram "IN" (ver lib/pais/instalacao.ts).
+    env: { NEXT_PUBLIC_PAIS_DA_INSTALACAO: "BR" },
     coverage: { provider: "v8", reporter: ["text", "html"] },
     // tests/journeys/** roda no Playwright (jornada de baseline dos canais), igual
     // a tests/e2e/**: sem excluir, o include default do vitest o pegaria e o

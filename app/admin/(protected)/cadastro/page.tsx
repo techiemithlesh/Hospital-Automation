@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
@@ -9,7 +10,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { FormularioDeCadastro } from "./_form";
 import { PedidosPendentes } from "./_pedidos";
 
-export const metadata = { title: "Cadastro na instalação" };
+export const metadata = { title: tituloDaAba("Cadastro na instalação") };
 export const dynamic = "force-dynamic";
 
 /**

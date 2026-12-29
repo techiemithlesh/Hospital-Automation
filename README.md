@@ -1,83 +1,110 @@
 <div align="center">
 
-🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
+🇬🇧 English · [🇧🇷 Português (original)](README.pt-BR.md) · [🇪🇸 Español (original)](README.es.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
-  <img src="docs/brand/deskcomm-logo.svg" alt="Deskcomm CRM" width="420">
-</picture>
+# Medbandhu CRM
 
-# 🛠️ DeskcommCRM — o Sistema Operacional de Vendas com IA, open source, pro WhatsApp
-
-**Agentes de IA que atendem, qualificam e vendem no WhatsApp — dentro de um CRM open source rodando no seu servidor.**
-**Sem mensalidade, sem feature travada, seus dados com você. A alternativa aberta a Kommo, Octadesk e Intercom.**
-
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres%2BAuth%2BStorage-3ecf8e?logo=supabase)](https://supabase.com)
-[![Self-hosted](https://img.shields.io/badge/self--hosted-1%20comando-orange)](hostgator-setup-kit/)
-[![CI](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml/badge.svg)](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/melgarafael)
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-343-orange.svg?style=flat-square)](#contributors-)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
-[**⚡ Instalar**](#-instalar-na-sua-vps-o-caminho-principal) · [**📖 Curso visual**](https://deskcomm.com.br/curso) · [**🔄 Atualizar**](#-atualizar) · [**🧭 Visão**](VISION.md) · [**🏗️ Arquitetura**](ARCHITECTURE.md) · [**🤝 Contribuir**](CONTRIBUTING.md) · [**🗺️ Roadmap**](#%EF%B8%8F-roadmap)
-
-<img src="docs/assets/demo-deskcomm.gif" alt="Demonstração do DeskcommCRM: agentes de IA, funil de vendas e prospecção" width="800">
-
-⭐ **Se o DeskcommCRM te ajuda, deixe uma estrela:** é o botão **Star**, no topo desta página (com a sua conta do GitHub logada). É grátis, leva um segundo e é o que faz o projeto aparecer para mais gente.
+**WhatsApp inbox, appointments, patient follow-ups and AI agents for clinics, on your own server.**
 
 </div>
 
+Medbandhu CRM is an India edition of the open-source project
+[DeskcommCRM](https://github.com/melgarafael/DeskcommCRM) (MIT license, © 2026 Rafael Melgaço).
+You may use, change and sell it. The original copyright and license text in [`LICENSE`](LICENSE) must stay
+in every copy.
+
+## What it does
+
+| Area | What the clinic gets |
+|---|---|
+| Inbox | All WhatsApp conversations in one place, with internal notes and assignment to staff |
+| Calendar | Appointments, working hours, reminders |
+| Pipelines | Each enquiry as a card that moves by stage, with amounts in ₹ |
+| Contacts | Patient list with tags and history |
+| AI agents | Answer common questions and hand over to a person (needs an AI provider key) |
+| Follow-ups, campaigns, automations | Messages sent by rule |
+| Analytics | Conversations, won and lost deals, team performance |
+
+## What is different from the original
+
+- Default name is Medbandhu; the original logo is not shown.
+- India defaults: `+91` phone numbers, ₹, Asia/Kolkata time zone, English.
+- "Stop" messages are also understood in English, Hinglish, Hindi and Bengali.
+- Installer, guides and app screens are in English.
+
+`NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR` brings back the original Brazilian behaviour. The automated tests use it.
+
+The name, logo and color can be changed on screen in **Admin › Branding** (`/admin/marca`), or with `APP_NAME`
+and `APP_LOGO_URL` in `.env`.
+
+## Try it on this computer
+
+The demo lives in the `DeskcommCRM-local` folder, next to this one, and has made-up patients.
+
+1. Open Docker Desktop and wait until it is running.
+2. Double-click `start-demo.cmd` in that folder.
+3. Open <http://localhost:3177>. The login is in `login.txt`, in the same folder.
+4. To stop, close that window and double-click `stop-demo.cmd`. The data is kept.
+
+The demo does not send real WhatsApp messages and has no AI key.
+
+## Before installing for a client
+
+> ⚠️ **Not ready for a one-command VPS install yet.** `install.sh` and `update.sh` download the **original**
+> project's images, without the Medbandhu changes. Medbandhu needs its own images first. Until then, do not
+> use the install commands below for a client, and do not use **Update now** on screen.
+
+You will need:
+
+1. **VPS**: 2 vCPU, 4 GB of RAM (8 GB if the database is on the same VPS), in or near India.
+2. **Domain**, with an A record pointing to the VPS.
+3. **Supabase** project in the Mumbai region, or the database on the same VPS.
+4. **AI key** from Anthropic, OpenAI or OpenRouter.
+5. **WhatsApp number**. Connecting by QR code is unofficial and WhatsApp can restrict the number; Meta's official
+   API is the safer choice for a clinic's main number.
+
+Not tested yet: real WhatsApp messages, real AI answers and a full VPS install. Patient data is sensitive, so agree
+with the client on who hosts it, who can access it and how backups are kept.
+
+## Guides
+
+| Guide | For |
+|---|---|
+| [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md) | Installing and running on a server |
+| [`docs/SETUP.md`](docs/SETUP.md) | Each key and service, for running the code on a computer |
+
+Most other files in `docs/`, the comments in `.env.example` and the comments in the code are still in Portuguese.
+
 ---
 
-> ### ☁️ Rode este CRM em produção com 1 comando
->
-> O DeskcommCRM foi desenvolvido em **parceria com a HostGator**: o [`hostgator-setup-kit/`](hostgator-setup-kit/)
-> instala o CRM completo (app + WhatsApp + banco) numa VPS com um único comando, e o
-> [runbook de produção](docs/runbooks/waha-hostgator.md) já assume esse ambiente.
->
-> **[👉 Assinar a VPS HostGator com desconto da parceria](https://www.hostgator.com.br/52708-141-3-52.html)** —
-> datacenter em São Paulo, ideal pro WhatsApp rodando 24/7. *(link de afiliado — o projeto recebe uma comissão quando você assina por ele, e sai mais barato)*
->
-> **Ainda não tem servidor?** Rode isto **no seu computador** (macOS, Linux ou WSL). Ele diz
-> qual plano contratar — com os números do runbook, não um "depende" — e te devolve o
-> comando certo pro seu caso:
->
-> ```bash
-> curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/hostgator-setup-kit/comecar.sh | bash
-> ```
->
-> *(prefere ler antes de executar? clone o repo e rode `bash hostgator-setup-kit/comecar.sh` —
-> ele não instala nada sem você confirmar.)*
+# Original project documentation
 
----
+> Everything below comes from DeskcommCRM. The install and update commands here fetch the **original** project,
+> not Medbandhu.
 
-## ⚡ Instalar na sua VPS (o caminho principal)
+## ⚡ Install on your VPS (the main path)
 
-### 1. Entre na sua VPS
+### 1. Connect to your VPS
 
-Abra o **Terminal** no seu computador (no Windows, o **PowerShell**; no Mac ou Linux, o
-**Terminal**) e conecte com o IP e a porta que a hospedagem te mandou por e-mail:
+Open a **Terminal** on your computer (**PowerShell** on Windows; **Terminal** on macOS or Linux)
+and connect using the IP and port your host emailed you:
 
 ```bash
-ssh -p PORTA root@SEU_IP
+ssh -p PORT root@YOUR_IP
 ```
 
-Troque `PORTA` e `SEU_IP` pelos seus. Se a hospedagem não mencionou porta nenhuma, é a padrão
-(22) e você pode omitir: `ssh root@SEU_IP`.
+Replace `PORT` and `YOUR_IP` with yours. If your host never mentioned a port, it's the default
+(22) and you can omit it: `ssh root@YOUR_IP`.
 
-Ele pede a senha. **Ao digitar, não aparece nada na tela — nem asteriscos.** Isso não é
-travamento: é o terminal escondendo a senha. Digite (ou cole) e dê Enter.
+It will ask for your password. **As you type, nothing appears on screen — not even asterisks.**
+That is not a freeze: the terminal is hiding your password. Type (or paste) it and press Enter.
 
-> Na primeira conexão ele pergunta `Are you sure you want to continue connecting?` — responda
-> `yes`. É o servidor se apresentando pela primeira vez.
+> On the first connection it asks `Are you sure you want to continue connecting?` — answer
+> `yes`. That's the server introducing itself for the first time.
 
-### 2. Rode o instalador
+### 2. Run the installer
 
-Já dentro da VPS:
+Once inside the VPS:
 
 ```bash
 git clone https://github.com/melgarafael/DeskcommCRM.git
@@ -85,299 +112,278 @@ cd DeskcommCRM
 bash hostgator-setup-kit/install.sh
 ```
 
-É isso. **Você não instala Node, nem pnpm, nem compila nada** — a imagem do app já vem pronta.
-Se faltar Docker, o instalador pergunta e instala sozinho.
+That's it. **You don't install Node, or pnpm, or compile anything** — the app image is
+prebuilt. If Docker is missing, the installer asks and installs it for you.
 
-### O que você precisa ter em mãos
+### What you need on hand
 
-| Item | Onde conseguir |
+| Item | Where to get it |
 |---|---|
-| **VPS com Docker** | [HostGator](https://www.hostgator.com.br/52708-141-3-52.html) (parceria; link de afiliado) — ou qualquer VPS com Docker. 4 GB de RAM recomendados |
-| **Domínio** | Um registro **A** apontando pro IP da VPS (ex.: `crm.suaempresa.com.br`) |
-| **Banco** | Conta grátis no [supabase.com](https://supabase.com) — 3 chaves + connection string do **Session pooler**. Se o projeto ficar fora do ar parado (`522` ou `PGRST002` por horas), o compute Nano do plano grátis pode não bastar: [veja o runbook](docs/runbooks/custo-e-cota-do-supabase.md#6-quando-o-compute-nano-do-plano-grátis-não-basta). Outro caminho é o [Supabase na mesma VPS](.agents/skills/deskcomm-instalar/references/supabase-local.md), com o `hostgator-setup-kit/install-single-server.sh`: 4 GB de RAM no mínimo, 8 recomendados e uns 40 GB de disco — só para instalação nova |
-| **IA** | Uma chave de **OpenRouter**, **Anthropic** ou **OpenAI** — o instalador pergunta qual você quer |
-| **WhatsApp** | Seu número, conectado por QR code no onboarding (ou o canal oficial da Meta) |
+| **VPS with Docker** | [HostGator](https://www.hostgator.com.br/52708-141-3-52.html) (partnership; affiliate link) — or any VPS with Docker. 4 GB RAM recommended |
+| **Domain** | An **A** record pointing to your VPS IP (e.g. `crm.yourcompany.com`) |
+| **Database** | Free account at [supabase.com](https://supabase.com) — 3 keys + the **Session pooler** connection string. If the project sits down for hours (`522` or `PGRST002`), the free plan's Nano compute may not be enough: [see the runbook](docs/runbooks/custo-e-cota-do-supabase.md#6-quando-o-compute-nano-do-plano-grátis-não-basta). The other path is [Supabase on the same VPS](.agents/skills/deskcomm-instalar/references/supabase-local.md), with `hostgator-setup-kit/install-single-server.sh`: 4 GB of RAM minimum, 8 recommended and about 40 GB of disk — new installs only |
+| **AI** | An **OpenRouter**, **Anthropic** or **OpenAI** key — the installer asks which one you want |
+| **WhatsApp** | Your number, connected via QR code during onboarding (or Meta's official channel) |
 
-O instalador também atende VPS ARM64/aarch64, como a Oracle Ampere A1, e escolhe a imagem
-NOWEB oficial do WAHA compatível com essa arquitetura. Vale para os dois caminhos: com Supabase
-externo e com o Supabase na mesma VPS (as imagens do Supabase self-hosted fixadas pelo kit também
-são publicadas para `linux/arm64`). Nada é compilado na VPS.
+> 💡 **Supabase can be created by the installer itself.** Export a `SUPABASE_ACCESS_TOKEN`
+> before running and it creates the project, waits for the database to become healthy, fetches
+> all 4 credentials and discovers the pooler host by testing a real connection — no copy-paste.
 
-> 💡 **O Supabase pode ser criado pelo próprio instalador.** Exporte um
-> `SUPABASE_ACCESS_TOKEN` antes de rodar e ele cria o projeto, espera o banco ficar saudável,
-> busca as 4 credenciais e descobre o host do pooler testando conexão real — sem copiar e colar.
+### What the installer does for you
 
-### O que o instalador faz por você
+It **only asks for what's yours** (domain, keys, admin password), **validates every answer
+before moving on** — a wrong key is rejected right there, not three steps later — and handles
+the rest:
 
-Ele **pergunta só o que é seu** (domínio, chaves, senha do admin), **valida cada resposta antes
-de seguir** — chave errada ele recusa na hora, não três passos depois — e cuida do resto:
+1. Generates every technical secret itself (you invent no passwords).
+2. Creates the Postgres extensions and applies the full schema (`supabase/baseline.sql`).
+3. Creates the first admin with the email and password you chose.
+4. Brings the whole stack up with **automatic HTTPS** and checks its health at the end.
+5. Installs the **automations cron** (without it, WHEN/IF/THEN rules pile up in the queue) and
+   the **update agent**, which is what makes the "Update now" button exist on screen.
 
-1. Gera todos os segredos técnicos sozinho (você não inventa senha nenhuma).
-2. Cria as extensões do Postgres e aplica o schema completo (`supabase/baseline.sql`).
-3. Cria o primeiro admin com o e-mail e a senha que você escolheu.
-4. Sobe a stack inteira com **HTTPS automático** e confere a saúde no fim.
-5. Instala o **cron das automações** (sem ele, as regras QUANDO/SE/ENTÃO ficam paradas na fila)
-   e o **agente de atualização**, que é o que faz o botão "Atualizar agora" existir na tela.
+**Running it again breaks nothing** — `install.sh` is idempotent: it doesn't duplicate the cron,
+doesn't recreate the user, and resumes where it stopped.
 
-**Rodar de novo não quebra nada** — o `install.sh` é idempotente: não duplica cron, não recria
-usuário, retoma de onde parou.
-
-> **Modo não-interativo:** copie `.env.hostgator.example` para `.env`, preencha e rode
+> **Non-interactive mode:** copy `.env.hostgator.example` to `.env`, fill it in and run
 > `bash hostgator-setup-kit/install.sh --yes`.
 
-### Outra hospedagem? (Hostinger, Coolify, Dokploy, CapRover…)
+### Another host? (Hostinger, Coolify, Dokploy, CapRover…)
 
-Funciona. Se a sua VPS já vem com um **proxy reverso próprio** ocupando as portas 80/443, o
-`install.sh` (o instalador com o banco no Supabase Cloud, este aqui de cima) **detecta isso
-sozinho** e publica o CRM através dele, em vez de tentar subir um Caddy que não caberia. Num
-caso específico — proxy em `--network host`, como faz a Hostinger — ele **pergunta em vez de
-adivinhar**, porque publicar atrás do proxy errado instala "com sucesso" um site mudo.
+With **Supabase Cloud**, `install.sh` detects an existing Traefik reverse proxy on ports 80
+and 443 and publishes the CRM through it. If it finds Traefik using host networking
+(`--network host`), the interactive installer asks you to confirm that it serves your domain.
 
-**Com o banco na mesma VPS (`install-single-server.sh`) a detecção não roda:** sem aviso, ele
-sobe o Caddy do kit, que briga pelas portas com o proxy da hospedagem. Se a sua VPS tem um
-Traefik, declare `REVERSE_PROXY=traefik` e `TRAEFIK_NETWORK` **no próprio comando**, antes de
-rodar — o exemplo pronto está em [`docs/saas/coolify.md`](docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco).
-Detalhes em [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md#vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy).
+With **Supabase on the same VPS**, `install-single-server.sh` defaults to Caddy, which needs
+those same ports. To use your host's Traefik, prefix the installer command with
+`REVERSE_PROXY=traefik`. If Traefik uses a separate Docker network, also set `TRAEFIK_NETWORK`
+to that network's name in the same command. Leave `TRAEFIK_NETWORK` unset for host networking.
+See the [Coolify installation command](docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco)
+and the [kit's reverse proxy guide](hostgator-setup-kit/README.md#vps-with-its-own-proxy-hostinger-coolify-dokploy).
 
-### Primeiro acesso
+### First access
 
-Abra `https://<seu-domínio>` (o cadeado leva ~1 min pra aparecer), entre com o admin, e tenha o
-**Google Authenticator** ou **Authy** à mão *se* você quiser ligar a verificação em duas etapas — ela é **opcional** e fica em Configurações › Segurança; o primeiro login **não** a exige. No onboarding,
-escaneie o QR code com o WhatsApp do seu número.
+Open `https://<your-domain>` (the padlock takes ~1 min to appear), sign in as the admin, and
+have **Google Authenticator** or **Authy** at hand *if* you want to turn on two-step verification — it is **optional** and lives in Settings › Security; the first login does **not** require it. During
+onboarding, scan the QR code with your WhatsApp number.
 
-**Não definiu uma senha?** A senha inicial está no arquivo `.env` da pasta do CRM, em `OWNER_PASSWORD`.
+**Didn't set a password?** Find the initial password under `OWNER_PASSWORD` in the `.env` file in your CRM folder.
 
-> **Já instalou?** Continue no [**curso visual gratuito**](https://deskcomm.com.br/curso):
-> telas reais e indicações de onde clicar para aprender a usar a Inbox, organizar o funil e
-> configurar seus agentes de IA, no seu ritmo.
+### 🤖 Rather have an AI install it for you?
 
-### 🤖 Prefere que uma IA instale pra você?
-
-O repositório traz **guias do assistente** que carregam sozinhos no Claude Code, Codex, Cursor,
-OpenCode ou Antigravity: instalar, montar um cliente por nicho, analisar métricas, afinar o prompt
-do agente e contribuir. Para tê-los em **qualquer pasta** — inclusive antes de clonar, no seu
-computador —, rode uma vez:
+The repository ships **assistant guides** that load on their own in Claude Code, Codex, Cursor,
+OpenCode or Antigravity: install, set up a client per niche, analyze metrics, tune the agent
+prompt and contribute. To have them in **any folder** — including before cloning, on your own
+machine — run once:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/scripts/instalar-guias.sh | bash
 ```
 
-Depois abra uma sessão nova do seu assistente e diga *"quero instalar o CRM na minha VPS"*: pedir o
-assunto em português aciona o guia certo em qualquer um dos cinco. Para chamar um guia pelo nome,
-cada um tem o seu jeito — `/deskcomm-instalar` no Claude Code, no Cursor e no Antigravity;
-`$deskcomm-instalar` no Codex; no OpenCode, peça pelo nome, em linguagem natural.
+Then open a new session of your assistant and say *"I want to install the CRM on my VPS"*: asking
+for the subject in Portuguese triggers the right guide in any of the five. To call a guide by name,
+each one has its own way — `/deskcomm-instalar` in Claude Code, Cursor and Antigravity;
+`$deskcomm-instalar` in Codex; in OpenCode, ask for it by name, in natural language.
 
-Os guias **não** se atualizam sozinhos: rodar o mesmo comando de novo traz a versão nova. Para
-desfazer:
+The guides do **not** update themselves: running the same command again brings the new version. To
+undo:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/scripts/instalar-guias.sh | bash -s -- --remover
 ```
 
-Com o repositório já clonado, os guias vêm dentro dele (`.agents/skills/`) e nem isso é preciso. Se
-você rodou o comando mesmo assim, saiba que no Claude Code o guia instalado vale mais que o do clone
-— e fica na versão do dia em que rodou, até rodar de novo (ou desfazer).
-Também funciona o jeito antigo: jogar só a pasta `hostgator-setup-kit/` no chat do **Claude Code**
-dentro da VPS — ele lê o [`CLAUDE.md`](hostgator-setup-kit/CLAUDE.md) do kit e conduz tudo em português.
+With the repository already cloned, the guides come inside it (`.agents/skills/`) and none of that
+is needed. If you ran the command anyway, know that in Claude Code the installed guide wins over
+the one in the clone — and stays on the version of the day you ran it, until you run it again (or
+undo). The old way still works too: drop just the `hostgator-setup-kit/` folder into the **Claude
+Code** chat inside the VPS — it reads the kit's [`CLAUDE.md`](hostgator-setup-kit/CLAUDE.md) and
+walks you through everything, in Portuguese.
 
 ---
 
-## 🔄 Atualizar
+## 🔄 Updating
 
-Saiu versão nova? Há dois caminhos, e o primeiro **não exige terminal**.
+New version out? There are two paths, and the first one needs no terminal.
 
-### Pela tela (recomendado)
+### From the screen (recommended)
 
-Quando existe versão nova, o rodapé do menu lateral acende **"Nova versão"** — só pro dono do
-servidor, porque avisar quem não pode atualizar é ruído. Clique e você cai em
-**Configurações → Atualização**, que mostra o que muda, faz **backup do banco sozinha** e
-acompanha cada fase (backup → código → banco → no ar) até terminar. Nada de SSH.
+When a new version exists, the sidebar footer lights up **"Nova versão"** — only for the server
+owner, because alerting someone who can't update is noise. Click it and you land on
+**Settings → Update**, which shows what changed, **takes a database backup by itself** and
+follows every phase (backup → code → database → live) to the end. No SSH.
 
-Se a versão nova subir quebrada, o agente **volta pra imagem anterior sozinho** e grava essa
-volta no `.env` — sem isso, o próximo restart traria o app quebrado de novo, em silêncio.
+If the new version comes up broken, the agent **rolls back to the previous image on its own**
+and records that rollback in `.env` — without it, the next restart would silently bring the
+broken app back.
 
-> Por baixo: o app só registra o pedido; quem executa é o agente que o `install.sh` deixou na
-> sua VPS, num cron que confere **a cada 5 minutos**. Sem janela de manutenção configurada, a
-> atualização começa em até 5 minutos depois do clique — com janela, ela espera a madrugada
-> (veja abaixo). Se esse agente estiver fora do ar, a tela avisa **"Atualização automática
-> indisponível"** e mostra o comando abaixo — ela não finge que deu certo.
+> The app records the request. The agent installed on your VPS checks **every 5 minutes** by
+> default. Without a maintenance window, it starts the update at the next check. If the agent
+> is offline, the screen shows **"Automatic update unavailable"** and the terminal command below.
 
-**Janela de manutenção (atualizar de madrugada).** Se você não quer o CRM reiniciando no meio
-do expediente, declare no `.env` da instalação — o mesmo arquivo que o instalador preencheu, na
-raiz do projeto — a hora em que a atualização pode rodar:
+**Schedule an overnight update.** To limit when the agent starts an update requested from the
+screen, set a maintenance window in the installation's `.env` file in the project root.
 
-```bash
-# das 2h às 5h59, de 5 em 5 minutos
+```dotenv
 SYSTEM_UPDATE_WINDOW=*/5 2-5 * * *
-# o fuso em que essa janela é lida (nome IANA)
 SYSTEM_UPDATE_WINDOW_TZ=America/Sao_Paulo
 ```
 
-Comentário sempre em linha própria: o agente lê como valor tudo o que vem depois do `=`, e um
-`# ...` na mesma linha faz a janela ser recusada.
+In this example, the agent can start an update every five minutes from 2:00 a.m. through 5:55 a.m.
+A request made at 10:00 a.m. stays pending. The screen shows the scheduled time and the agent
+starts the update when the window opens at 2:00 a.m. the next day. You only need to request it
+once. Use an IANA time zone name for `SYSTEM_UPDATE_WINDOW_TZ`. The default is `America/Sao_Paulo`.
 
-Com a janela configurada, a atualização **espera a janela**: o clique das 10h não reinicia nada
-na hora, e a tela passa a mostrar **"Atualização agendada para 02h00"**. O pedido fica pendente
-e **não se perde** — ele roda sozinho na próxima abertura da janela, sem precisar clicar de
-novo. O fuso é o de `SYSTEM_UPDATE_WINDOW_TZ` (nome IANA), `America/Sao_Paulo` quando ausente —
-não o fuso do servidor, que numa VPS nova costuma ser UTC. Valor que o agente não entende é
-recusado em voz alta (o aviso vai para o `.update-agent.log`) e a janela fica aberta: a
-atualização executa como antes, para uma linha digitada errada não deixar a instalação sem
-atualizar para sempre.
+Put comments on separate lines in `.env`. An inline comment becomes part of the value. If the
+window is invalid, the agent logs a warning in `.update-agent.log` and proceeds with the request.
 
-### Pelo terminal
+### From the terminal
 
 ```bash
-cd /caminho/do/DeskcommCRM
+cd /path/to/DeskcommCRM
 bash hostgator-setup-kit/update.sh
 ```
 
-O comando faz, nesta ordem: (1) confere se há mesmo versão nova — se não houver, sai na hora;
-(2) **faz backup do banco antes de tocar em qualquer coisa**; (3) baixa o código novo;
-(4) atualiza o banco re-aplicando o `baseline.sql`, que é idempotente e **auto-curativo**
-(conserta sozinho dados bagunçados por versões antigas); (5) puxa a imagem nova do app;
-(6) confere a saúde no fim.
+In order, the command: (1) checks whether there really is a new version — if not, it exits
+immediately; (2) **backs up the database before touching anything**; (3) pulls the new code;
+(4) updates the database by re-applying `baseline.sql`, which is idempotent and **self-healing**
+(it repairs data left inconsistent by older versions); (5) pulls the new app image; (6) checks
+health at the end.
 
-**O alvo é a última versão publicada** (`v1.2.3`), não o topo da `main` — atualizar leva sempre
-a uma versão marcada e descrita no [`CHANGELOG.md`](CHANGELOG.md), nunca a um commit não testado.
-Ele **recusa** voltar pra uma versão anterior à instalada (isso desligaria coisas que você já tem);
-pra isso existe `--force`, de propósito.
+**The target is the latest published release** (`v1.2.3`), not the tip of `main` — updating
+always lands on a tagged version described in [`CHANGELOG.md`](CHANGELOG.md), never on an
+untested commit. It **refuses** to go back to a version older than the installed one (that would
+turn off things you already have); `--force` exists for that, deliberately.
 
-**Coisas normais que você vai ver:** um monte de `already exists` / `multiple primary keys` na
-parte do banco — **é esperado e inofensivo**, são coisas que já existiam. O script filtra esse
-ruído e mostra `✓ banco atualizado`. Se o banco estiver ocupado com o CRM atendendo, ele aplica de
-novo sozinho (até 3 passadas) e conta isso na tela — isso vale a partir da atualização seguinte à
-que instalar esta correção. Se aparecer `⚠ Apareceram avisos no banco que NÃO são os esperados`, aí sim guarde a
-mensagem: o **fim** da saída diz o que fazer em cada caso (repetir com `--force` quando foi o banco
-ocupado, declarar `SUPABASE_DB_ADMIN_URL` quando foi permissão).
+**Normal things you will see:** a pile of `already exists` / `multiple primary keys` during the
+database step — **expected and harmless**, those are things that already existed. The script
+filters that noise and prints `✓ banco atualizado`. If the database is busy with the CRM serving
+customers, it applies again on its own (up to 3 passes) and says so — this holds from the update
+after the one that installs this fix. If you see `⚠ Apareceram avisos no banco que NÃO são os esperados`, that one
+is worth keeping: the **end** of the output tells you what to do in each case (repeat with `--force`
+when the database was busy, declare `SUPABASE_DB_ADMIN_URL` when it was permissions).
 
-**Deu ruim?** Guarde a mensagem e peça ajuda. O `restore.sh` **não** volta o backup por cima do
-banco em uso: ele só restaura num banco vazio (ver [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md)).
-**Quer só diagnosticar?** `bash hostgator-setup-kit/healthcheck.sh`. Ele sai **0 só** quando o app se
-declara saudável (status geral `healthy`) — por isso serve de alarme para cron/monitor.
+**Something went wrong?** Keep the message and ask for help. `restore.sh` does **not** put the
+backup back over the database in use: it only restores into an empty database (see [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md)).
+**Just want a diagnosis?** `bash hostgator-setup-kit/healthcheck.sh`.
 
-> ⚠️ **Numa instalação antiga que ainda não tem o agente da tela**, rode `update.sh` **duas
-> vezes**: a primeira execução ainda é a do script velho (que baixa o novo); a segunda instala
-> o agente e liga o botão.
+> ⚠️ **On an older install that doesn't have the screen agent yet**, run `update.sh` **twice**:
+> the first run is still the old script (which downloads the new one); the second installs the
+> agent and turns the button on.
 
-> ⚠️ **Você troca a imagem por conta própria (Docker Swarm, Portainer, Kubernetes), sem o `update.sh`?**
-> Trocar só a imagem **pula a atualização do banco**. O app sobe, o `/api/v1/health` responde 200 e
-> algumas telas dão **erro 500**, porque falta no banco o que a versão nova usa. A cada versão, antes
-> de subir a imagem nova: faça backup e re-aplique o `supabase/baseline.sql` **da mesma versão da
-> imagem**. Os comandos estão em
-> [Se você troca a imagem por conta própria](docs/ATUALIZANDO.md#se-você-troca-a-imagem-por-conta-própria).
+> ⚠️ **Deploying images directly with Docker Swarm, Portainer, or Kubernetes?** If you skip
+> `update.sh` and only replace the image, the database stays on the old schema. Some screens
+> can return HTTP 500 even when `/api/v1/health` returns 200. Before starting the new image,
+> back up the database, stop the CRM services, and reapply `supabase/baseline.sql` from
+> **the same release as the image**. Follow the
+> [manual update steps and verification commands (in Portuguese)](docs/ATUALIZANDO.md#se-você-troca-a-imagem-por-conta-própria).
 
-Passo a passo em linguagem simples: [`docs/ATUALIZANDO.md`](docs/ATUALIZANDO.md).
+### Other kit commands
 
-### Outros comandos do kit
-
-| Script | Função |
+| Script | What it does |
 |---|---|
-| `install.sh` | Instala tudo (idempotente — pode rodar de novo) |
-| `update.sh` | Atualiza pra versão nova, com backup automático |
-| `backup.sh` | Backup do banco + sessões de WhatsApp |
-| `restore.sh` | Restaura um backup |
-| `reset-password.sh` | Redefine a senha de um usuário |
-| `reset-mfa.sh` | Remove o MFA de quem perdeu o celular |
-| `change-email.sh` | Troca o e-mail de login (o dono criado como `admin@<domínio>`) |
-| `healthcheck.sh` | Diagnóstico de todos os serviços — sai 1 quando o app não está saudável |
+| `install.sh` | Installs everything (idempotent — safe to re-run) |
+| `update.sh` | Updates to a new version, with automatic backup |
+| `backup.sh` | Backs up the database + WhatsApp sessions |
+| `restore.sh` | Restores a backup |
+| `reset-password.sh` | Resets a user's password |
+| `reset-mfa.sh` | Removes MFA for someone who lost their phone |
+| `healthcheck.sh` | Diagnoses every service at once |
 
-> **Backup importa:** o plano grátis do Supabase **não faz backup sozinho**. Vale agendar
-> `backup.sh` no cron diariamente. O `update.sh` já roda um backup antes de cada atualização.
+> **Backups matter:** Supabase's free plan **does not back up on its own**. Schedule `backup.sh`
+> daily via cron. `update.sh` already takes one before every update.
 
-### 🧹 Desinstalar (tirar esta aplicação do Docker)
+### 🧹 Uninstall (take this application out of Docker)
 
-Para parar e apagar **somente os recursos Docker desta instalação**, na raiz do repositório:
+To stop and delete **only the Docker resources of this installation**, from the repository root:
 
 ```bash
 bash desinstalar_docker.sh
 ```
 
-Ele descobre o projeto pelo label que o Docker Compose grava e remove apenas os containers,
-volumes e redes internas **deste** projeto. Outras aplicações do mesmo servidor, imagens,
-cache de build, a rede externa do proxy reverso, o código, o `.env`, os backups e um Supabase
-externo não são tocados.
+It finds the project through the label Docker Compose writes and removes only the containers,
+volumes and internal networks of **this** project. Other applications on the same server, images,
+build cache, the reverse proxy's external network, the code, the `.env`, the backups and an
+external Supabase are left untouched.
 
-O modo interativo mostra quantos recursos encontrou e exige a confirmação
-`REMOVER-<nome-do-projeto>` antes de remover qualquer coisa. Para uma rotina de descarte de
-ambiente, `bash desinstalar_docker.sh --force` pula a pergunta. Use `--project-name NOME`
-só quando a instalação tiver um `COMPOSE_PROJECT_NAME` personalizado que não esteja mais no
-`.env`.
+The interactive mode shows how many resources it found and requires the confirmation
+`REMOVER-<project-name>` before removing anything. For throwing an environment away,
+`bash desinstalar_docker.sh --force` skips the question. Use `--project-name NAME` only when the
+installation has a custom `COMPOSE_PROJECT_NAME` that is no longer in the `.env`.
 
-> **Os volumes vão junto** — inclusive as sessões locais do WhatsApp. Rode `backup.sh` antes se
-> precisar preservá-las.
-
----
-
-## ✨ O que é
-
-**Deskcomm** vem de **Desk** (mesa) + **comm** (comércio): **o comercial de mesa** — toda a operação de vendas do seu negócio numa mesa só, operada por pessoas e agentes de IA juntos.
-
-O projeto nasceu como CRM de e-commerce e a comunidade o levou muito além: hoje roda em **clínicas, imobiliárias, infoprodutos, agências, lojas e prestadores de serviço** — qualquer negócio que vende pelo WhatsApp. O produto acompanhou essa virada e virou um **sistema operacional de vendas**: agentes de IA com RAG por tenant atendem, qualificam, movem leads no funil, disparam automações e sabem a hora de passar pra um humano — com o CRM inteiro exposto via **MCP** pros agentes operarem de verdade. A história completa está em [`VISION.md`](VISION.md).
-
-### Diferenciais
-
-- 🤖 **Agentes de IA que operam o CRM** — RAG por tenant, skills que o agente executa sozinho durante o atendimento, memória da operação, análise de sentimento, handoff IA→humano auditado, IA como assignee de primeira classe e teto de gasto por organização. Não é chatbot decorativo: o agente atende, qualifica e move o funil.
-- 🔁 **Nada morre no silêncio** — follow-up que retoma a conversa esfriada (com tempo adaptativo e gatilhos por etapa do funil), radar do que está em risco de morrer sem resposta, e central de avisos pro que precisa de decisão humana.
-- 🧠 **Agentes que se auto-aprimoram** — conversas resolvidas viram conhecimento novo; a tela de **Evolução da IA** mostra se o agente está melhorando, onde erra e o que falta ensinar; **Propostas** são melhorias que a IA sugere pra si mesma, aplicáveis como versão nova — sempre com gate humano.
-- 🧩 **Multi-nicho por design** — vocabulário configurável por pipeline: lead vira *Cliente*, *Paciente* ou *Comprador*; won vira *Pago*, *Agendado* ou *Fechado*. O mesmo core serve e-commerce (nosso berço, com integração Nuvemshop), clínica, imobiliária ou infoproduto.
-- 💬 **WhatsApp de duas formas** — por **QR code** (WAHA, multi-número, com anti-banimento: throttle + jitter + janela de horário) ou pelo **canal oficial da Meta** (Cloud API, com templates aprovados e sincronizados). Mídia via Storage, STOP detection.
-- 🔀 **Escolha sua IA** — OpenRouter, Anthropic ou OpenAI, decidido na instalação e trocável depois pela tela, **por parte do sistema** (o que conversa não precisa ser o que indexa).
-- 👥 **Governança de atendimento** — RBAC server-side de verdade, atribuição/transferência auditada, fila com rodízio, roteamento automático por intenção e escopo de visualização por papel.
-- 🏢 **Multi-tenant + LGPD by-design** — RLS em toda tabela tenant-aware com teste de isolamento como gate de CI; anonimização preferida sobre delete; audit append-only com retenção 5 anos.
-- 🖥️ **Self-hosted de verdade** — seus dados na sua VPS; instalação e atualização com 1 comando (ou 1 clique); sem versão paga, sem feature travada.
-
-### 🔌 Webhooks & Automações
-
-Todo tenant pode criar **fontes de captação**: um endereço público (`/api/v1/webhooks/in/<token>`) que recebe leads de landing pages, formulários próprios ou ferramentas como Zapier/n8n via POST (JSON ou `application/x-www-form-urlencoded`) e já entra direto no funil/estágio escolhido — sem código, sem integração customizada por tenant. Em cima dessas fontes (e dos outros eventos do CRM — lead mudou de etapa, ganhou tag, chegou mensagem no WhatsApp), o tenant monta **automações**: regras no formato QUANDO/SE/ENTÃO que disparam ações como adicionar tag, mover o lead no funil, atribuir a um atendente, mandar uma mensagem de WhatsApp ou avisar outro sistema via webhook de saída.
-
-Na UI, tudo mora em **Webhooks** na sidebar (visível só pra quem tem papel `manager`/`admin`). A tela tem três abas: **Receber dados** (criar fonte, copiar o endereço/formulário pronto, disparar um lead de teste, ver os últimos recebimentos), **Automações** (montar a regra, que sempre nasce pausada até você revisar e ligar) e **Atividade** (timeline de cada execução, com o resultado de cada ação e reenvio manual quando uma chamada externa falha).
-
-Por baixo, cada evento vira uma linha em `event_log` — nenhum trigger de banco faz chamada HTTP diretamente. Quem drena essa fila é a rota `/api/v1/cron/event-log-drain`, chamada a cada minuto. **O `install.sh`/`update.sh` já configuram esse cron sozinhos** — sem ele, as automações são criadas normalmente mas nunca rodam.
+> **The volumes go with it** — local WhatsApp sessions included. Run `backup.sh` before if you
+> need to keep them.
 
 ---
 
-## 🖥️ O que você opera (as telas)
+## ✨ What is it
 
-| Grupo | Telas |
+**Deskcomm** comes from **Desk** + **comm** (commerce): your entire sales operation on a single desk, run by people and AI agents working together.
+
+The project was born as an e-commerce CRM — and the open-source community took it much further: today it runs in **clinics, real-estate agencies, info-product businesses, agencies, stores and service providers** — any business that sells over WhatsApp. The product followed that shift and became a **sales operating system**: AI agents with per-tenant RAG answer customers, qualify leads, move them through the pipeline, trigger automations and know when to hand off to a human — with the whole CRM exposed via **MCP** so agents can truly operate it. The full story is in [`VISION.md`](VISION.md).
+
+### Why it's different
+
+- 🤖 **AI agents that operate the CRM** — per-tenant RAG, skills the agent executes on its own mid-conversation, operational memory, sentiment analysis, audited AI→human handoff, AI as a first-class assignee and per-org spending caps. Not a decorative chatbot: the agent answers, qualifies and moves the funnel.
+- 🔁 **Nothing dies in silence** — follow-up that revives a cold conversation (with adaptive timing and per-stage triggers), a radar of what's at risk of dying unanswered, and a notice center for what needs a human decision.
+- 🧠 **Self-improving agents** — resolved conversations become new knowledge; the **AI Evolution** screen shows whether the agent is improving, where it fails and what's left to teach; **Proposals** are improvements the AI suggests for itself, applicable as a new version — always human-gated.
+- 🧩 **Multi-niche by design** — configurable vocabulary per pipeline: a lead becomes a *Customer*, *Patient* or *Buyer*; "won" becomes *Paid*, *Booked* or *Closed*. The same core serves e-commerce (our birthplace, with native Nuvemshop integration), clinics, real estate or info-products.
+- 💬 **WhatsApp two ways** — via **QR code** (WAHA, multi-number, with anti-ban: throttle + jitter + time windows) or through **Meta's official channel** (Cloud API, with approved templates kept in sync). Media via Storage, STOP detection.
+- 🔀 **Choose your AI** — OpenRouter, Anthropic or OpenAI, decided at install time and switchable later from the screen, **per part of the system** (whatever talks doesn't have to be whatever indexes).
+- 👥 **Support governance** — real server-side RBAC, audited assignment/transfer, round-robin queue, automatic intent routing and per-role visibility scopes.
+- 🏢 **Multi-tenant + privacy by design (LGPD)** — RLS on every tenant-aware table with an isolation test as a CI gate; anonymization preferred over deletion; append-only audit log with 5-year retention.
+- 🖥️ **Truly self-hosted** — your data on your VPS; install and update with one command (or one click); no paid tier, no gated features.
+
+### 🔌 Webhooks & Automations
+
+Every tenant can create **capture sources**: a public endpoint (`/api/v1/webhooks/in/<token>`) that receives leads from landing pages, custom forms or tools like Zapier/n8n via POST (JSON or `application/x-www-form-urlencoded`) and drops them straight into the chosen pipeline/stage — no code, no per-tenant custom integration. On top of those sources (and the other CRM events — lead changed stage, got a tag, WhatsApp message arrived), tenants build **automations**: WHEN/IF/THEN rules that add tags, move leads, assign agents, send WhatsApp messages or notify external systems via outgoing webhooks.
+
+In the UI everything lives under **Webhooks** in the sidebar (visible only to `manager`/`admin` roles). Three tabs: **Receive data** (create a source, copy the ready-made endpoint/form, fire a test lead, see recent deliveries), **Automations** (build rules, which are always born paused until reviewed and enabled) and **Activity** (a timeline of each run, with per-action results and manual retry when an external webhook call fails).
+
+Under the hood, every event becomes a row in `event_log` — no database trigger ever makes an HTTP call. The `/api/v1/cron/event-log-drain` route drains the queue every minute. **`install.sh`/`update.sh` configure that cron automatically** — without it, automations get created normally but never run.
+
+---
+
+## 🖥️ What you operate (the screens)
+
+| Group | Screens |
 |---|---|
-| **Atendimento** | **Inbox** (conversas de WhatsApp, você e a IA lado a lado) · **Radar** (quem esfriou e ainda está aberto) · **Respostas rápidas** |
-| **CRM** | **Kanban** (onde cada negócio está no funil) · **Contatos** · **Funis** (etapas, vocabulário do negócio e motivos de perda) |
-| **Agente de IA** | **Agentes** · **Follow-ups** · **Roteadores** · **Provedores** e **Credenciais** · **Conhecimento** (RAG) · **Memória** · **Skills** · **Casos** · **Alertas** · **Propostas** · **Execuções** · **Uso e orçamento** |
-| **Canais** | **Conexões** (QR ou canal oficial da Meta, com saúde, reconexão e templates) · **Nuvemshop** · **Webhooks** |
-| **Análise** | **Desempenho** (funil e performance por atendente) · **Evolução da IA** · **Audit Log** |
-| **Organização** | **Equipe** · **Distribuição de atendimento** · **Organização** · **LGPD** · **API Tokens** · **Segurança** (MFA, códigos de recuperação, sessões) · Perfil, Notificações, Billing |
+| **Support** | **Inbox** (WhatsApp conversations, you and the AI side by side) · **Radar** (who went cold and is still open) · **Quick replies** |
+| **CRM** | **Kanban** (where each deal sits in the funnel) · **Contacts** · **Pipelines** (stages, business vocabulary and loss reasons) |
+| **AI Agent** | **Agents** · **Follow-ups** · **Routers** · **Providers** and **Credentials** · **Knowledge** (RAG) · **Memory** · **Skills** · **Cases** · **Alerts** · **Proposals** · **Runs** · **Usage & budget** |
+| **Channels** | **Connections** (QR or Meta's official channel, with health, reconnect and templates) · **Nuvemshop** · **Webhooks** |
+| **Analytics** | **Performance** (funnel and per-agent metrics) · **AI Evolution** · **Audit Log** |
+| **Organization** | **Team** · **Support distribution** · **Organization** · **LGPD** · **API Tokens** · **Security** (MFA, recovery codes, sessions) · Profile, Notifications, Billing |
 
-Toda tela tem porta na navegação — o CI reprova tela que existe mas em que só se chega digitando a URL.
+Every screen has a door in the navigation — CI fails a screen that exists but can only be reached by typing its URL.
 
 ---
 
 ## 🧱 Stack
 
-| Camada | Escolha | Por quê |
+| Layer | Choice | Why |
 |---|---|---|
-| **Frontend** | Next.js 16 App Router (Turbopack) + React 19 + TypeScript 6 estrito | Server Components + Route Handlers no mesmo repo |
-| **Estilo** | Tailwind + shadcn/ui (`new-york`, neutral) | Customizável sem lock-in |
-| **DB** | Supabase (Postgres + RLS + `vector`) | Multi-tenant nativo, embedding pra RAG |
-| **Auth** | Supabase Auth via `@supabase/ssr` | Cookie SameSite=Strict, HttpOnly |
+| **Frontend** | Next.js 16 App Router (Turbopack) + React 19 + strict TypeScript 6 | Server Components + Route Handlers in one repo |
+| **Styling** | Tailwind + shadcn/ui (`new-york`, neutral) | Customizable without lock-in |
+| **DB** | Supabase (Postgres + RLS + `vector`) | Native multi-tenancy, embeddings for RAG |
+| **Auth** | Supabase Auth via `@supabase/ssr` | SameSite=Strict, HttpOnly cookies |
 | **Realtime** | Supabase Realtime | postgres_changes + broadcast |
-| **Storage** | Supabase Storage (URLs assinadas) | Bucket privado `whatsapp-media` |
-| **WhatsApp** | WAHA Plus (engine NOWEB) + Meta Cloud API | QR pra começar rápido; canal oficial pra escala |
-| **Filas** | `event_log` table + workers (cron) | Trigger de banco nunca faz HTTP |
-| **Rate limit** | Upstash Redis (sliding window) | Serverless, free tier suficiente |
-| **AI** | Vercel AI SDK v7 — OpenRouter, Requesty, AI/ML API, Anthropic, OpenAI e Google | Instalador pergunta qual; troca depois pela tela |
-| **Validação** | Zod | Input externo, env, payloads |
-| **Observability** | Sentry (scrub em erro, transação, span e breadcrumb) | Telemetria opt-in no install |
-| **Hospedagem** | VPS com Docker (HostGator/SP na parceria) | App + WhatsApp + workers na sua máquina |
+| **Storage** | Supabase Storage (signed URLs) | Private `whatsapp-media` bucket |
+| **WhatsApp** | WAHA Plus (NOWEB engine) + Meta Cloud API | QR to start fast; official channel to scale |
+| **Queues** | `event_log` table + workers (cron) | A database trigger never makes HTTP calls |
+| **Rate limit** | Upstash Redis (sliding window) | Serverless, free tier is enough |
+| **AI** | Vercel AI SDK v7 — OpenRouter, Requesty, AI/ML API, Anthropic, OpenAI and Google | The installer asks which; switch later from the screen |
+| **Validation** | Zod | External input, env, payloads |
+| **Observability** | Sentry (scrubbed in errors, transactions, spans and breadcrumbs) | Opt-in telemetry at install time |
+| **Hosting** | Any VPS with Docker (HostGator/SP in the partnership) | App + WhatsApp + workers on your own box |
 
-Detalhes: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ---
 
-## 🧑‍💻 Desenvolvimento (só pra contribuir com o código)
+## 🧑‍💻 Development (only to contribute to the code)
 
-> ⚠️ **Se você quer USAR o CRM, não é aqui** — use o [instalador da VPS](#-instalar-na-sua-vps-o-caminho-principal).
-> Esta seção é pra quem vai mexer no código.
+> ⚠️ **If you want to USE the CRM, this is not it** — use the [VPS installer](#-install-on-your-vps-the-main-path).
+> This section is for people who will change the code.
 
 ```bash
 git clone https://github.com/melgarafael/DeskcommCRM.git
@@ -386,18 +392,18 @@ cd DeskcommCRM
 nvm use                     # Node 22
 npm install -g pnpm && pnpm install
 
-cp .env.example .env.local  # guia completo em docs/SETUP.md
+cp .env.example .env.local  # full guide in docs/SETUP.md
 
-docker compose up -d        # WAHA local (opcional em dev sem WhatsApp)
+docker compose up -d        # local WAHA (optional in dev without WhatsApp)
 
-# Schema: aplique o baseline, NÃO as migrations.
-# As migrations 0001-0009 e 0013 são stubs `SELECT 1;` — a cadeia não sobe do zero.
-# O schema real vive no baseline.sql, o mesmo que o install.sh aplica na VPS.
-# `supabase db push` "passa" e deixa o banco vazio.
-supabase link --project-ref <seu-ref>
+# Schema: apply the baseline, NOT the migrations.
+# Migrations 0001-0009 and 0013 are `SELECT 1;` stubs — the chain does not build from zero.
+# The real schema lives in baseline.sql, the same one install.sh applies on the VPS.
+# `supabase db push` "succeeds" and leaves you with an empty database.
+supabase link --project-ref <your-ref>
 
-# Num projeto Supabase NOVO, habilite antes as extensões que o schema usa —
-# sem elas o baseline para em `type public.vector does not exist`.
+# On a NEW Supabase project, first enable the extensions the schema uses —
+# without them the baseline stops at `type public.vector does not exist`.
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c \
   'create extension if not exists vector with schema public;
    create extension if not exists citext with schema public;
@@ -410,134 +416,128 @@ pnpm dev
 
 App: <http://localhost:3000> · Health check: <http://localhost:3000/api/v1/health>
 
-[`docs/SETUP.md`](docs/SETUP.md) é o tutorial completo de **todas as integrações** (Supabase, WAHA, provedores de IA, Upstash, Sentry, Resend, Nuvemshop) — ~60–90 min do zero ao app rodando.
+[`docs/SETUP.md`](docs/SETUP.md) is the complete tutorial for **every integration** (Supabase, WAHA, AI providers, Upstash, Sentry, Resend, Nuvemshop) — ~60–90 min from zero to a running app. 
 
 ---
 
-## 📁 Estrutura
+## 📁 Structure
 
 ```
 DeskcommCRM/
 ├── app/                    # Next.js App Router
-│   ├── (admin)/            # Rotas super-admin (impersonate, tenants)
+│   ├── (admin)/            # super-admin routes (impersonate, tenants)
 │   ├── (public)/           # Login, recovery
-│   ├── app/                # Rotas autenticadas: inbox, radar, kanban, contacts,
+│   ├── app/                # Authenticated routes: inbox, radar, kanban, contacts,
 │   │                       #   connections, ai/*, integrations, metrics, lgpd,
 │   │                       #   audit, team, settings
-│   └── api/v1/             # API REST canônica
+│   └── api/v1/             # Canonical REST API
 ├── components/             # React (ui/, inbox/, kanban/, shell/, ...)
 ├── lib/                    # supabase/, waha/, channels/, ai/, agent-engine/,
 │                           #   api/, routing/, navigation/, env.ts
-├── workers/                # consumers de event_log (IA, RAG, LGPD, mídia, rotinas)
-├── supabase/migrations/    # SQL versionado (+ baseline.sql pro self-host)
+├── workers/                # event_log consumers (AI, RAG, LGPD, media, routines)
+├── supabase/migrations/    # Versioned SQL (+ baseline.sql for self-host)
 ├── tests/{e2e,unit,invariants,shell}/
-├── scripts/                # seeds, qa-waves, manutenção
+├── scripts/                # seeds, qa-waves, maintenance
 ├── docs/                   # PRDs, specs, runbooks, SETUP.md, ATUALIZANDO.md
-└── hostgator-setup-kit/    # instalação e atualização self-host
+└── hostgator-setup-kit/    # self-host install and update
 ```
 
 ---
 
-## 🧪 Testes
+## 🧪 Tests
 
 ```bash
-pnpm typecheck     # tsc --noEmit -p tsconfig.typecheck.json (inclui tests/)
+pnpm typecheck     # tsc --noEmit (strict)
 pnpm lint          # eslint next/core-web-vitals
-pnpm test:unit     # Vitest (NÃO inclui tests/invariants/**)
-pnpm test:db       # Postgres efêmero + baseline install/update + invariantes
-pnpm test:e2e      # Playwright (requer dev server)
+pnpm test:unit     # Vitest (does NOT include tests/invariants/**)
+pnpm test:db       # ephemeral Postgres + baseline install/update + invariants
+pnpm test:e2e      # Playwright (requires dev server)
 ```
 
-**Estes checks são obrigatórios** pra mergear na `main`. A lista abaixo já disse "quatro" e depois "cinco" — **meça, não confie nela**:
+**These checks are required** to merge into `main`. This list has already said "four" and then "five" — **measure, don't trust it**:
 
 ```bash
 gh api repos/melgarafael/DeskcommCRM/branches/main/protection \
   --jq '.required_status_checks.contexts|join(", ")'
-# em 2026-08-14: verify, build-and-size, invariants, e2e, imagens-ok
+# on 2026-08-14: verify, build-and-size, invariants, e2e, imagens-ok
 ```
 
 
-| Check | O que faz |
+| Check | What it does |
 |---|---|
 | `verify` | typecheck + lint + `lint:channels` + `test:unit` + `test:shell` |
-| `invariants` | sobe um Postgres limpo, aplica o `baseline.sql` em modo **install** e depois em modo **update** — as duas passadas com `ON_ERROR_STOP=1`, que é o que torna a segunda uma prova de idempotência e não só um "terminou" —, e roda os invariantes de RBAC, atribuição, escopo, roteamento, follow-up, webhooks e automações |
-| `build-and-size` | `pnpm build` em Node 22 |
-| `e2e` | sobe Supabase local, aplica o `baseline.sql` e roda pelo frontend todas as specs Playwright menos as que `FORA_DO_CI` declara |
-| `imagens-ok` | reprova quando qualquer uma das três imagens Docker (`app`, `worker`, `scheduler`) não constrói — é o artefato que o self-hoster instala |
+| `invariants` | boots a clean Postgres, applies `baseline.sql` in **install** mode (`ON_ERROR_STOP=1`) and then in **update** mode (proving idempotency), and runs the invariants for RBAC, assignment, scoping, routing, follow-up, webhooks and automations |
+| `build-and-size` | `pnpm build` on Node 22 |
+| `e2e` | boots a local Supabase, applies `baseline.sql` and runs through the frontend every Playwright spec except the ones `FORA_DO_CI` declares |
+| `imagens-ok` | fails when any of the three Docker images (`app`, `worker`, `scheduler`) does not build — it is the artifact the self-hoster installs |
 
-Quais specs ficam de fora é pergunta de comando, não de leitura — esta linha já afirmou que a única era `vps-fresh-onboarding`, e desde o PR #983 ela roda no CI:
+Which specs stay out is a question for a command, not for reading — this line used to claim the only one was `vps-fresh-onboarding`, and since PR #983 it runs in CI:
 
 ```bash
 git show origin/main:.github/workflows/e2e.yml | python3 -c "import sys,re; y=sys.stdin.read(); print(sorted({s for _,c in re.findall(r'(FORA_DO_CI):\s*>-\n((?:[ ]{8,}.*\n)+)',y) for s in re.findall(r'[a-z0-9-]+\.spec\.ts',c)}))"
 ```
 
-`vps-fresh-onboarding` segue sendo a **P0** da nossa doutrina de QA visual, porque a instalação fresca é o produto que se vende. Ter gate não dispensa a prova pela tela: gate prova que não regrediu, não que a experiência ficou boa.
+`vps-fresh-onboarding` is still the **P0** of our visual-QA doctrine, because the fresh install is the product we sell. Having a gate does not replace proving it on screen: a gate proves it did not regress, not that the experience is good.
 
-Entre os invariantes está o **teste de isolamento RLS**: cria 2 organizações, simula os claims JWT pelo mesmo caminho `auth.uid()` / `fn_user_org_ids()` que as policies de produção usam, e prova que um usuário da org A enxerga **zero linhas** da org B em `conversations`, `messages`, `contacts` e `crm_leads`. Antes disso, um caso de controle prova que as linhas da org B realmente existem — sem ele, o teste passaria com a tabela vazia.
+Among the invariants is the **RLS isolation test**: it creates 2 organizations, simulates JWT claims through the same `auth.uid()` / `fn_user_org_ids()` path production policies use, and proves a user of org A sees **zero rows** of org B in `conversations`, `messages`, `contacts` and `crm_leads`. A control case first proves org B's rows actually exist — without it, the test would pass against an empty table.
 
 ---
 
-## 📚 Documentação
+## 📚 Documentation
 
-| Doc | O que tem |
+| Doc | What's in it |
 |---|---|
-| [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md) | **Instalação self-host** — o kit, os scripts, as hospedagens com proxy próprio |
-| [`docs/ATUALIZANDO.md`](docs/ATUALIZANDO.md) | **Como atualizar** sua instalação, em linguagem simples |
-| [`VISION.md`](VISION.md) | **Visão e posicionamento** — o que o projeto é, no que acredita e pra onde vai |
-| [`CHANGELOG.md`](CHANGELOG.md) | O que mudou em cada versão — **leia a seção da versão antes de atualizar** |
-| [`docs/SETUP.md`](docs/SETUP.md) | Setup de desenvolvimento, passo a passo de todas as integrações |
-| [`docs/white-label.md`](docs/white-label.md) | **Instalar para clientes** — trocar a marca, uma instalação por cliente vs compartilhada, revenda |
-| [`docs/runbooks/waha-hostgator.md`](docs/runbooks/waha-hostgator.md) | Runbook de WAHA em produção (dimensionamento, recuperação) |
-| [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md) | Deploy em produção |
-| [`CLAUDE.md`](CLAUDE.md) | Convenções não-negociáveis (leitura obrigatória pra contribuir) |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Visão de 1 página da arquitetura |
-| [`docs/index.md`](docs/index.md) | Índice geral da documentação, com a regra de precedência |
-| [`docs/handoffs/`](docs/handoffs/) | Diário dos épicos (`HANDOFF*.md`), com o índice em [`docs/handoffs/README.md`](docs/handoffs/README.md) |
-| [`docs/prd/`](docs/prd/) · [`docs/specs/`](docs/specs/) | PRDs e specs técnicas (schema SQL, payloads, MCP, governança) |
+| [`hostgator-setup-kit/README.md`](hostgator-setup-kit/README.md) | **Self-host installation** — the kit, the scripts, hosts with their own proxy |
+| [`docs/ATUALIZANDO.md`](docs/ATUALIZANDO.md) | **How to update** your installation, in plain language |
+| [`VISION.md`](VISION.md) | **Vision & positioning** — what the project is, what it believes, where it's going |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version — **read your target version's section before updating** |
+| [`docs/SETUP.md`](docs/SETUP.md) | Development setup, step by step, for every integration |
+| [`docs/white-label.en.md`](docs/white-label.en.md) | **Installing for clients** — rebranding, one-install-per-client vs shared, reseller operations |
+| [`docs/runbooks/waha-hostgator.md`](docs/runbooks/waha-hostgator.md) | Production runbook for WAHA (sizing, recovery) |
+| [`CLAUDE.md`](CLAUDE.md) | Non-negotiable conventions (required reading to contribute) |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | One-page architecture overview |
+| [`docs/index.md`](docs/index.md) | Index of all 157 documents, with a precedence rule |
+| [`docs/prd/`](docs/prd/) · [`docs/specs/`](docs/specs/) | PRDs and technical specs (SQL schema, payloads, MCP, governance) |
+
+> Most docs are written in Brazilian Portuguese — our primary community. Translation contributions are very welcome.
 
 ---
 
-## 🤝 Contribuindo
+## 🤝 Contributing
 
-Esse projeto é open source pra comunidade. Toda contribuição é bem-vinda — desde fix de typo em doc até feature nova.
+This project is open source for the community. Every contribution is welcome — from doc typo fixes to new features.
 
-**A forma mais rápida de ajudar não é código:** dê uma estrela no [repositório](https://github.com/melgarafael/DeskcommCRM). Ela faz o projeto aparecer para mais gente na busca do GitHub e mostra que ele já foi útil para alguém.
+**The quickest way to help isn't code:** star the [repository](https://github.com/melgarafael/DeskcommCRM). It helps more people find the project and shows it has already been useful to someone.
 
-**Antes de abrir PR:**
+1. Read [`CLAUDE.md`](CLAUDE.md) (~5 min) — non-negotiable conventions (multi-tenancy, RLS, audit, privacy).
+2. Read [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md) — branch flow, commits.
+3. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-1. Leia [`CLAUDE.md`](CLAUDE.md) (~5 min) — convenções não-negociáveis (multi-tenancy, RLS, audit, LGPD).
-2. Leia [`CONTRIBUTING.md`](CONTRIBUTING.md) — fluxo de branches, commits, epic-executor.
-3. Siga o [Código de Conduta](CODE_OF_CONDUCT.md).
-
-**Fluxo curto:**
+**Short flow:**
 
 ```bash
 git checkout -b feat/short-slug
-# implementa + testes
+# implement + tests
 pnpm typecheck && pnpm lint && pnpm lint:channels && pnpm test:unit && pnpm test:shell && pnpm build
-pnpm test:db   # precisa de Docker — é o job `invariants`, obrigatório no merge
-git commit -m "feat(escopo): descrição"
-# abre PR — o template já traz o checklist de Definition of Done
+pnpm test:db   # needs Docker — this is the `invariants` job, required to merge
+git commit -m "feat(scope): description"
 ```
 
-Essas duas linhas são **tudo o que dá para rodar na sua máquina**, de propósito: rodar só metade e
-descobrir o resto como surpresa vermelha depois de horas de espera é a pior primeira experiência
-que este repositório sabe entregar.
+Those two lines are **everything you can run on your machine**, on purpose: running half of them and discovering the rest as a red surprise after hours of waiting is the worst first experience this repository knows how to deliver.
 
-Dois gates obrigatórios **não** cabem aí e só rodam no CI: o `e2e` (precisa de Supabase local) e
-o `imagens-ok` (constrói as três imagens Docker). Verde na sua máquina não é verde no merge.
+Two required gates do **not** fit there and only run in CI: `e2e` (needs a local Supabase) and `imagens-ok` (builds the three Docker images). Green on your machine is not green at merge time.
 
-**Definition of Done:** typecheck zero, lint zero, testes relevantes verdes, RLS testada se toca tabela tenant-aware, audit log emitido em mutações, migration versionada **+ apêndice no `baseline.sql`** se muda schema (senão a mudança não chega em quem se auto-hospeda). Detalhes em [`CLAUDE.md`](CLAUDE.md#definition-of-done).
+**Definition of Done:** zero typecheck errors, zero lint errors, relevant tests green, RLS tested if a tenant-aware table is touched, audit log emitted on mutations, versioned migration **+ an idempotent appendix in `baseline.sql`** if the schema changes (otherwise the change never reaches self-hosters).
 
 ---
 
 <a id="contributors-"></a>
 
-## 🙌 Quem constrói o DeskcommCRM
+## 🙌 Who builds DeskcommCRM
 
-Obrigado a cada pessoa que já contribuiu, com código, bug bem relatado, ideia, documentação ou tradução. Para entrar nesta lista, veja [como contribuir](CONTRIBUTING.md) ([legenda dos ícones](https://allcontributors.org/docs/en/emoji-key)).
+Thanks to everyone who has contributed code, a well-reported bug, an idea, docs or a translation. To join this list, see [how to contribute](CONTRIBUTING.en.md) ([emoji key](https://allcontributors.org/docs/en/emoji-key)).
 
-Quer apoiar o projeto de outro jeito? [Patrocine no GitHub Sponsors](https://github.com/sponsors/melgarafael).
+Want to support the project another way? [Sponsor it on GitHub Sponsors](https://github.com/sponsors/melgarafael).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -983,131 +983,120 @@ Quer apoiar o projeto de outro jeito? [Patrocine no GitHub Sponsors](https://git
 
 ---
 
-## 🐛 Reportando bugs
+## 🐛 Reporting bugs
 
-Abra uma [issue](https://github.com/melgarafael/DeskcommCRM/issues/new/choose) — o template pede o que precisamos (ambiente, `/api/v1/health`, steps). Rodar `bash hostgator-setup-kit/healthcheck.sh` e colar a saída ajuda muito.
+Open an [issue](https://github.com/melgarafael/DeskcommCRM/issues/new/choose) — the template asks for what we need (environment, `/api/v1/health`, steps). Running `bash hostgator-setup-kit/healthcheck.sh` and pasting the output helps a lot.
 
-Pra **vulnerabilidades de segurança**, **NÃO abra issue pública** — use o [relato privado de vulnerabilidades](https://github.com/melgarafael/DeskcommCRM/security/advisories/new). Detalhes em [`SECURITY.md`](SECURITY.md).
+For **security vulnerabilities**, **do NOT open a public issue** — use [private vulnerability reporting](https://github.com/melgarafael/DeskcommCRM/security/advisories/new). Details in [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## 🗺️ Roadmap
 
-### ✅ Entregue
+### ✅ Shipped
 
-- **Fundação & plataforma** — auth (MFA pra admin), multi-tenancy com RLS + teste de isolamento, RBAC 4 papéis, audit log append-only, onboarding de tenant.
-- **Atendimento WhatsApp** — inbox 3 painéis em tempo real, conexões multi-número por **QR (WAHA)** ou **canal oficial da Meta** (templates aprovados e sincronizados), mídia via Storage, anti-banimento (throttle + jitter + janela de horário), STOP detection.
-- **CRM & pedidos** — kanban com vocabulário configurável por nicho (fractional indexing), gestão de funis pela tela, customer 360, contatos, tags, integração Nuvemshop.
-- **IA nativa** — agentes com RAG por tenant (pgvector), **skills** que o agente executa sozinho, **memória da organização**, roteador de intenção por número, análise de sentimento, handoff IA→humano, teto de gasto por org, MCP server interno.
-- **Escolha de provedor de IA** — OpenRouter, Anthropic ou OpenAI, decidido na instalação e trocável por parte do sistema pela tela.
-- **Follow-up vivo** — retomada de conversa esfriada com tempo adaptativo, gatilhos por etapa do funil e por caso, fila com rodízio, e o Radar do que corre risco de morrer sem resposta.
-- **LGPD** — export e redact via workers, anonimização em cascata, consentimento auditado.
-- **Self-host** — `hostgator-setup-kit` (app + WhatsApp + banco com 1 comando), `baseline.sql` auto-curativo, **atualização pela tela** com backup automático, runbook de produção.
-- **Webhooks & automação** — fontes de captação + regras QUANDO/SE/ENTÃO + gatilhos pra sistemas externos.
-- **Governança de atendimento** — RBAC server-side em toda a API, atribuição e transferência auditadas (IA como assignee de 1ª classe), visualização por papel (RLS) + métricas por atendente, roteamento automático com fila e painel de gestão, e contrato de governança pra agentes de IA externos ([`docs/specs/14`](docs/specs/14-contrato-governanca-agentes-externos.md)).
-- **Operação visível** — motivo da retenção anti-ban traduzido na conversa, central de avisos com severidade, aviso de mensagem presa, controle de proteção de envio (janela/ritmo/teto), capacidades declaradas do agente e propostas do flywheel aplicáveis como versão nova (com gate humano).
+- **Foundation & platform** — auth (MFA for admins), multi-tenancy with RLS + isolation test, 4-role RBAC, append-only audit log, tenant onboarding.
+- **WhatsApp support** — real-time 3-pane inbox, multi-number connections via **QR (WAHA)** or **Meta's official channel** (approved templates kept in sync), media via Storage, anti-ban (throttle + jitter + time windows), STOP detection.
+- **CRM & orders** — kanban with per-niche configurable vocabulary (fractional indexing), pipeline management from the screen, customer 360, contacts, tags, Nuvemshop integration.
+- **Native AI** — agents with per-tenant RAG (pgvector), **skills** the agent runs by itself, **organization memory**, per-number intent router, sentiment analysis, AI→human handoff, per-org spending caps, internal MCP server.
+- **AI provider choice** — OpenRouter, Anthropic or OpenAI, decided at install time and switchable per part of the system from the screen.
+- **Living follow-up** — reviving cold conversations with adaptive timing, per-stage and per-case triggers, round-robin queue, and the Radar of what risks dying unanswered.
+- **Privacy (LGPD)** — export and redact via workers, cascading anonymization, audited consent.
+- **Self-host** — `hostgator-setup-kit` (app + WhatsApp + database with one command), self-healing `baseline.sql`, **updating from the screen** with automatic backup, production runbook.
+- **Webhooks & automation** — capture sources + WHEN/IF/THEN rules + triggers for external systems.
+- **Support governance** — server-side RBAC across the API, audited assignment/transfer (AI as a first-class assignee), per-role visibility (RLS) + per-agent metrics, automatic routing with queue and management panel, and a governance contract for external AI agents ([`docs/specs/14`](docs/specs/14-contrato-governanca-agentes-externos.md)).
+- **Visible operation** — anti-ban hold reasons translated in the conversation, a notice center with severities, stuck-message alerts, send-protection controls (window/pace/cap), declared agent capabilities and flywheel proposals applicable as a new version (human-gated).
 
-### 🔮 Próximo
+### 🔮 Next
 
-- **MCP público** — capabilities do CRM expostas pro ecossistema de agentes: plugue o agente que quiser e ele opera o Deskcomm.
-- **Templates por nicho** — pipelines e vocabulários prontos pra clínica, imobiliária, infoproduto e serviços (e-commerce já entregue).
-- **Integrações** — VTEX e Shopify via adapter pattern (Nuvemshop já entregue).
-- **Identity probabilística** — unificação de contatos entre canais.
+- **Public MCP** — CRM capabilities exposed to the agent ecosystem: plug in any agent and it operates Deskcomm.
+- **Niche templates** — ready-made pipelines and vocabularies for clinics, real estate, info-products and services (e-commerce already shipped).
+- **Integrations** — VTEX and Shopify via the adapter pattern (Nuvemshop already shipped).
+- **Probabilistic identity** — contact unification across channels.
 
 ---
 
-## 💬 Comunidade
+## 💬 Community
 
-- **Comunidade gratuita:** [deskcomm.automatiklabs.com.br](https://deskcomm.automatiklabs.com.br) — dúvidas do dia a dia, o que outras pessoas montaram ("Mostra o teu") e quem implanta para os outros ("Parceria").
-- **Discussões:** [GitHub Discussions](https://github.com/melgarafael/DeskcommCRM/discussions) — pra perguntas, ideias, showcase.
-- **Issues:** [GitHub Issues](https://github.com/melgarafael/DeskcommCRM/issues) — bugs e tasks.
+- **Free community (in Portuguese):** [deskcomm.automatiklabs.com.br](https://deskcomm.automatiklabs.com.br) — day-to-day questions, what other people have built, and people who install it for others.
+- **Discussions:** [GitHub Discussions](https://github.com/melgarafael/DeskcommCRM/discussions)
+- **Issues:** [GitHub Issues](https://github.com/melgarafael/DeskcommCRM/issues)
 - **Instagram:** [@melgarafael](https://www.instagram.com/melgarafael)
 - **YouTube:** [youtube.com/@melgarafael](https://www.youtube.com/@melgarafael)
-- **Grava ou escreve sobre o DeskcommCRM?** Veja o [roteiro, a descrição pronta e as regras](docs/criadores.md).
+- **Making videos or writing about DeskcommCRM?** See the [script, ready-made description and rules](docs/criadores.md) (page in Portuguese).
 
 ---
 
-## 📜 Licença
+## 📜 License
 
-Distribuído sob a licença **MIT** — veja [`LICENSE`](LICENSE). Você pode usar, modificar
-e distribuir livremente, inclusive comercialmente. O software é fornecido **"como está",
-sem garantias** (ver cláusula de isenção no `LICENSE`).
+Distributed under the **MIT** license — see [`LICENSE`](LICENSE). You may use, modify and distribute freely, including commercially. The software is provided **"as is", without warranties**.
 
 ---
 
-## 🛟 Suporte & responsabilidades (self-host)
+## 🛟 Support & responsibilities (self-host)
 
-Este é um projeto **self-host**: cada pessoa roda o CRM na **própria infraestrutura**
-(VPS, banco Supabase e chave de IA próprios). Isso implica:
+This is a **self-hosted** project: each person runs the CRM on their **own infrastructure** (own VPS, Supabase database and AI key). That means:
 
-- **Suporte é comunitário e "as-is".** Dúvidas e bugs entram como
-  [Issues](https://github.com/melgarafael/DeskcommCRM/issues) ou
-  [Discussions](https://github.com/melgarafael/DeskcommCRM/discussions). Não há SLA nem
-  suporte garantido — é open source mantido por boa vontade.
-- **Você é responsável pela sua instalação.** Atualizações não são automáticas (você clica
-  ou roda `update.sh` quando quiser), e manter/backup do seu servidor é com você.
-- **LGPD — atenção:** quem **hospeda** a instância é o **controlador** dos dados pessoais
-  ali tratados (clientes, conversas, pedidos), com as obrigações legais decorrentes. Os
-  mantenedores do projeto **não são** controladores nem operadores da sua instância, e não
-  têm acesso ao seu banco, ao seu WhatsApp nem ao seu storage. A única coisa que pode sair
-  da sua máquina para nós é o relatório de erro descrito abaixo — e só se você deixar. O
-  canal de recados, também descrito abaixo, faz o caminho contrário: o seu sistema baixa um
-  arquivo do GitHub, e esse pedido não chega à equipe.
-- **Telemetria (Sentry):** o `install.sh` **pergunta** durante a instalação e respeita a
-  sua resposta; em modo não-interativo, sem `SENTRY_DSN` definido, a telemetria fica
-  **desligada**. Se você aceitar o Sentry da comunidade, o que é enviado são **relatórios
-  de erro** (stack trace) com CPF, telefone e e-mail substituídos, cabeçalhos sensíveis
-  removidos, e token de webhook/convite redigido da URL — **sem** rastreamento de
-  performance e **sem** replay de sessão contínuo, que ficam em 0 nesse caminho. Vai
-  junto do erro a gravação dos instantes que o antecederam, com texto e mídia mascarados,
-  as mesmas URLs redigidas e nenhuma gravação nas páginas com credencial na URL
-  ([`lib/sentry/replay.ts`](lib/sentry/replay.ts)). Para desligar a
-  qualquer momento: `SENTRY_DSN=off` no `.env`. Para mandar ao **seu** Sentry (aí sim com
-  performance e replay): `SENTRY_DSN=<seu-dsn>`. O que é redigido, e por quê, está em
-  [`lib/sentry/scrub.ts`](lib/sentry/scrub.ts); a resolução do DSN em
-  [`lib/sentry/dsn.ts`](lib/sentry/dsn.ts).
-- **Canal de recados:** a equipe do projeto publica um arquivo de recados: avisos sobre o
-  sistema (correções, falhas de segurança, versões novas) e, separadamente, oportunidades de
-  parceiros, que são conteúdo comercial. Só quem administra o servidor vê; quem atende não
-  vê. Numa instalação com marca própria (nome ou logo trocados), as oportunidades não
-  aparecem. Para baixar o arquivo, seu sistema se conecta ao GitHub, onde o arquivo fica. O
-  GitHub vê o endereço do seu servidor e a hora do pedido — que é a hora em que você abriu o
-  sistema. A equipe que publica os recados não recebe nem isso. O pedido não leva nome,
-  conversa, cliente nem a versão do seu sistema. A busca só acontece quando quem administra
-  abre o sistema. O normal é no máximo uma busca a cada 6 horas; ela sai antes disso 1 hora
-  depois de uma busca que falhou, quando o sistema reinicia e quando você desliga e religa
-  os recados. Ela só começa um dia depois de o sistema mostrar, no
-  topo da tela, o aviso de estreia do canal, ou antes, se você pedir para ver. O arquivo é
-  assinado digitalmente, e o sistema só mostra recados cuja assinatura confere com as chaves
-  que vêm dentro dele. Os links de um recado só levam a endereços escritos no código do
-  sistema; um endereço novo exige uma versão nova, visível no histórico. Para desligar:
-  **Configurações › Recados** (tudo, ou só um dos tipos). Com tudo desligado, o sistema não
-  busca mais nada. Quem administra o servidor também pode desligar pelo `.env`
-  (`RECADOS_GERAL=desligado`), e aí a tela não consegue religar.
-  **Nesta versão o canal vem sem chave, e por isso não busca nem mostra nada** — nem faixa,
-  nem ícone, nem a tela de Recados. Ele acorda numa versão futura que traga a chave. Para
-  conferir, a lista de chaves embutidas está vazia:
-  `grep -n "CHAVES_EMBUTIDAS:" lib/recados/chaves.ts`. Uma chave posta em
-  `RECADOS_CHAVE_PUBLICA` no `.env` substitui as embutidas (existe para teste e para um fork
-  com canal próprio, junto de `RECADOS_ORIGEM`).
+- **Support is community-based and "as-is".** No SLA — it's open source maintained by goodwill.
+- **You are responsible for your installation.** Updates are not automatic (you click, or run `update.sh`, when you want), and keeping/backing up your server is on you.
+- **Data protection:** whoever **hosts** the instance is the **controller** of the personal data processed there (customers, conversations, orders), with the legal obligations that follow. The project maintainers are **neither** controllers nor processors of your instance, and have no access to your database, your WhatsApp or your storage.
+- **Telemetry (Sentry)** — `install.sh` asks whether to send error reports. In
+  non-interactive mode, telemetry stays **off** unless you set `SENTRY_DSN`.
+  If you opt in to the community Sentry, error reports include stack traces.
+  The app replaces national IDs, phone numbers and email addresses, removes
+  sensitive headers and redacts webhook and invitation tokens from URLs.
+  Performance tracing and continuous session replay are off. An error report
+  can include a replay of the moments before the error. Text and media are
+  masked, and the same URL redactions apply. Pages with credentials in the URL
+  are excluded from replay. See [replay handling](lib/sentry/replay.ts).
+  Set `SENTRY_DSN=off` in `.env` to turn telemetry off at any time. To use your
+  own Sentry with performance tracing and session replay, set
+  `SENTRY_DSN=<your-dsn>`. See [data redaction](lib/sentry/scrub.ts) and
+  [DSN resolution](lib/sentry/dsn.ts).
+- **Notice channel** — the project team publishes a file of notices: notices
+  about the system (fixes, security issues, new versions) and, separately,
+  partner opportunities, which are commercial content. Only the person who
+  administers the server sees them; agents do not. On a white-label
+  installation (name or logo replaced), opportunities are not shown. To
+  download the file, your system connects to GitHub, where the file lives.
+  GitHub sees your server's address and the time of the request, which is the
+  time you opened the system. The team that publishes the notices does not
+  receive even that. The request carries no name, conversation, customer or
+  the version of your system. A fetch only happens when the administrator
+  opens the system: normally at most once every 6 hours, and sooner 1 hour
+  after a failed fetch, when the system restarts, and when you turn notices
+  off and on again. It only starts one day after the system shows the
+  channel's first-run notice at the top of the screen, or sooner if you ask to
+  see the notices. The file is digitally signed, and the system only shows
+  notices whose signature matches the keys shipped inside it. Links in a
+  notice only lead to addresses written in the system's code; a new address
+  requires a new version, visible in the history. To turn it off:
+  **Settings › Notices** (everything, or just one of the two kinds). With
+  everything off, the system fetches nothing. The server administrator can
+  also turn it off in `.env` (`RECADOS_GERAL=desligado`), and then the screen
+  cannot turn it back on. **In this version the channel ships without a key,
+  so it fetches and shows nothing**: no banner, no icon, no Notices screen. It
+  wakes up in a future version that brings the key. To check, the list of
+  built-in keys is empty: `grep -n "CHAVES_EMBUTIDAS:" lib/recados/chaves.ts`.
+  A key set in `RECADOS_CHAVE_PUBLICA` in `.env` replaces the built-in ones
+  (it exists for testing and for a fork with its own channel, together with
+  `RECADOS_ORIGEM`).
 
 ---
 
-## 🙏 Agradecimentos
+## 🙏 Acknowledgements
 
-- **WAHA** ([devlikeapro](https://waha.devlikeapro.com/)) — engine WhatsApp.
-- **Supabase** — Postgres + Auth + Storage + Realtime numa stack só.
-- **HostGator** — parceria de infraestrutura que tornou o self-host de 1 comando possível.
-- **Anthropic**, **OpenAI** e **OpenRouter** — os provedores de IA que o CRM sabe usar.
-- **shadcn/ui** — base de componentes.
-- A comunidade que nos levou do e-commerce pra clínicas, imobiliárias, infoprodutos e além — vocês definiram o que este projeto é.
+- **WAHA** ([devlikeapro](https://waha.devlikeapro.com/)) — WhatsApp engine.
+- **Supabase** — Postgres + Auth + Storage + Realtime in one stack.
+- **HostGator** — the infrastructure partnership that made one-command self-hosting possible.
+- **Anthropic**, **OpenAI** and **OpenRouter** — the AI providers the CRM knows how to use.
+- **shadcn/ui** — component base.
+- The community that took Deskcomm from e-commerce to clinics, real estate, info-products and beyond — you defined what this project is.
 
 ---
 
 <div align="center">
 
 **Built with ☕ in Brasil** · **Made for the community**
-
-Siga o desenvolvimento: [Instagram](https://www.instagram.com/melgarafael) · [YouTube](https://www.youtube.com/@melgarafael)
 
 </div>

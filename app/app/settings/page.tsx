@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import Link from "next/link";
 import { NAV_CATALOG } from "@/lib/navigation/catalogo";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ import { podeVerRecados } from "@/lib/recados/quem-ve";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Configurações" };
+export const metadata: Metadata = { title: tituloDaAba("Configurações") };
 
 /**
  * Hub de Organização.

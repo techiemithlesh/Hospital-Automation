@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -7,7 +8,7 @@ import { roleAtLeast } from "@/lib/auth/types";
 import { ProposalsClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Propostas" };
+export const metadata: Metadata = { title: tituloDaAba("Propostas") };
 
 export default async function ProposalsPage() {
   const user = await requireAuth();

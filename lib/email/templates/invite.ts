@@ -21,6 +21,7 @@
  * `destinatário → organização → APP_LOCALE` cai no idioma da empresa. O texto
  * vive no dicionário da interface; este arquivo não guarda frase nenhuma.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { rotuloDoPapel } from "@/lib/auth/types";
 import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -51,7 +52,7 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
     preencher(traduzir(texto, idioma), valores);
 
   const expiresStr = opts.expiresAt.toLocaleString(idioma, {
-    timeZone: "America/Sao_Paulo",
+    timeZone: FUSO_PADRAO,
   });
   const marca = opts.marca.nome;
   const subject = t("{convidador} convidou você para a {organizacao} no {marca}", {

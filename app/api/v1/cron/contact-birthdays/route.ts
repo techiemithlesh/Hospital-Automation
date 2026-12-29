@@ -47,6 +47,7 @@
  * a esta versão (sem `rule_id`) continua bloqueando pela janela de 26h: mudar a
  * chave da trava não pode parabenizar de novo quem já recebeu hoje.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
@@ -72,7 +73,6 @@ export const dynamic = "force-dynamic";
 export const HORA_DE_PARABENIZAR = 9;
 
 /** Fuso de quem não declarou o seu — o mesmo padrão do resto do produto. */
-const FUSO_PADRAO = "America/Sao_Paulo";
 
 /** O PostgREST monta a lista do `in` dentro da URL, e URL tem fim. */
 const TAMANHO_DO_LOTE = 100;

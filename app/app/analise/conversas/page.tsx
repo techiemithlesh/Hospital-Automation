@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { fusoDoRelatorio, janelaDoRelatorio, periodoPassaDoTeto, proximoDia } fr
 import { logger } from "@/lib/logger";
 import { formatCents, MOEDA_PADRAO } from "@/lib/money";
 
-export const metadata = { title: "Conversas e vendas" };
+export const metadata = { title: tituloDaAba("Conversas e vendas") };
 export const dynamic = "force-dynamic";
 
 const fontes = {

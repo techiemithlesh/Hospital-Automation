@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -12,7 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { CadastroDoServidorMcpExterno } from "./_components/CadastroDoServidorMcpExterno";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Servidor MCP externo" };
+export const metadata = { title: tituloDaAba("Servidor MCP externo") };
 
 /**
  * A tela do servidor MCP externo da empresa (#2948).

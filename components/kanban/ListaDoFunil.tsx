@@ -16,7 +16,7 @@ import {
 } from "@/lib/kanban/filtros-da-lista";
 import { camposDoFunil, camposPorEscopo } from "@/lib/leads/campos-do-funil";
 import { diaMesAno } from "@/lib/i18n/datas";
-import { formatValorDoNegocio } from "@/lib/money";
+import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 import { rotuloDaRecorrencia } from "@/lib/leads/valor-recorrente";
 import type { Lead } from "@/lib/types/leads";
 import type { Pipeline, Stage } from "@/lib/kanban/types";
@@ -143,7 +143,7 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
   const valorUnico = (l: Lead): string | null =>
     l.value_cents === null || l.value_cents === undefined
       ? null
-      : formatValorDoNegocio(l.value_cents, l.currency ?? "BRL", { semCentavos: true });
+      : formatValorDoNegocio(l.value_cents, l.currency ?? MOEDA_PADRAO, { semCentavos: true });
 
   /**
    * A MENSALIDADE na MESMA célula (fatia 1 da #3602), em linha própria: a
@@ -151,7 +151,7 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
    * tabela. Os dois valores aparecem, nunca a soma.
    */
   const recorrente = (l: Lead): string | null =>
-    rotuloDaRecorrencia(l.recurring_value_cents, l.recurring_period, l.currency ?? "BRL", {
+    rotuloDaRecorrencia(l.recurring_value_cents, l.recurring_period, l.currency ?? MOEDA_PADRAO, {
       semCentavos: true,
       sufixo: t("/mês"),
     });

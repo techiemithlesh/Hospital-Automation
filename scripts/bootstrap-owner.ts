@@ -54,9 +54,9 @@ const ORG_NAME = env.OWNER_ORG_NAME || "Minha Empresa";
  * todo mundo que o dono convidasse.
  *
  * Fecha para o padrão diante de qualquer valor desconhecido: um `.env` com
- * `APP_LOCALE=en` não pode derrubar a instalação nem escrever lixo no banco.
+ * `APP_LOCALE=de` não pode derrubar a instalação nem escrever lixo no banco.
  */
-const IDIOMAS_SERVIDOS = ["pt-BR", "es"] as const;
+const IDIOMAS_SERVIDOS = ["pt-BR", "es", "en", "fr"] as const;
 const APP_LOCALE = (IDIOMAS_SERVIDOS as readonly string[]).includes(
   (env.APP_LOCALE ?? "").trim(),
 )

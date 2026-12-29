@@ -22,6 +22,7 @@
  * Zero PII in logs / Sentry — only ids + sha256 of error messages.
  */
 
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { createHash } from "node:crypto";
 
 import type { EventRow, HandlerResult } from "@/lib/event-log/dispatcher";
@@ -623,7 +624,7 @@ export async function processLgpdRedact(event: EventRow): Promise<HandlerResult>
               org?.dpo_email?.trim() || (await valorDaInstalacao("LGPD_DPO_EMAIL")).valor?.trim() || null,
             evidencia: evidenciaDoPedido(req.request_payload?.["execucao"], instanteDaExecucao),
             escopo: req.scope === "tenant" ? "tenant" : "contact",
-            fuso: org?.timezone ?? "America/Sao_Paulo",
+            fuso: org?.timezone ?? FUSO_PADRAO,
           };
           const emitido = await emitirAtestadoDeAnonimizacao(admin, dadosDoAtestado);
           atestadoDoPedido = emitido;

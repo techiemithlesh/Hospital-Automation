@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -16,7 +17,7 @@ import { MetricsClient } from "./_components/MetricsClient";
 import { ModoTvDoDesempenho } from "./_components/ModoTvDoDesempenho";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Desempenho" };
+export const metadata: Metadata = { title: tituloDaAba("Desempenho") };
 
 /**
  * DESEMPENHO — e, em `?modo=tv`, o MODO TV da mesma tela (#6429, decisão A').

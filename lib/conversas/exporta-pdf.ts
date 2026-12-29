@@ -35,6 +35,7 @@
 // a mesma regra do coletor. E este documento NÃO inclui nota interna
 // (`conversation_notes`): nota é conversa de equipe, escopo do titular, não do
 // operador.
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import React from "react";
@@ -67,7 +68,6 @@ import { marcaDaOrganizacaoParaPdf, type MarcaDaOrganizacaoParaPdf } from "@/lib
 export const LIMITE_DE_MENSAGENS = 500;
 
 /** O fuso quando a organização não declarou o dele. */
-const FUSO_PADRAO = "America/Sao_Paulo";
 
 /** O que a rota lê de `messages` — colunas que a autoria e o tempo precisam. */
 export const COLUNAS_DA_MENSAGEM =

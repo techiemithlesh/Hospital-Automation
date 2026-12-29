@@ -18,6 +18,7 @@
  * Nenhuma leitura lança: falhar a tela inteira por um histórico que não veio
  * deixaria a pessoa sem conseguir desligar o aviso.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { listSelectableChannels } from "@/lib/channels/selectable";
@@ -176,5 +177,5 @@ async function lerEntregas(db: SupabaseClient, orgId: string): Promise<EntregaDe
 
 async function lerFuso(db: SupabaseClient, orgId: string): Promise<string> {
   const { data } = await db.from("organizations").select("timezone").eq("id", orgId).maybeSingle();
-  return (data as { timezone?: string | null } | null)?.timezone || "America/Sao_Paulo";
+  return (data as { timezone?: string | null } | null)?.timezone || FUSO_PADRAO;
 }

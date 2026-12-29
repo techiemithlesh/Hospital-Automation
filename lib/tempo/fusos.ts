@@ -1,3 +1,5 @@
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+
 /**
  * Os fusos horários que a tela oferece — e a checagem de que o fuso EXISTE.
  *
@@ -67,6 +69,7 @@ export const FUSOS_OFERECIDOS: { codigo: string; rotulo: string }[] = [
   // do dia e do relatório diário seria cortado na meia-noite de outro fuso — e o
   // Líbano tem horário de verão, que nenhum deslocamento fixo acompanha.
   { codigo: "Asia/Beirut", rotulo: "Beirute (Líbano)" },
+  { codigo: "Asia/Kolkata", rotulo: "Kolkata (Índia)" },
   { codigo: "UTC", rotulo: "UTC" },
 ];
 
@@ -104,6 +107,7 @@ export const FUSOS_DO_ONBOARDING: { id: string; cidade: string }[] = [
   { id: "America/New_York", cidade: "Nova York" },
   { id: "America/Los_Angeles", cidade: "Los Angeles" },
   { id: "Asia/Beirut", cidade: "Beirute" },
+  { id: "Asia/Kolkata", cidade: "Índia" },
   { id: "UTC", cidade: "Outro (horário universal)" },
 ];
 
@@ -122,7 +126,7 @@ export const FUSOS_DO_ONBOARDING: { id: string; cidade: string }[] = [
  * linha em `channel_knobs`). Coincidem hoje; unificar os dois faria uma
  * decisão de anti-ban mudar o relógio do agente.
  */
-export const FUSO_PADRAO = "America/Sao_Paulo";
+export const FUSO_PADRAO: string = paisDaInstalacao() === "IN" ? "Asia/Kolkata" : "America/Sao_Paulo";
 
 /**
  * O runtime consegue usar este fuso?

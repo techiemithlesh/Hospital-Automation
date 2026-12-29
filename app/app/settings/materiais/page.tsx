@@ -23,6 +23,7 @@
  * é decisão de quem gerencia a empresa, e a rota cobra o mesmo papel de novo —
  * esconder a tela é cortesia, não autorização.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -35,7 +36,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { MateriaisDaEmpresa, type AgenteDoMaterial, type MaterialDaEmpresa } from "./_client";
 
-export const metadata = { title: "Materiais da empresa" };
+export const metadata = { title: tituloDaAba("Materiais da empresa") };
 export const dynamic = "force-dynamic";
 
 interface LinhaDoMaterial {

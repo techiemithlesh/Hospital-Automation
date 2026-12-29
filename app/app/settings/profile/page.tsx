@@ -1,3 +1,4 @@
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
 import { requireAuth } from "@/lib/auth/server";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -39,7 +40,7 @@ export default async function ProfilePage() {
         initialFullName={meta.full_name}
         initialAvatarUrl={meta.avatar_url}
         initialLocale={user.locale ? normalizarIdioma(user.locale) : SEM_PREFERENCIA_DE_IDIOMA}
-        initialTimezone={meta.timezone ?? "America/Sao_Paulo"}
+        initialTimezone={meta.timezone ?? FUSO_PADRAO}
       />
     </div>
   );

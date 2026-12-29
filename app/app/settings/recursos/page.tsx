@@ -13,6 +13,7 @@
  * mas só ganha o botão onde a tela de destino o aceita — link que morre em /403
  * ensina a não clicar. Atendente e leitor não veem: não decidem nada daqui.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -32,7 +33,7 @@ import { fontesDaEmpresa } from "@/lib/recursos-opcionais/estado";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Recursos opcionais" };
+export const metadata = { title: tituloDaAba("Recursos opcionais") };
 
 const PAPEL_QUE_DECIDE: Record<Exclude<RecursoOpcional["quemDecide"], "dono_do_servidor">, Role> = {
   admin: "admin",

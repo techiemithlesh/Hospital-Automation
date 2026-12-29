@@ -70,7 +70,8 @@ validar_dominio() {
 # (`pt-BR`, `es`, `en`, `fr`), e quem acrescentar idioma acrescenta nas duas pontas.
 codigo_do_idioma() {  # codigo_do_idioma <''|1|2|3|4|pt-BR|es|en|fr> → pt-BR|es|en|fr
   case "$1" in
-    ''|1|pt-BR) printf 'pt-BR' ;;
+    '') if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then printf 'pt-BR'; else printf 'en'; fi ;;
+    1|pt-BR) printf 'pt-BR' ;;
     2|es)       printf 'es' ;;
     3|en)       printf 'en' ;;
     4|fr)       printf 'fr' ;;
@@ -406,7 +407,7 @@ set_env_var "$app_env" SUPABASE_DB_URL "postgresql://postgres:${postgres_passwor
 # publicada das TRES imagens e grava numero de versao (nunca tag movel).
 set_env_var "$app_env" OWNER_EMAIL "$owner_email"
 set_env_var "$app_env" OWNER_PASSWORD "$owner_password"
-set_env_var "$app_env" APP_NAME DeskcommCRM
+if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then set_env_var "$app_env" APP_NAME DeskcommCRM; else set_env_var "$app_env" APP_NAME Medbandhu; fi
 set_env_var "$app_env" APP_LOCALE "$APP_LOCALE"
 # IA: nenhuma chave e gravada, entao ela nasce sem credencial (desligada) e o
 # fim do install.sh aponta o caminho em IA > Credenciais. Chaves NAO sao

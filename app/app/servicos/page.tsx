@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -12,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ServicosClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Serviços" };
+export const metadata: Metadata = { title: tituloDaAba("Serviços") };
 
 /**
  * O CATÁLOGO DE SERVIÇOS — módulo opcional `catalogo_servicos` (doc 212, #3480).

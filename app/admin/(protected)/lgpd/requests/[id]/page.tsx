@@ -1,7 +1,8 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { LgpdRequestAdminDetail } from "./_client";
 
 export const metadata = {
-  title: "Solicitação LGPD — Admin",
+  title: tituloDaAba("Solicitação LGPD — Admin"),
 };
 
 export default async function AdminLgpdRequestPage({

@@ -41,6 +41,7 @@
  * `error` em "sem configuração" mataria o evento de todo agendamento de toda
  * organização na quinta tentativa. Só o envio de verdade devolve `ok`.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 
@@ -840,7 +841,7 @@ export function createSupabaseAvisoDeAgendamentoDb(
 
     async fusoDaOrganizacao(orgId) {
       const { data } = await admin.from("organizations").select("timezone").eq("id", orgId).maybeSingle();
-      return (data as { timezone?: string | null } | null)?.timezone || "America/Sao_Paulo";
+      return (data as { timezone?: string | null } | null)?.timezone || FUSO_PADRAO;
     },
 
     async carregaAgendamento(orgId, appointmentId) {

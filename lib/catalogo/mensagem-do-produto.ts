@@ -1,3 +1,4 @@
+import { MOEDA_PADRAO } from "@/lib/money";
 import type { Produto } from "@/lib/schemas/produtos";
 
 const MOEDA_VALIDA = /^[A-Z]{3}$/;
@@ -7,7 +8,7 @@ export function formatarPrecoProduto(
   moeda: string | null | undefined,
   locale: string,
 ): string {
-  const codigo = moeda && MOEDA_VALIDA.test(moeda.toUpperCase()) ? moeda.toUpperCase() : "BRL";
+  const codigo = moeda && MOEDA_VALIDA.test(moeda.toUpperCase()) ? moeda.toUpperCase() : MOEDA_PADRAO;
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: codigo,

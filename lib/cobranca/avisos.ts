@@ -4,6 +4,7 @@
  * Central (gravada como veio: a tela não passa título de aviso por t()) e para
  * o e-mail. Sem jargão: quem lê é o dono de uma loja, não um contador.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { OrigemDaDivida } from "@/lib/cobranca/regua";
 import type { AvisoDaRegua } from "@/lib/cobranca/vocabulario";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -24,7 +25,6 @@ export interface TextoDoAviso {
   readonly caminhoDoBotao?: { rotulo: string; caminho: string };
 }
 
-const FUSO_PADRAO = "America/Sao_Paulo";
 
 /** "05/10" no fuso da empresa. Fuso ilegível gravado na org cai no padrão (RangeError do Intl). */
 export function diaEMes(data: Date, idioma: Idioma, fuso: string | null): string {

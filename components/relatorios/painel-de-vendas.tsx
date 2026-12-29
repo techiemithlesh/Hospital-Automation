@@ -32,7 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { usePainelDeVendas } from "@/hooks/reports/usePainelDeVendas";
-import { formatCents } from "@/lib/money";
+import { formatCents, MOEDA_PADRAO } from "@/lib/money";
 import type { Periodo } from "@/lib/relatorios/atalhos-de-periodo";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +100,7 @@ export function PainelDeVendas({ periodoInicial, tz }: { periodoInicial: Periodo
         : dia.format(new Date(`${chave}T00:00:00Z`));
   }, [tagDeIdioma]);
 
-  const moeda = painel?.moeda ?? "BRL";
+  const moeda = painel?.moeda ?? MOEDA_PADRAO;
   const formatarMetrica = (v: number) => (metrica === "valor" ? formatCents(v, moeda) : inteiro.format(v));
 
   return (

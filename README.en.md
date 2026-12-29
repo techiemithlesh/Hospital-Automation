@@ -1,6 +1,6 @@
 <div align="center">
 
-[🇧🇷 Português](README.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
+[🇧🇷 Português](README.pt-BR.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
@@ -132,7 +132,7 @@ those same ports. To use your host's Traefik, prefix the installer command with
 `REVERSE_PROXY=traefik`. If Traefik uses a separate Docker network, also set `TRAEFIK_NETWORK`
 to that network's name in the same command. Leave `TRAEFIK_NETWORK` unset for host networking.
 See the [Coolify installation command](docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco)
-and the [kit's reverse proxy guide](hostgator-setup-kit/README.md#vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy).
+and the [kit's reverse proxy guide](hostgator-setup-kit/README.md#vps-with-its-own-proxy-hostinger-coolify-dokploy).
 
 ### First access
 
@@ -389,7 +389,7 @@ pnpm dev
 
 App: <http://localhost:3000> · Health check: <http://localhost:3000/api/v1/health>
 
-[`docs/SETUP.md`](docs/SETUP.md) is the complete tutorial for **every integration** (Supabase, WAHA, AI providers, Upstash, Sentry, Resend, Nuvemshop) — ~60–90 min from zero to a running app. *(Docs are in Brazilian Portuguese; translations welcome!)*
+[`docs/SETUP.md`](docs/SETUP.md) is the complete tutorial for **every integration** (Supabase, WAHA, AI providers, Upstash, Sentry, Resend, Nuvemshop) — ~60–90 min from zero to a running app. 
 
 ---
 

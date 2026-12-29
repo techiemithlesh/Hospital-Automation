@@ -20,6 +20,8 @@
  * NUNCA deixa a promessa passar sem caso.
  */
 
+import { prometePassarNaIndia, prometePessoaNaIndia } from "@/lib/pais/vocabulario-in";
+
 /** Alvo humano/retaguarda genérico (já sem acento — o texto é normalizado antes de casar). */
 const TARGET_WORDS = [
   "equipe",
@@ -335,7 +337,7 @@ function soPedeConsentimento(text: string): boolean {
  * só nomes próprios simples entram no alvo estendido.
  */
 export function detectHumanPromise(body: string, extraHumanNames?: readonly string[]): boolean {
-  return avaliaFamilias(body, extraHumanNames, buildPatterns, PATTERNS);
+  return avaliaFamilias(body, extraHumanNames, buildPatterns, PATTERNS) || prometePessoaNaIndia(body);
 }
 
 /**
@@ -393,5 +395,8 @@ export function detectHumanHandoffPromise(
   body: string,
   extraHumanNames?: readonly string[],
 ): boolean {
-  return avaliaFamilias(body, extraHumanNames, buildPatternsDaAcao, PATTERNS_DA_ACAO);
+  return (
+    avaliaFamilias(body, extraHumanNames, buildPatternsDaAcao, PATTERNS_DA_ACAO) ||
+    prometePassarNaIndia(body)
+  );
 }

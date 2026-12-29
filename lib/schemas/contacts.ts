@@ -7,6 +7,7 @@
  *  - contactListQuerySchema → GET /api/v1/contacts (search/tag/source/cursor)
  *  - lgpdAnonymizeSchema    → POST /api/v1/lgpd/anonymize (irreversible)
  */
+import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
 import { z } from "zod";
 
 import { normalizarTag, normalizarTags } from "@/lib/contacts/tag-normalizada";
@@ -246,9 +247,13 @@ function telefoneNacionalE164(valor: string): string | null {
  */
 function telefoneDoPais(perfil: PerfilDoPais) {
   const brasileiro = perfil.codigo === PAIS_PADRAO;
+  const indiano = perfil.codigo === "IN";
   return z
     .string()
-    .transform((valor) => (brasileiro ? normalizarTelefoneBR(valor) : valor))
+    .transform((valor) => {
+      if (indiano) return normalizarTelefoneIN(valor) ?? valor;
+      return brasileiro ? normalizarTelefoneBR(valor) : valor;
+    })
     .refine((valor) => PHONE_REGEX.test(valor), { message: mensagemDoTelefone(perfil) })
     .optional();
 }

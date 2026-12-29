@@ -335,7 +335,7 @@ function MarcarProximoPasso({ demandaId, onPronto }: { demandaId: string; onPron
 
 function formatMoney(cents: number | null, currency: string | null): string {
   if (cents == null) return "—";
-  const cur = currency ?? "BRL";
+  const cur = currency ?? MOEDA_PADRAO;
   try {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(
       cents / 100,
@@ -526,7 +526,7 @@ function InboxLeadEditor({
    * regra de qual texto cabe em qual periodicidade é do módulo puro.
    */
   const recorrenteDoNegocio = (l: LeadRow) =>
-    rotuloDaRecorrencia(l.recurring_value_cents, l.recurring_period, l.currency ?? "BRL", {
+    rotuloDaRecorrencia(l.recurring_value_cents, l.recurring_period, l.currency ?? MOEDA_PADRAO, {
       sufixo: t("/mês"),
     });
 

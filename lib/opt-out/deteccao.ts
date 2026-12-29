@@ -41,6 +41,8 @@
  * confirma o bloqueio de verdade. Deixar o ambíguo bloquear sozinho inverteria
  * a política — quem tem o poder de silenciar alguém para sempre é a pessoa.
  */
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+import { pedeParaPararNaIndia, talvezPecaParaPararNaIndia } from "@/lib/pais/vocabulario-in";
 
 /** minúsculas, sem acento — a forma sobre a qual todos os padrões daqui rodam. */
 export function normalizarTexto(texto: string): string {
@@ -762,7 +764,11 @@ function ehSinalAmbiguo(texto: string): boolean {
  */
 export function ehPedidoDeOptOut(texto: string | null | undefined): boolean {
   if (!texto) return false;
-  return ehPedidoInequivoco(texto) || ehPedidoInequivoco(semAssinaturaDaAtendente(texto.trim()));
+  return (
+    ehPedidoInequivoco(texto) ||
+    ehPedidoInequivoco(semAssinaturaDaAtendente(texto.trim())) ||
+    pedeParaPararNaIndia(semAssinaturaDaAtendente(texto.trim()))
+  );
 }
 
 /**
@@ -773,7 +779,11 @@ export function ehPedidoDeOptOut(texto: string | null | undefined): boolean {
 export function ehOptOutProvavel(texto: string | null | undefined): boolean {
   if (!texto) return false;
   if (ehPedidoDeOptOut(texto)) return true;
-  return ehSinalAmbiguo(texto) || ehSinalAmbiguo(semAssinaturaDaAtendente(texto.trim()));
+  return (
+    ehSinalAmbiguo(texto) ||
+    ehSinalAmbiguo(semAssinaturaDaAtendente(texto.trim())) ||
+    talvezPecaParaPararNaIndia(semAssinaturaDaAtendente(texto.trim()))
+  );
 }
 
 /**
@@ -808,7 +818,12 @@ export function comecaComPalavraDeSaida(texto: string | null | undefined): boole
   // "Pare de mandar o pedido nesse endereço", "Parar de tomar o remédio faz mal?":
   // "<palavra> de …" e pergunta já têm dono — a regra de cessação com objeto
   // de comunicação. Delega a ela em vez de decidir pela primeira palavra.
-  if (/^[^a-z]*[a-z]+\s+de\b/u.test(normalizado) || normalizado.includes("?")) {
+  if (
+    /^[^a-z]*[a-z]+\s+de\b/u.test(normalizado) ||
+    normalizado.includes("?") ||
+    // "Stop hair fall treatment" é assunto de clínica em inglês, não um STOP.
+    paisDaInstalacao() === "IN"
+  ) {
     return ehOptOutProvavel(texto);
   }
   return true;

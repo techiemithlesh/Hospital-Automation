@@ -1,3 +1,5 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 
@@ -8,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDoGoogle } from "./_form";
 
-export const metadata = { title: "Google Agenda da instalação" };
+export const metadata = { title: tituloDaAba("Google Agenda da instalação") };
 export const dynamic = "force-dynamic";
 
 /**
@@ -78,7 +80,7 @@ export default async function Page() {
               // Fuso fixo porque a coluna é da INSTALAÇÃO: não há organização
               // resolvida nesta tela de onde tirar um, e formatar no cliente
               // faria o HTML servido e a hidratação divergirem.
-              timeZone: "America/Sao_Paulo",
+              timeZone: FUSO_PADRAO,
               dateStyle: "short",
               timeStyle: "short",
             })

@@ -1,3 +1,5 @@
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
+
 /**
  * Defaults CONSERVADORES do motor anti-ban (F2-11) — a FONTE ÚNICA dos números
  * de pacing do daemon (blueprint 5.2: números anti-ban são fonte única e
@@ -255,7 +257,7 @@ export const PACING_DEFAULTS: PacingKnobs = {
   // forma de knob — as invariantes comparam o objeto inteiro.
   horarioPorDia: null,
 
-  timezone: 'America/Sao_Paulo',
+  timezone: FUSO_PADRAO,
   // Desligado: o teto do dia mede todo disparo (abordagem + follow-up de quem já
   // foi abordado), como sempre mediu. Ligar é decisão do dono do canal, um por um.
   tetoSoAbordagem: false,

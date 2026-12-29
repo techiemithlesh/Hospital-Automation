@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { signOut } from "@/app/actions/auth/signOut";
 
-export const metadata = { title: "Acesso revogado" };
+export const metadata = { title: tituloDaAba("Acesso revogado") };
 
 /**
  * Tela terminal de quem TINHA acesso e não tem mais.

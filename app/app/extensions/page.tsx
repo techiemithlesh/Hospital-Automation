@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -5,7 +6,7 @@ import { ExtensionsManager } from "@/components/extensions/ExtensionsManager";
 import { exigirProvaDeMfa, mfaEmDividaEstrita, requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Extensões" };
+export const metadata: Metadata = { title: tituloDaAba("Extensões") };
 
 export default async function ExtensionsPage() {
   const user = await requireAuth();

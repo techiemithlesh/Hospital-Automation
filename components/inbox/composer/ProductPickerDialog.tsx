@@ -1,5 +1,6 @@
 "use client";
 
+import { MOEDA_PADRAO } from "@/lib/money";
 import { useEffect, useState } from "react";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
@@ -152,7 +153,7 @@ export function ProductPickerDialog({
   const mesmaMoeda =
     !!selecionado &&
     !!negocioVisivel &&
-    (negocioVisivel.currency ?? "BRL").toUpperCase() === selecionado.moeda.toUpperCase();
+    (negocioVisivel.currency ?? MOEDA_PADRAO).toUpperCase() === selecionado.moeda.toUpperCase();
 
   const novoValorCents =
     selecionado && negocioVisivel && mesmaMoeda

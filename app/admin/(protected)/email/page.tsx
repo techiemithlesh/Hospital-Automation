@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
@@ -9,7 +10,7 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 import { FormularioDeSmtp } from "./_form";
 
-export const metadata = { title: "Servidor de e-mail da instalação" };
+export const metadata = { title: tituloDaAba("Servidor de e-mail da instalação") };
 export const dynamic = "force-dynamic";
 
 /**

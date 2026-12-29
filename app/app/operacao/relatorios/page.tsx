@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ConfiguracaoDaOperacao } from "./_components/ConfiguracaoDaOperacao";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Relatórios do dia" };
+export const metadata: Metadata = { title: tituloDaAba("Relatórios do dia") };
 
 /**
  * Os relatórios diários salvos (manager+, a mesma régua da RLS da tabela: o

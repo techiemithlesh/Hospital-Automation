@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -14,7 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Conexões" };
+export const metadata: Metadata = { title: tituloDaAba("Conexões") };
 
 export default async function ConnectionsPage() {
   const user = await requireAuth();

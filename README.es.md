@@ -1,6 +1,6 @@
 <div align="center">
 
-[🇧🇷 Português](README.md) · [🇺🇸 English](README.en.md) · 🇪🇸 Español
+[🇧🇷 Português](README.pt-BR.md) · [🇺🇸 English](README.en.md) · 🇪🇸 Español
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
@@ -135,7 +135,7 @@ Caddy necesita esos mismos puertos. Para usar el Traefik de tu proveedor, antep�
 indica también el nombre de esa red en `TRAEFIK_NETWORK` en el mismo comando. Si usa la red
 del host, deja `TRAEFIK_NETWORK` sin definir.
 Consulta el [ejemplo de instalación con Coolify](docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco)
-y la [guía del kit sobre proxies inversos](hostgator-setup-kit/README.md#vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy).
+y la [guía del kit sobre proxies inversos](hostgator-setup-kit/README.md#vps-with-its-own-proxy-hostinger-coolify-dokploy).
 
 ### Primer acceso
 

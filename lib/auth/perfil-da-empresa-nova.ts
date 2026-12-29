@@ -33,6 +33,7 @@
  * Pura de propósito: quem a chama decide de onde vêm as pistas (metadados do
  * cadastro, URL de volta do Google, cabeçalho), e o teste a mede sem banco.
  */
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import { paisesOferecidos } from "@/lib/legal/perfil-do-pais";
 import { normalizarIdioma, parseAcceptLanguage, type Idioma } from "@/lib/i18n/idiomas";
 import { MOEDAS_SERVIDAS, type MoedaServida } from "@/lib/money";
@@ -76,6 +77,7 @@ const PAIS_DO_FUSO: Record<string, string> = {
   "Europe/Rome": "IT",
   "America/New_York": "US",
   "America/Los_Angeles": "US",
+  "Asia/Kolkata": "IN",
 };
 
 /** O fuso de quem só disse o país (pela região do `Accept-Language`). Um por país. */
@@ -93,6 +95,7 @@ const FUSO_DO_PAIS: Record<string, string> = {
   PT: "Europe/Lisbon",
   ES: "Europe/Madrid",
   IT: "Europe/Rome",
+  IN: "Asia/Kolkata",
 };
 
 /**
@@ -109,6 +112,7 @@ const MOEDA_DO_PAIS: Record<string, MoedaServida> = {
   ES: "EUR",
   IT: "EUR",
   PE: "PEN",
+  IN: "INR",
 };
 
 /** `es-MX` → `MX`. Só a PRIMEIRA etiqueta com região, na ordem do navegador. */
@@ -128,9 +132,12 @@ export function perfilDaEmpresaNova(pistas: PistasDoCadastro): PerfilDaEmpresaNo
   const locale = normalizarIdioma(daTela ?? parseAcceptLanguage(pistas.acceptLanguage));
 
   // Em pt-BR a empresa nasce como sempre nasceu: só o idioma, que é o default.
-  if (locale === "pt-BR") return { locale };
+  const naIndia = paisDaInstalacao() === "IN";
+  if (locale === "pt-BR" && !naIndia) return { locale };
 
-  const fusoBruto = pistas.fuso?.trim() ?? "";
+  // O Chrome e o Node ainda respondem o nome antigo da zona indiana.
+  const fusoCru = pistas.fuso?.trim() ?? "";
+  const fusoBruto = fusoCru === "Asia/Calcutta" ? "Asia/Kolkata" : fusoCru;
   // Só um fuso que as telas de configuração conseguem MOSTRAR: fora da lista, o
   // <select> de Configurações exibiria São Paulo enquanto a coluna guarda outro.
   const fusoDoNavegador =
@@ -140,8 +147,7 @@ export function perfilDaEmpresaNova(pistas: PistasDoCadastro): PerfilDaEmpresaNo
 
   const pais =
     (fusoDoNavegador ? PAIS_DO_FUSO[fusoDoNavegador] : undefined) ??
-    regiaoDoAcceptLanguage(pistas.acceptLanguage) ??
-    null;
+    (naIndia ? "IN" : regiaoDoAcceptLanguage(pistas.acceptLanguage));
 
   const timezone = fusoDoNavegador ?? (pais ? FUSO_DO_PAIS[pais] : undefined);
   const moeda = pais ? MOEDA_DO_PAIS[pais] : undefined;

@@ -15,7 +15,7 @@ import {
   ARVORE_DO_DESTINO_DO_HANDOFF,
   CHAVE_DO_DESTINO_DO_HANDOFF,
 } from "@/lib/escalacao/destino-do-handoff";
-import { fusoValido } from "@/lib/tempo/fusos";
+import { fusoValido, FUSO_PADRAO } from "@/lib/tempo/fusos";
 
 import { DESTINOS_DO_ATRIBUTO } from "./webhooks";
 
@@ -462,7 +462,7 @@ export const availabilityScheduleSchema = z.object({
     .min(1)
     .max(64)
     .refine(fusoValido, "fuso horário inválido (ex.: America/Asuncion)")
-    .default("America/Sao_Paulo"),
+    .default(FUSO_PADRAO),
   windows: z.array(scheduleWindowSchema).max(50).default([]),
 });
 export type AvailabilitySchedule = z.infer<typeof availabilityScheduleSchema>;

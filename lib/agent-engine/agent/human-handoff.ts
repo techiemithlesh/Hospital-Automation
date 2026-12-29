@@ -55,6 +55,7 @@ import { normalizarIdioma, type Idioma } from '@/lib/i18n/idiomas';
 import { sqlContatoInterno } from '@/lib/contacts/tags-internas';
 import { CONVERSATION_TERMINAL_STATUSES } from '@/lib/schemas';
 import { ehOptOutProvavel } from '@/lib/opt-out/deteccao';
+import { pedePessoaNaIndia } from '@/lib/pais/vocabulario-in';
 import { semACitacao } from './citacao-da-bolha';
 import { emitAgentActivityForContact } from '@/lib/leads/agent-activity';
 import { entregarAoDonoDoHandoff } from '@/lib/escalacao/destino-do-handoff';
@@ -115,7 +116,7 @@ const HUMAN_HANDOFF_PATTERNS: readonly RegExp[] = [
 export function detectHumanHandoffRequest(message: string): boolean {
   if (message.trim() === '') return false;
   const normalized = normalize(message);
-  return HUMAN_HANDOFF_PATTERNS.some((re) => re.test(normalized));
+  return HUMAN_HANDOFF_PATTERNS.some((re) => re.test(normalized)) || pedePessoaNaIndia(message);
 }
 
 /**

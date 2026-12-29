@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { periodoDoAtalho } from "@/lib/relatorios/atalhos-de-periodo";
 import { origens as chaves, sqlDeLeadsPorOrigem, type Origem } from "@/lib/relatorios/conversas-e-vendas";
 import { fusoDoRelatorio, inicioDoDia, periodoPassaDoTeto, proximoDia } from "@/lib/relatorios/janela";
 
-export const metadata = { title: "Leads por origem" };
+export const metadata = { title: tituloDaAba("Leads por origem") };
 export const dynamic = "force-dynamic";
 
 const origens = {

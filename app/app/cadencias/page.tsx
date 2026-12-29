@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cadenciasLigadas } from "@/lib/cadencias/modulo";
@@ -8,7 +9,7 @@ import { ROLE_RANK } from "@/lib/auth/types";
 import { ListaDeCadencias } from "./_components/ListaDeCadencias";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Cadências" };
+export const metadata: Metadata = { title: tituloDaAba("Cadências") };
 
 export default async function CadenciasPage() {
   const user = await requireAuth();

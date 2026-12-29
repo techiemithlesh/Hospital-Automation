@@ -22,6 +22,7 @@
  * troca, no navegador de quem está olhando) — e o das miniaturas da galeria.
  * Fora desta tela, o layout de `/app` emite só o template escolhido.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -38,7 +39,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { GaleriaDeAparencia } from "./_galeria";
 
-export const metadata = { title: "Aparência" };
+export const metadata = { title: tituloDaAba("Aparência") };
 export const dynamic = "force-dynamic";
 
 export default async function AparenciaDaOrganizacaoPage() {

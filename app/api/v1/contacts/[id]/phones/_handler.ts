@@ -10,6 +10,7 @@
  * O audit leva ids, tipo e WhatsApp; o NÚMERO não entra no metadata (a trilha é
  * append-only e a cascata de LGPD não a alcança).
  */
+import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { audit } from "@/lib/audit";
@@ -132,7 +133,9 @@ async function fichaViva(ctx: TelefoneCtx): Promise<{ id: string; phone_number: 
 async function numeroCanonico(ctx: TelefoneCtx, bruto: string): Promise<string> {
   const perfil = await perfilDaOrganizacao(ctx.supabase, ctx.organizationId);
   const brasileiro = perfil.codigo === PAIS_PADRAO;
-  const e164 = brasileiro
+  const e164 = perfil.codigo === "IN"
+    ? normalizarTelefoneIN(bruto)
+    : brasileiro
     ? normalizePhoneBR(bruto)
     : PHONE_REGEX.test(bruto.trim())
       ? bruto.trim()

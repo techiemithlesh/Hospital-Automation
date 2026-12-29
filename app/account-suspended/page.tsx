@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -24,7 +25,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Conta suspensa",
+  title: tituloDaAba("Conta suspensa"),
 };
 
 const PEDIDO = z.uuid();

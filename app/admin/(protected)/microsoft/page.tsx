@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -8,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDaMicrosoft } from "./_form";
 
-export const metadata = { title: "Agenda do Outlook da instalação" };
+export const metadata = { title: tituloDaAba("Agenda do Outlook da instalação") };
 export const dynamic = "force-dynamic";
 
 /**

@@ -41,7 +41,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
-import { formatValorDoNegocio } from "@/lib/money";
+import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 
 /** A última venda do contato, como o roteamento precisa dela. */
 export interface VendaAnterior {
@@ -111,7 +111,7 @@ export function motivoDaVolta(venda: VendaAnterior, dias: number | null): string
   if (venda.pipelineNome) partes.push(venda.pipelineNome);
   const valor =
     typeof venda.valorCents === "number"
-      ? formatValorDoNegocio(venda.valorCents, venda.moeda || "BRL")
+      ? formatValorDoNegocio(venda.valorCents, venda.moeda || MOEDA_PADRAO)
       : null;
   if (valor) partes.push(valor);
 

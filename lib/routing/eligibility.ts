@@ -30,6 +30,7 @@
  * desligado — e é o anti-pattern 5 da doutrina ao contrário (campo sincronizado
  * por cron que devia ser derivado).
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { AvailabilitySchedule } from "@/lib/schemas/routing";
 
 /**
@@ -112,7 +113,7 @@ export function isWithinSchedule(
 ): boolean {
   const windows = schedule?.windows ?? [];
   if (windows.length === 0) return true;
-  const timezone = schedule?.timezone || "America/Sao_Paulo";
+  const timezone = schedule?.timezone || FUSO_PADRAO;
   const { dow, hhmm } = localMoment(now, timezone);
   const minuto = minutoDoDia(hhmm);
   return windows.some(

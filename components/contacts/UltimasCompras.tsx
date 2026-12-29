@@ -1,5 +1,6 @@
 "use client";
 
+import { MOEDA_PADRAO } from "@/lib/money";
 import { format } from "date-fns";
 import Link from "next/link";
 
@@ -70,7 +71,7 @@ export function UltimasCompras({
           const recorrente = rotuloDaRecorrencia(
             compra.recurring_value_cents,
             compra.recurring_period,
-            compra.currency ?? "BRL",
+            compra.currency ?? MOEDA_PADRAO,
             { sufixo: t("/mês") },
           );
           return (
@@ -144,7 +145,7 @@ export function UltimasComprasDoContato({ contactId }: { contactId: string }) {
 
 function formatMoney(cents: number | null, currency: string | null): string {
   if (cents == null) return "—";
-  const cur = currency ?? "BRL";
+  const cur = currency ?? MOEDA_PADRAO;
   try {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(cents / 100);
   } catch {

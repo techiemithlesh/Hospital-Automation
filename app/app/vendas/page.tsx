@@ -5,6 +5,7 @@
  * empresa, e entra como prop: o componente não lê o relógio do navegador no
  * `useState`, para a primeira renderização ser a mesma no servidor e no cliente.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { PainelDeVendas } from "@/components/relatorios/painel-de-vendas";
@@ -13,7 +14,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { periodoDoAtalho } from "@/lib/relatorios/atalhos-de-periodo";
 import { fusoDoRelatorio } from "@/lib/relatorios/janela";
 
-export const metadata = { title: "Vendas" };
+export const metadata = { title: tituloDaAba("Vendas") };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

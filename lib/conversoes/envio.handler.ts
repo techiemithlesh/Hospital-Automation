@@ -40,6 +40,7 @@
  * é registrado: ele volta no `HandlerResult` e o drain o persiste no `event_log`
  * (invariante 4 — não-aplicação é auditável, não invisível).
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import { canalQueReportaConversao } from "@/lib/channels/conversao-pelo-canal";
 import type { ChannelConversionInput, ChannelConversionResult } from "@/lib/channels/types";
 import type { EventHandler, EventRow, HandlerResult } from "@/lib/event-log/dispatcher";
@@ -395,7 +396,7 @@ export async function processarConversao(
       admin,
       row.organization_id,
       lead.contact_id,
-      lead.currency ?? "BRL",
+      lead.currency ?? MOEDA_PADRAO,
     );
     if (lido.ok) {
       valorDaVenda = lido.valorCentavos;
@@ -483,7 +484,7 @@ export async function processarConversao(
           ),
           phone: telefone,
           valueCents: qualificacao ? null : valorDaVenda,
-          currency: moedaDaVenda ?? "BRL",
+          currency: moedaDaVenda ?? MOEDA_PADRAO,
         });
         return desfecho(doCanal(pelo), false);
       }
@@ -682,7 +683,7 @@ export async function processarConversao(
     telefone,
     // A coluna tem `DEFAULT 'BRL'` e um CHECK de ISO-4217; o fallback só cobre a
     // linha que teve a moeda apagada à mão.
-    moeda: moedaDaVenda ?? "BRL",
+    moeda: moedaDaVenda ?? MOEDA_PADRAO,
     valorCentavos: qualificacao ? null : valorDaVenda,
     // O nome no fio do evento de etapa da Meta: o retrato, e só na falta dele o
     // evento efetivo da regra — mudar a regra depois não rebatiza uma conversão já registrada.

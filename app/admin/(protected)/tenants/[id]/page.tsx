@@ -1,3 +1,4 @@
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { CardDeAgencia } from "@/components/admin/tenants/CardDeAgencia";
 import { requirePlatformAdmin } from "@/lib/auth/requirePlatformAdmin";
 import { z } from "zod";
@@ -111,7 +112,7 @@ async function lerIaDoMolde(orgId: string): Promise<IaDoMolde | null> {
     quando: new Date(data.created_at as string).toLocaleString(
       tagDeIdioma(usuario?.idioma ?? normalizarIdioma(null)),
       {
-        timeZone: "America/Sao_Paulo",
+        timeZone: FUSO_PADRAO,
         dateStyle: "short",
         timeStyle: "short",
       },

@@ -280,6 +280,8 @@ import {
   passarQuemPediuPessoa,
   type PedidosDoCliente,
 } from './portoes/pedidos-do-cliente';
+import { paisDaInstalacao } from '@/lib/pais/instalacao';
+import { AVISO_DE_RISCO_MEDICO_IN, relataRiscoMedicoNaIndia } from '@/lib/pais/vocabulario-in';
 import { enviarComSaidaConfiguravel } from "@/lib/prospecting/saida-configuravel";
 import { eTetoDoDia } from '../pacing/engine';
 import { loadChannelKnobs } from '../pacing/store';
@@ -3116,6 +3118,85 @@ function turnoVaiFalarComOLead(job: JobRow): boolean {
   return purpose === undefined || purpose === 'send_message';
 }
 
+/** O que o cliente escreveu depois da nossa última mensagem, da mais nova para a mais antiga. */
+async function falasSemResposta(pool: pg.Pool, tenantId: string, conversationId: string): Promise<string[]> {
+  return (await pool.query<{ body: string | null }>(
+    `select m.body from messages m
+     where m.organization_id = $1 and m.conversation_id = $2 and m.direction = 'inbound'
+       and m.created_at > coalesce((select max(o.created_at) from messages o
+         where o.organization_id = $1 and o.conversation_id = $2 and o.direction = 'outbound'), '-infinity')
+     order by m.created_at desc limit 100`, [tenantId, conversationId],
+  )).rows.map((m) => m.body ?? '');
+}
+
+const TITULO_DO_RISCO_MEDICO = 'Possible medical emergency: reply to this patient now';
+
+/**
+ * Instalação indiana: o paciente relata sangramento, falta de ar, desmaio… e a
+ * conversa vai para uma pessoa sem passar pelo modelo.
+ *
+ * Roda ANTES da janela de envio de propósito: ela devolveria o turno das 23h à
+ * fila até as 7h, e a equipe só saberia de manhã. De madrugada o aviso ao paciente
+ * pode ser vetado pela janela; o alerta crítico na Central sai do mesmo jeito.
+ */
+async function escalarRiscoMedicoAntesDoModelo(
+  pool: pg.Pool,
+  deps: InboundTurnDeps,
+  job: JobRow,
+  turno: { leadId: string; conversationId: string; channelSessionId: string },
+): Promise<boolean> {
+  if (paisDaInstalacao() !== 'IN') return false;
+  const tenantId = job.organization_id;
+  const textos = await falasSemResposta(pool, tenantId, turno.conversationId);
+  if (!textos.some(relataRiscoMedicoNaIndia)) return false;
+  const log = withFields(deps.log, { job_id: job.id, tenant_id: tenantId, lead_id: turno.leadId });
+  const aviso = await avisarLeadLendoOContato(
+    pool,
+    {
+      tenantId,
+      leadId: turno.leadId,
+      conversationId: turno.conversationId,
+      channelSessionId: turno.channelSessionId,
+      jobId: job.id,
+      jobClaim: claimOfJob(job),
+    },
+    {
+      motivo: 'outro',
+      fraseConfigurada: AVISO_DE_RISCO_MEDICO_IN,
+      channel: (deps.channel ?? ((p: pg.Pool) => new WahaChannelAdapter(p, deps.crmCfg)))(pool),
+      origem: tipoDeEnvio(eTurnoDeResposta(job)),
+      tetoDeRespostasBase: deps.knobs.tetoDeRespostas,
+      now: deps.clock?.() ?? new Date(),
+      log,
+      ...(deps.knobs.disclosureMode !== undefined ? { disclosureMode: deps.knobs.disclosureMode } : {}),
+      ...(deps.sleep !== undefined ? { sleep: deps.sleep } : {}),
+    },
+  );
+  const briefing = montarBriefingDaPassagem({
+    checkpoint: null,
+    pendentesDoCliente: textos,
+    motivo: { codigo: 'critical_stage', texto: TITULO_DO_RISCO_MEDICO },
+    idioma: (await fatosDaOrganizacao(pool, tenantId)).idioma,
+  });
+  await performHumanHandoff(
+    pool,
+    { tenantId, leadId: turno.leadId, conversationId: turno.conversationId },
+    {
+      reason: 'critical_stage',
+      conversationSummary: briefing.body,
+      inboxTitle: TITULO_DO_RISCO_MEDICO,
+      passagem: { origem: 'runtime_nativo', motivoCodigo: 'critical_stage', briefing },
+      avisoAoLead: aviso,
+      log,
+    },
+  );
+  log.warn('risco médico relatado pelo paciente: conversa passada para uma pessoa', {
+    kind: job.kind,
+    lead_avisado: aviso.avisado,
+  });
+  return true;
+}
+
 /**
  * Valores e negociação só com a equipe (#2877) — a passagem ANTES do roteador.
  *
@@ -3136,13 +3217,7 @@ async function escalarComercialAntesDoModelo(
 ): Promise<boolean> {
   const tenantId = job.organization_id;
   if (!(await comercialExigeHumano(pool, tenantId))) return false;
-  const textos = (await pool.query<{ body: string | null }>(
-    `select m.body from messages m
-     where m.organization_id = $1 and m.conversation_id = $2 and m.direction = 'inbound'
-       and m.created_at > coalesce((select max(o.created_at) from messages o
-         where o.organization_id = $1 and o.conversation_id = $2 and o.direction = 'outbound'), '-infinity')
-     order by m.created_at desc limit 100`, [tenantId, turno.conversationId],
-  )).rows.map((m) => m.body ?? '');
+  const textos = await falasSemResposta(pool, tenantId, turno.conversationId);
   // STOP e pedido de humano VENCEM o desvio comercial. "Quanto custa? Para de me
   // mandar mensagem" caía aqui: o cliente recebia o aviso comercial e o turno
   // voltava sem registrar o opt-out. Com `false`, o turno segue para as
@@ -9053,6 +9128,12 @@ export function createInboundTurnHandler(deps: InboundTurnDeps) {
         error: (err instanceof Error ? err.message : String(err)).slice(0, 160),
       });
     }
+    // Risco à saúde vem antes do assunto comercial, do teto e da janela de envio.
+    if (await escalarRiscoMedicoAntesDoModelo(pool, deps, job, {
+      leadId: job.contact_id,
+      conversationId: payload.conversation_id,
+      channelSessionId: payload.channel_session_id,
+    })) return;
     // No teto, quem passa a conversa é a escolta, que espera a janela de envio.
     if (!tetoDoAnonimo && await escalarComercialAntesDoModelo(pool, deps, job, {
       leadId: job.contact_id,

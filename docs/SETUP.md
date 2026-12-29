@@ -1,494 +1,513 @@
-# Guia de Setup — DeskcommCRM
+# Setup guide
 
-> **Pra quem é este doc?** Você acabou de clonar o repo, copiou `.env.example` pra `.env.local`, abriu o arquivo e bateu o desespero: "o que é cada uma dessas chaves e onde eu pego?". Este guia resolve isso. Sem pular etapas, sem assumir que você já configurou nada antes.
+> **Who is this for?** You cloned the repo, copied `.env.example` to `.env.local`, opened the file and wondered what each key is and where to get it. This guide answers that, step by step, assuming nothing is configured yet.
 >
-> **Tempo estimado:** 60–90 minutos pra preencher tudo do zero. Você pode fazer em partes — o app sobe com algumas chaves vazias (veja [Ordem recomendada](#ordem-recomendada)).
+> **Estimated time:** 60–90 minutes to fill in everything from zero. You can do it in parts: the app starts with some keys empty (see [Recommended order](#recommended-order)).
 >
-> **Custo:** R$ 0 pra rodar em dev. Todos os serviços listados têm free tier generoso. Marcamos com 💳 onde a plataforma pede cartão (mesmo no plano grátis) só pra validar identidade.
+> **Cost:** nothing to run in development. Every service listed has a free tier. 💳 marks the ones that ask for a card, even on the free plan, only to verify identity.
+
+This is the guide for running the code on a computer. To install on a server, see [`hostgator-setup-kit/README.md`](../hostgator-setup-kit/README.md).
 
 ---
 
-## Instalação local em Ubuntu/VM (PostgreSQL + serviços em Docker)
+## Local install on Ubuntu/VM (PostgreSQL + services in Docker)
 
-Em uma VM Ubuntu nova, execute o instalador uma única vez na raiz do clone:
+On a new Ubuntu VM, run the installer once, from the root of the clone:
 
 ```bash
 chmod +x ubuntu-local-installer.sh
 ./ubuntu-local-installer.sh
 ```
 
-O instalador sobe o Supabase local em Docker (PostgreSQL com `pgvector`, Auth,
-PostgREST, Storage e Realtime), aplica `supabase/baseline.sql`, e inicia o app,
-worker, scheduler, WAHA e Redis/SRH pelo `docker-compose.local.yml`. As chaves
-ficam somente em `.env.local`, que não é versionado. O primeiro build pode levar
-alguns minutos e precisa de espaço para as imagens do Supabase e do WAHA.
+It starts a local Supabase in Docker (PostgreSQL with `pgvector`, Auth, PostgREST,
+Storage and Realtime), applies `supabase/baseline.sql`, and starts the app, worker,
+scheduler, WAHA and Redis/SRH through `docker-compose.local.yml`. The keys stay only in
+`.env.local`, which is not versioned. The first build can take a few minutes and needs
+disk space for the Supabase and WAHA images.
 
-O instalador também cria o usuário inicial e escolhe uma porta livre para o app.
-Não é necessário executá-lo novamente a cada reinício.
+The installer also creates the first user and picks a free port for the app.
+You do not need to run it again after each restart.
 
-### Uso diário
+### Daily use
 
-Depois da instalação inicial, use:
+After the first install, use:
 
 ```bash
 pnpm local:up
 pnpm local:status
-pnpm local:logs          # ou: bash scripts/local-stack.sh logs worker
+pnpm local:logs          # or: bash scripts/local-stack.sh logs worker
 pnpm local:down
 ```
 
-`pnpm local:up` verifica se o Supabase local está ativo e confere o `.env.local`.
-Se o arquivo estiver ausente ou incompleto, ele gera automaticamente as URLs e
-chaves locais do PostgreSQL/Supabase, WAHA, Redis/SRH e da aplicação. Se já
-existir um `.env.local` de outro ambiente, ele é preservado como
-`.env.local.cloud-backup` antes da geração local.
+`pnpm local:up` checks that the local Supabase is running and checks `.env.local`.
+If the file is missing or incomplete, it generates the local URLs and keys for
+PostgreSQL/Supabase, WAHA, Redis/SRH and the app. If there is already an `.env.local`
+from another environment, it is kept as `.env.local.cloud-backup` first.
 
-Para atualizar o código e aplicar a versão nova:
+To update the code and apply the new version:
 
 ```bash
 git pull --ff-only
 pnpm local:up
 ```
 
-Para aplicar uma alteração manual no `.env.local`, use também `pnpm local:up`,
-pois a aplicação precisa ser recriada e recompilada para carregar as novas
-variáveis. `docker compose restart` sozinho não atualiza o ambiente do
-container.
+After editing `.env.local` by hand, also use `pnpm local:up`: the app has to be
+recreated and rebuilt to load the new variables. `docker compose restart` alone does
+not update the container's environment.
 
-O endereço e a porta são mostrados ao final do instalador. Se a porta 3000 já
-estiver ocupada, ele escolhe a próxima porta livre. O painel local do Supabase
-fica em `http://127.0.0.1:54323` e o WAHA em `http://127.0.0.1:3030`.
+The address and port are shown at the end of the installer. If port 3000 is taken, it
+picks the next free one. The local Supabase dashboard is at `http://127.0.0.1:54323`
+and WAHA at `http://127.0.0.1:3030`.
 
-> A senha do dono e a chave da API do WAHA nascem **aleatórias** a cada
-> instalação e são impressas no fim. Elas não estão neste repositório, e o
-> painel do WAHA só atende em `127.0.0.1` — de outra máquina da rede, só o app
-> responde. Quem quiser escolher a senha exporta `OWNER_PASSWORD` antes.
+> The owner password and the WAHA API key are **random** on each install and printed at
+> the end. They are not in this repository, and the WAHA dashboard only answers on
+> `127.0.0.1`: from another machine on the network, only the app answers. To choose the
+> password yourself, export `OWNER_PASSWORD` first.
 
-> A cadeia histórica de migrations contém dependências antigas e não é usada
-> para uma instalação fresca. O helper inicia a infraestrutura sem aplicá-la e
-> carrega o baseline versionado, que é o artefato de instalação do self-host.
+> The historical chain of migrations has old dependencies and is not used for a fresh
+> install. The helper starts the infrastructure without applying it and loads the
+> versioned baseline, which is the self-host install artifact.
 
-## Índice
+## Contents
 
-1. [Antes de começar](#antes-de-começar)
-2. [Ordem recomendada](#ordem-recomendada)
-3. [Supabase — banco + auth + storage](#1-supabase--banco--auth--storage)
-4. [Upstash Redis — rate limit + idempotência](#2-upstash-redis--rate-limit--idempotência)
-5. [WAHA — WhatsApp](#3-waha--whatsapp)
-6. [Anthropic + Vercel AI Gateway — IA](#4-anthropic--vercel-ai-gateway--ia)
-7. [OpenAI ou OpenRouter — embeddings do RAG](#5-openai-ou-openrouter--embeddings-do-rag)
-8. [Sentry — monitoramento de erros](#6-sentry--monitoramento-de-erros)
-9. [E-mail transacional — SMTP ou Resend](#7-e-mail-transacional--smtp-ou-resend)
-10. [Nuvemshop — integração e-commerce](#8-nuvemshop--integração-e-commerce)
-11. [Chaves geradas localmente](#9-chaves-geradas-localmente--encryption--secrets)
-12. [Verificação final](#verificação-final)
+1. [Before you start](#before-you-start)
+2. [Recommended order](#recommended-order)
+3. [Supabase: database + auth + storage](#1-supabase-database--auth--storage)
+4. [Upstash Redis: rate limit + idempotency](#2-upstash-redis-rate-limit--idempotency)
+5. [WAHA: WhatsApp](#3-waha-whatsapp)
+6. [Anthropic + Vercel AI Gateway: AI](#4-anthropic--vercel-ai-gateway-ai)
+7. [OpenAI or OpenRouter: knowledge base embeddings](#5-openai-or-openrouter-knowledge-base-embeddings)
+8. [Sentry: error monitoring](#6-sentry-error-monitoring)
+9. [Transactional email: SMTP or Resend](#7-transactional-email-smtp-or-resend)
+10. [Nuvemshop: e-commerce integration](#8-nuvemshop-e-commerce-integration)
+11. [Keys generated locally](#9-keys-generated-locally-encryption--secrets)
+12. [Final check](#final-check)
 13. [Troubleshooting](#troubleshooting)
-14. [Próximos passos](#próximos-passos)
+14. [Next steps](#next-steps)
 
 ---
 
-## Antes de começar
+<a id="antes-de-começar"></a>
 
-**O que você precisa ter instalado:**
-- **Node.js 22** — recomendamos via [nvm](https://github.com/nvm-sh/nvm). No repo, rode `nvm use` e ele puxa a versão certa. A suíte `pnpm test:db` exige Node 22+: os testes instanciam o cliente do Supabase, que precisa do `WebSocket` global (nativo só a partir do 22).
-- **Docker Desktop** — pra rodar o WAHA local. [Download](https://www.docker.com/products/docker-desktop/).
-- **pnpm** — `npm install -g pnpm` (gerenciador de pacotes que usamos).
-- **Git** — você já tem se clonou o repo.
-- **Conta de email principal** — vai usar pra criar contas em vários SaaS.
-- **Cartão de crédito** 💳 — alguns serviços pedem só pra "comprovar identidade" mesmo no plano grátis (Supabase, Sentry). Se ficar dentro do free tier, **não cobram nada**.
+## Before you start
 
-**Como o `.env.local` funciona:**
-- Fica na **raiz do projeto**: `/seu-caminho/DeskcommCRM/.env.local`.
-- Cada linha é `NOME_DA_VARIAVEL=valor` — sem espaço antes/depois do `=`.
-- Strings com caracteres especiais: envolva em aspas duplas (`"valor com espaço"`).
-- Variáveis com `NEXT_PUBLIC_` no nome são **expostas no browser** — nunca coloque secret aí.
-- O resto fica server-only.
+**What you need installed:**
+- **Node.js 22**: we recommend [nvm](https://github.com/nvm-sh/nvm). In the repo, run `nvm use` and it picks the right version. The `pnpm test:db` suite requires Node 22+: the tests create the Supabase client, which needs the global `WebSocket` (native only from 22).
+- **Docker Desktop**: to run WAHA locally. [Download](https://www.docker.com/products/docker-desktop/).
+- **pnpm**: `npm install -g pnpm` (the package manager we use).
+- **Git**: you already have it if you cloned the repo.
+- **A main email account**: to sign up for several services.
+- **A credit card** 💳: some services ask for one only to prove identity, even on the free plan (Supabase, Sentry). Within the free tier they **charge nothing**.
 
-**Regra de ouro:** nunca commite o `.env.local`. Já está no `.gitignore`, mas confira com `git status` antes de qualquer push.
+**How `.env.local` works:**
+- It lives in the **project root**.
+- Each line is `VARIABLE_NAME=value`, with no space before or after `=`.
+- Values with special characters go in double quotes (`"value with space"`).
+- Variables with `NEXT_PUBLIC_` in the name are **exposed in the browser**: never put a secret there.
+- Everything else stays on the server.
 
----
-
-## Ordem recomendada
-
-Se você quer rodar o app o mais rápido possível com o mínimo viável:
-
-**🟢 Mínimo pra `pnpm dev` subir sem erro fatal (~15 min):**
-1. [Supabase](#1-supabase--banco--auth--storage) — sem isso nada funciona (auth + DB).
-2. [Chaves geradas localmente](#9-chaves-geradas-localmente--encryption--secrets) — `INTERNAL_SECRET`, encryption keys.
-3. [Upstash Redis](#2-upstash-redis--rate-limit--idempotência) — rate limit é gate de várias rotas.
-
-**🟡 Pra testar features de IA (+10 min):**
-4. [Anthropic](#4-anthropic--vercel-ai-gateway--ia) ou Vercel AI Gateway.
-5. [OpenAI ou OpenRouter](#5-openai-ou-openrouter--embeddings-do-rag) — embeddings do RAG.
-
-**🟡 Pra testar WhatsApp (+15 min):**
-6. [WAHA](#3-waha--whatsapp) (roda no Docker e chama o app pela rede local).
-
-**⚪ Pode ficar vazio em dev (degradam graciosamente):**
-- [Sentry](#6-sentry--monitoramento-de-erros) — não monitora erros, mas app sobe.
-- [E-mail](#7-e-mail-transacional--smtp-ou-resend) — sem SMTP e sem Resend, o convite vira link na tela e o export de LGPD fica em revisão pendente; o app sobe igual.
-- [Nuvemshop](#8-nuvemshop--integração-e-commerce) — UI mostra "Integração não configurada".
+**Golden rule:** never commit `.env.local`. It is already in `.gitignore`, but check with `git status` before any push.
 
 ---
 
-## 1. Supabase — banco + auth + storage
+<a id="ordem-recomendada"></a>
 
-**O que é:** Backend-as-a-service. Aqui mora seu Postgres, autenticação, storage de mídia e realtime. Sem isso, nada funciona. **Free tier:** 500MB DB + 1GB storage + 50k MAU. Suficiente pra dev e protótipos.
+## Recommended order
 
-> **Bateu no teto?** O que cada cota faz quando estoura (o que aparece na tela e no log), como medir no painel e as saídas em ordem de custo — limpar, subir de plano, autohospedar — estão no runbook [`runbooks/custo-e-cota-do-supabase.md`](runbooks/custo-e-cota-do-supabase.md), seção 0.
+To run the app as fast as possible with the minimum:
 
-> **Vai instalar em produção na sua própria VPS?** Os passos abaixo criam o projeto no Supabase
-> Cloud. O outro caminho é o Supabase self-hosted na **mesma VPS** do CRM, com o
-> `hostgator-setup-kit/install-single-server.sh`: o instalador gera as chaves locais, sobe o
-> Supabase, aplica o `supabase/baseline.sql` e grava no `.env` do CRM `SINGLE_SERVER=1`,
-> `NEXT_PUBLIC_SUPABASE_URL=https://<domínio>` e a `SUPABASE_DB_URL` do container `supabase-db` —
-> não há projeto no dashboard nem Session pooler para copiar. Pede 4 GB de RAM no mínimo (8
-> recomendados) e uns 40 GB de disco, e é só para instalação nova: o guia está em
-> [`../.agents/skills/deskcomm-instalar/references/supabase-local.md`](../.agents/skills/deskcomm-instalar/references/supabase-local.md),
-> e quem já roda no Supabase Cloud migra com
-> [`runbooks/migrar-para-supabase-local.md`](runbooks/migrar-para-supabase-local.md).
+**🟢 Minimum for `pnpm dev` to start without a fatal error (~15 min):**
+1. [Supabase](#1-supabase-database--auth--storage): without it nothing works (auth + database).
+2. [Keys generated locally](#9-keys-generated-locally-encryption--secrets): `INTERNAL_SECRET`, encryption keys.
+3. [Upstash Redis](#2-upstash-redis-rate-limit--idempotency): several routes depend on the rate limit.
 
-### Passo a passo
+**🟡 To test AI features (+10 min):**
 
-1. Acesse <https://supabase.com> → **Start your project** → faça login com GitHub.
-2. No dashboard, clique **New project**.
-   - **Name:** `deskcomm-dev` (ou o que quiser).
-   - **Database password:** clique no ícone de dado pra gerar. **Salve essa senha num gerenciador (1Password, Bitwarden)** — você vai precisar pra rodar migrations e nunca verá ela de novo no dashboard.
-   - **Region:** a **mais próxima da VPS onde o CRM roda** — VPS no Brasil → `South America (São Paulo)`; VPS nos EUA ou na Europa → a região do Supabase mais perto dela (`us-east-1`, `eu-central-1`). Cada tela e cada turno do agente fazem várias consultas ao banco, e cada ida e volta atravessa a distância entre os dois: banco num continente e app em outro somam dezenas de milissegundos por consulta, em toda página. **A região não muda depois de criado o projeto** — trocar exige criar outro projeto e migrar os dados.
+4. [Anthropic](#4-anthropic--vercel-ai-gateway-ai) or Vercel AI Gateway.
+5. [OpenAI or OpenRouter](#5-openai-or-openrouter-knowledge-base-embeddings): knowledge base embeddings.
+
+**🟡 To test WhatsApp (+15 min):**
+
+6. [WAHA](#3-waha-whatsapp) (runs in Docker and calls the app over the local network).
+
+**⚪ Can stay empty in development:**
+- [Sentry](#6-sentry-error-monitoring): errors are not monitored, but the app starts.
+- [Email](#7-transactional-email-smtp-or-resend): with no SMTP and no Resend, an invite becomes a link on screen and the privacy export stays pending review; the app starts normally.
+- [Nuvemshop](#8-nuvemshop-e-commerce-integration): a Brazilian online-shop platform. **A clinic in India does not need it.**
+
+---
+
+<a id="1-supabase--banco--auth--storage"></a>
+
+## 1. Supabase: database + auth + storage
+
+**What it is:** backend-as-a-service. Your Postgres, authentication, media storage and realtime live here. Without it, nothing works. **Free tier:** 500MB DB + 1GB storage + 50k MAU. Enough for development and prototypes.
+
+> **Hit the limit?** What each quota does when it runs out, how to measure it and the ways out are in the runbook [`runbooks/custo-e-cota-do-supabase.md`](runbooks/custo-e-cota-do-supabase.md), section 0 (in Portuguese).
+
+> **Installing in production on your own VPS?** The steps below create the project on Supabase
+> Cloud. The other path is self-hosted Supabase on the **same VPS** as the CRM, with
+> `hostgator-setup-kit/install-single-server.sh`: the installer generates the local keys, starts
+> Supabase, applies `supabase/baseline.sql` and writes to the CRM's `.env` `SINGLE_SERVER=1`,
+> `NEXT_PUBLIC_SUPABASE_URL=https://<domain>` and the `SUPABASE_DB_URL` of the `supabase-db`
+> container. There is no dashboard project or Session pooler to copy. It needs at least 4 GB of RAM
+> (8 recommended) and about 40 GB of disk, and is for new installs only. The guide is
+> [`../.agents/skills/deskcomm-instalar/references/supabase-local.md`](../.agents/skills/deskcomm-instalar/references/supabase-local.md);
+> to move from Supabase Cloud, see
+> [`runbooks/migrar-para-supabase-local.md`](runbooks/migrar-para-supabase-local.md) (both in Portuguese).
+
+### Step by step
+
+1. Go to <https://supabase.com> → **Start your project** → sign in with GitHub.
+2. In the dashboard, click **New project**.
+   - **Name:** anything, for example `medbandhu-dev`.
+   - **Database password:** click the dice icon to generate one. **Save it in a password manager**: you will need it to apply the schema and the dashboard never shows it again.
+   - **Region:** the one **closest to the VPS where the CRM runs**. VPS in India → `South Asia (Mumbai)`, `ap-south-1`; VPS in Brazil → `South America (São Paulo)`. Each screen and each agent turn makes several database queries, and each one travels the distance between the two: a database on another continent adds tens of milliseconds per query, on every page. **The region cannot be changed after the project is created**: changing it means creating another project and moving the data.
    - **Pricing plan:** Free.
-3. Clique **Create new project**. Aguarde ~2 minutos enquanto provisiona.
-4. Quando carregar, vá em **Project Settings** (engrenagem no menu lateral) → **API**.
+3. Click **Create new project**. Wait ~2 minutes while it is set up.
+4. When it loads, open **Project Settings** (gear in the side menu) → **API**.
 
-### Onde pegar as 3 chaves
+### Where to get the 3 keys
 
-Na tela **Project Settings → API**:
+On the **Project Settings → API** screen:
 
-| Campo no Supabase | Variável no `.env.local` | Detalhe |
+| Field in Supabase | Variable in `.env.local` | Detail |
 |---|---|---|
-| **Project URL** (ex: `https://abc123.supabase.co`) | `NEXT_PUBLIC_SUPABASE_URL` | URL pública, pode ir pro browser |
-| **Project API keys → `anon` `public`** | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública. RLS protege os dados |
-| **Project API keys → `service_role` `secret`** | `SUPABASE_SERVICE_ROLE_KEY` | **CRÍTICA**. Bypassa RLS. Nunca exponha. Nunca commite. |
+| **Project URL** (e.g. `https://abc123.supabase.co`) | `NEXT_PUBLIC_SUPABASE_URL` | Public URL, may go to the browser |
+| **Project API keys → `anon` `public`** | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key. RLS protects the data |
+| **Project API keys → `service_role` `secret`** | `SUPABASE_SERVICE_ROLE_KEY` | **CRITICAL**. Bypasses RLS. Never expose it. Never commit it. |
 
-> ⚠️ **Aviso de segurança:** a `service_role` é o equivalente a senha de root do banco. Se vazar, qualquer pessoa lê/escreve tudo. Em prod, configure rotação trimestral.
+> ⚠️ **Security warning:** `service_role` is the equivalent of the database root password. If it leaks, anyone can read and write everything. In production, change it regularly.
 
-### Rodar as migrations
+### Apply the database schema
 
-Depois de preencher as 3 variáveis acima:
+After filling in the 3 variables above:
 
 ```bash
-# Instale o CLI do Supabase
+# Install the Supabase CLI
 brew install supabase/tap/supabase   # macOS
-# Ou siga https://supabase.com/docs/guides/cli/getting-started pra Windows/Linux
+# Or follow https://supabase.com/docs/guides/cli/getting-started for Windows/Linux
 
-# Login (abre o browser)
+# Log in (opens the browser)
 supabase login
 
-# Conecte ao seu projeto (project-ref está na URL do dashboard)
-supabase link --project-ref <seu-project-ref>
+# Connect to your project (project-ref is in the dashboard URL)
+supabase link --project-ref <your-project-ref>
 
-# Num projeto Supabase NOVO, habilite antes as extensões que o schema usa —
-# sem elas o baseline para em `type public.vector does not exist`.
+# On a NEW Supabase project, first enable the extensions the schema uses.
+# Without them the baseline stops at `type public.vector does not exist`.
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c \
   'create extension if not exists vector with schema public;
    create extension if not exists citext with schema public;
    create extension if not exists pg_trgm with schema public;'
 
-# Aplica o SCHEMA — o baseline, não a cadeia de migrations.
-# Re-aplicar é seguro e não erra: o arquivo é idempotente (issue #184).
+# Apply the SCHEMA: the baseline, not the chain of migrations.
+# Applying it again is safe: the file is idempotent (issue #184).
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/baseline.sql
 ```
 
-> ⚠️ **Não use `supabase db push` num banco novo.** As migrations `0001`–`0009` e `0013`
-> são stubs `SELECT 1;` — o schema fundacional não está nelas, e a cadeia não sobe do
-> zero. O `db push` **passa sem erro** e te deixa com um banco vazio, e você só descobre
-> muito depois, num erro que não aponta pra cá. O `supabase/baseline.sql` é o schema real
-> e é exatamente o que o `hostgator-setup-kit/install.sh` aplica na VPS.
+> ⚠️ **Do not use `supabase db push` on a new database.** Migrations `0001`–`0009` and `0013`
+> are `SELECT 1;` stubs: the base schema is not in them, and the chain does not build from
+> zero. `db push` **finishes without an error** and leaves you with an empty database, which you
+> only find out much later. `supabase/baseline.sql` is the real schema and is exactly what
+> `hostgator-setup-kit/install.sh` applies on the VPS.
 >
-> As migrations continuam sendo a fonte da verdade para quem **já tem** um banco e está
-> atualizando — é o baseline que serve pra criar do zero.
+> Migrations are still the source of truth for those who **already have** a database and are
+> updating it.
 
-Se não conseguir usar o CLI, abra **SQL Editor → New query** no dashboard e cole o conteúdo
-de `supabase/baseline.sql`.
+If you cannot use the CLI, open **SQL Editor → New query** in the dashboard and paste the contents
+of `supabase/baseline.sql`.
 
 ### Storage bucket
 
-No menu lateral → **Storage** → **New bucket**:
+Side menu → **Storage** → **New bucket**:
 - **Name:** `whatsapp-media`
-- **Public bucket:** **NÃO** (deixe desmarcado — usamos URLs assinadas)
+- **Public bucket:** **NO** (leave it unticked: we use signed URLs)
 
 ---
 
-## 2. Upstash Redis — rate limit + idempotência
+<a id="2-upstash-redis--rate-limit--idempotência"></a>
 
-**O que é:** Redis serverless. Usado pra rate limit de API e cache de idempotency keys. **Free tier:** 10k commands/dia, 256MB. Mais que suficiente pra dev.
+## 2. Upstash Redis: rate limit + idempotency
 
-### Passo a passo
+**What it is:** serverless Redis, used for the API rate limit and the idempotency key cache. **Free tier:** 10k commands/day, 256MB. More than enough for development.
 
-1. Acesse <https://upstash.com> → **Sign up** com GitHub.
-2. No dashboard, clique **Create Database**.
-   - **Name:** `deskcomm-dev`
-   - **Type:** Regional (mais barato que Global pra dev)
-   - **Region:** `sa-east-1` (São Paulo) — ou `us-east-1` se SP não estiver disponível no free tier.
-   - **Eviction:** habilitado (default).
-3. Clique **Create**.
-4. Na tela do banco criado, role até a seção **REST API**. Você vai ver:
+### Step by step
 
-| Campo no Upstash | Variável no `.env.local` |
+1. Go to <https://upstash.com> → **Sign up** with GitHub.
+2. In the dashboard, click **Create Database**.
+   - **Name:** `medbandhu-dev`
+   - **Type:** Regional (cheaper than Global for development)
+   - **Region:** the closest to you, for example `ap-south-1` (Mumbai).
+   - **Eviction:** enabled (default).
+3. Click **Create**.
+4. On the new database's screen, scroll to **REST API**. You will see:
+
+| Field in Upstash | Variable in `.env.local` |
 |---|---|
-| **UPSTASH_REDIS_REST_URL** (botão de copy) | `UPSTASH_REDIS_REST_URL` |
-| **UPSTASH_REDIS_REST_TOKEN** (clique no olhinho pra revelar) | `UPSTASH_REDIS_REST_TOKEN` |
+| **UPSTASH_REDIS_REST_URL** (copy button) | `UPSTASH_REDIS_REST_URL` |
+| **UPSTASH_REDIS_REST_TOKEN** (click the eye to show it) | `UPSTASH_REDIS_REST_TOKEN` |
 
-> 💡 O Upstash mostra os snippets prontos em vários formatos. Use a aba **`.env`** que ele já formata certo — é só colar.
+> 💡 Upstash shows ready snippets in several formats. The **`.env`** tab already has the right one: just paste.
 
 ---
 
-## 3. WAHA — WhatsApp
+<a id="3-waha--whatsapp"></a>
 
-**O que é:** Servidor que se conecta ao WhatsApp e expõe API HTTP. O instalador fixa a imagem NOWEB por arquitetura: `devlikeapro/waha:latest-2026.11.1` em x86 e `devlikeapro/waha:noweb-arm-2026.11.1` em ARM64, e o compose liga `WAHA_NOWEB_WA_VERSION=auto-web` para o WAHA usar a versão atual do WhatsApp Web (quem precisar fixar uma versão põe `WAHA_NOWEB_WA_VERSION=2.3000.x` no `.env`). A prova local no 2026.7.2 criou duas sessões CORE simultâneas até `SCAN_QR_CODE`; não houve pairing nem envio real. Versão/engine e pós-condição da operação determinam a compatibilidade; o tier sozinho não bloqueia um segundo número.
+## 3. WAHA: WhatsApp
 
-### Passo 1 — gerar a API key (plaintext + hash)
+**What it is:** a server that connects to WhatsApp and exposes an HTTP API. The installer pins the NOWEB image by architecture: `devlikeapro/waha:latest-2026.11.1` on x86 and `devlikeapro/waha:noweb-arm-2026.11.1` on ARM64, and the compose file sets `WAHA_NOWEB_WA_VERSION=auto-web` so WAHA uses the current WhatsApp Web version (to pin one, put `WAHA_NOWEB_WA_VERSION=2.3000.x` in `.env`). A local test on 2026.7.2 created two CORE sessions at the same time up to `SCAN_QR_CODE`; there was no pairing or real sending. Version/engine and the result of the operation decide compatibility; the tier alone does not block a second number.
 
-WAHA tem um esquema de auth particular: o **container** guarda o hash SHA512 da chave; a **app** envia o plaintext em cada request. Por isso você precisa dos dois.
+> ⚠️ This is the unofficial, QR-code way to connect WhatsApp. WhatsApp can restrict or ban a number that uses it. For a clinic's main number, consider Meta's official channel (Connections › Official API).
+
+### Step 1: generate the API key (plaintext + hash)
+
+WAHA's authentication is particular: the **container** stores the SHA512 hash of the key; the **app** sends the plaintext on each request. So you need both.
 
 ```bash
-# 1. Gere uma string aleatória forte (no terminal)
+# 1. Generate a strong random string (in the terminal)
 openssl rand -hex 32
-# → cola algo tipo: 7a3f9b2c1d4e5f...
+# → gives something like: 7a3f9b2c1d4e5f...
 ```
 
-Esse é o **plaintext**. Copie. Agora gere o **hash SHA512 hex** dele:
+That is the **plaintext**. Copy it. Now generate its **SHA512 hex hash**:
 
 ```bash
-# 2. Hash do plaintext
+# 2. Hash of the plaintext
 echo -n "7a3f9b2c1d4e5f..." | shasum -a 512 | awk '{print $1}'
-# → cola algo tipo (longão, ~128 chars): 9f8e7d6c...
+# → gives something like (long, ~128 chars): 9f8e7d6c...
 ```
 
-> ⚠️ **Erro #1 de quem clona o projeto:** confundir plaintext com hash. Memoriza:
-> - O **container WAHA** recebe o **HASH** → vai em `WAHA_API_KEY_SHA512`.
-> - O **app Next.js** envia o **PLAINTEXT** no header `X-Api-Key` → vai em `WAHA_API_KEY`.
+> ⚠️ **The #1 mistake:** mixing up plaintext and hash. Remember:
+> - The **WAHA container** gets the **HASH** → goes in `WAHA_API_KEY_SHA512`.
+> - The **Next.js app** sends the **PLAINTEXT** in the `X-Api-Key` header → goes in `WAHA_API_KEY`.
 
-### Passo 2 — gerar o HMAC secret pro webhook
+### Step 2: generate the HMAC secret for the webhook
 
-WAHA assina cada webhook com HMAC SHA512. Geramos um segundo secret pra isso:
+WAHA signs each webhook with HMAC SHA512. We generate a second secret for that:
 
 ```bash
 openssl rand -hex 32
-# → cola em WAHA_HMAC_SECRET
+# → paste into WAHA_HMAC_SECRET
 ```
 
-### Passo 3 — preencher .env.local
+### Step 3: fill in .env.local
 
 ```env
-# Plaintext que a app Next envia no header X-Api-Key
-WAHA_API_KEY=<plaintext-do-passo-1>
+# Plaintext the Next app sends in the X-Api-Key header
+WAHA_API_KEY=<plaintext-from-step-1>
 
-# Hash SHA512 do plaintext acima — usado pelo docker-compose pra configurar o container
-WAHA_API_KEY_SHA512=<hash-do-passo-1>
+# SHA512 hash of the plaintext above, used by docker-compose to configure the container
+WAHA_API_KEY_SHA512=<hash-from-step-1>
 
-# HMAC do webhook
-WAHA_HMAC_SECRET=<plaintext-do-passo-2>
+# Webhook HMAC
+WAHA_HMAC_SECRET=<plaintext-from-step-2>
 
-# WAHA roda em localhost:3030 (mapeamento do docker-compose, host:3030 → container:3000)
+# WAHA runs on localhost:3030 (docker-compose mapping, host:3030 → container:3000)
 WAHA_API_BASE_URL=http://localhost:3030
 
-# Endereço que o WAHA chama de volta — ver Passo 4
+# Address WAHA calls back: see Step 4
 WAHA_WEBHOOK_BASE_URL=http://host.docker.internal:3000
 ```
 
-### Passo 4 — o endereço do webhook
+### Step 4: the webhook address
 
-WAHA precisa chamar nossa app de volta quando chega mensagem. Ele roda no Docker e o
-`pnpm dev` roda no seu computador, então ele chama o app por `host.docker.internal` —
-pela rede local, sem URL pública. A rota global do webhook só atende a rede interna:
-um túnel público (ngrok, Cloudflare) recebe 404 nela.
+WAHA has to call our app back when a message arrives. It runs in Docker and `pnpm dev`
+runs on your computer, so it calls the app through `host.docker.internal`, over the local
+network, with no public URL. The global webhook route only answers the internal network:
+a public tunnel (ngrok, Cloudflare) gets a 404 there.
 
-Quem define o endereço é a variável `WAHA_HOOK_BASE_URL` do `docker-compose.yml`
-(padrão `http://host.docker.internal:3003`). Se o seu `pnpm dev` roda na porta 3000, suba o
-WAHA no Passo 5 assim:
+The address is set by the `WAHA_HOOK_BASE_URL` variable of `docker-compose.yml`
+(default `http://host.docker.internal:3003`). If your `pnpm dev` runs on port 3000, start
+WAHA in Step 5 like this:
 
 ```bash
 WAHA_HOOK_BASE_URL=http://host.docker.internal:3000 docker compose up -d
 ```
 
-### Passo 5 — subir o WAHA
+### Step 5: start WAHA
 
 ```bash
 docker compose up -d
 ```
 
-Confira em <http://localhost:3030/dashboard/> que o WAHA está respondendo (painel do WAHA). Pra criar sessão e escanear QR, veja a doc oficial: <https://waha.devlikeapro.com/docs/overview/quick-start/>.
+Check at <http://localhost:3030/dashboard/> that WAHA answers. To create a session and scan the QR code, see the official docs: <https://waha.devlikeapro.com/docs/overview/quick-start/>.
 
 ---
 
-## 4. Anthropic + Vercel AI Gateway — IA
+<a id="4-anthropic--vercel-ai-gateway--ia"></a>
 
-**O que é:** O cérebro da IA conversacional (Claude). Usamos o **Vercel AI Gateway** preferencialmente (fallback automático entre provedores, observability, zero data retention) e o Anthropic direto como fallback. **Custo:** pay-per-use. Anthropic dá $5 de crédito grátis ao cadastrar.
+## 4. Anthropic + Vercel AI Gateway: AI
 
-### Opção A — Vercel AI Gateway (recomendado)
+**What it is:** the brain of the conversational AI (Claude). We prefer the **Vercel AI Gateway** (automatic fallback between providers, observability, zero data retention), with Anthropic direct as the fallback. **Cost:** pay-per-use.
 
-1. Acesse <https://vercel.com> → faça login.
-2. No dashboard → **AI** (no menu lateral) → **Get started with AI Gateway**.
-3. Clique **Create API Key** → nome `deskcomm-dev` → copie a chave.
+### Option A: Vercel AI Gateway (recommended)
+
+1. Go to <https://vercel.com> → sign in.
+2. In the dashboard → **AI** (side menu) → **Get started with AI Gateway**.
+3. Click **Create API Key** → name `medbandhu-dev` → copy the key.
 
 ```env
-AI_GATEWAY_API_KEY=<chave-do-gateway>
+AI_GATEWAY_API_KEY=<gateway-key>
 AI_GATEWAY_BASE_URL=https://ai-gateway.vercel.sh/v1
 VERCEL_AI_GATEWAY_URL=https://ai-gateway.vercel.sh/v1
 ```
 
-> 💡 Com o Gateway, o código usa strings tipo `"anthropic/claude-sonnet-4-6"` — o Gateway resolve qual provedor chamar. Se Anthropic estiver fora, ele tenta o backup automaticamente.
+> 💡 With the Gateway, the code uses strings like `"anthropic/claude-sonnet-4-6"` and the Gateway decides which provider to call. If Anthropic is down, it tries the backup.
 
-### Opção B — Anthropic direto (fallback ou se preferir)
+### Option B: Anthropic direct (fallback, or if you prefer)
 
-1. Acesse <https://console.anthropic.com> → **Sign Up**. 💳
-2. Adicione método de pagamento (eles dão $5 de crédito grátis).
-3. **Settings → API Keys → Create Key** → nome `deskcomm-dev` → copie.
+1. Go to <https://console.anthropic.com> → **Sign Up**. 💳
+2. Add a payment method.
+3. **Settings → API Keys → Create Key** → name `medbandhu-dev` → copy.
 
 ```env
 ANTHROPIC_API_KEY=sk-ant-api03-...
 ```
 
-> ⚠️ Se as duas chaves estiverem vazias, o worker `ai-response-worker` pula com `skip="ai_gateway_key_missing"` — o app sobe normal, só não responde com IA. Em dev tá ok. Em prod, configure pelo menos uma das duas.
+> ⚠️ With both keys empty, the `ai-response-worker` skips with `skip="ai_gateway_key_missing"`: the app starts normally, it just does not answer with AI. Fine in development. In production, set at least one of the two.
 
 ---
 
-## 5. OpenAI ou OpenRouter — embeddings do RAG
+<a id="5-openai-ou-openrouter--embeddings-do-rag"></a>
 
-**Só tem a chave da Anthropic?** Ela cobre a conversa e o acervo em **Leitura direta**, sem nenhuma chave desta seção. O que fica de fora é a **Busca por assunto** (o modo padrão) e ouvir os áudios do cliente.
+## 5. OpenAI or OpenRouter: knowledge base embeddings
 
-- **Leitura direta:** o agente lê as perguntas e respostas, o texto colado e o arquivo guardado com a mesma chave da conversa, sem preparar o material. Para ligar: **IA → Agentes**, abra o agente, marque o material e, em **Como ele consulta esse material**, escolha **Leitura direta**. Conversas anteriores e catálogo da loja só existem no índice, então continuam precisando da chave de embedding.
-- **Busca por assunto:** precisa de uma chave de embedding, como descrito abaixo.
+**Only have an Anthropic key?** It covers the conversation and the knowledge base in **Direct reading**, with no key from this section. What is left out is **Search by subject** (the default mode) and listening to the customer's audio messages.
 
-O acervo usa `openai/text-embedding-3-small` com 1536 dimensões para indexar e buscar. A chave pode vir da OpenAI ou da OpenRouter; não troque o modelo só de um lado, porque o agente deixaria de encontrar o material.
+- **Direct reading:** the agent reads the questions and answers, the pasted text and the stored file with the same key as the conversation, without preparing the material. To turn it on: **AI → Agents**, open the agent, tick the material and choose direct reading as the way it consults that material. Past conversations and the store catalog exist only in the index, so they still need the embedding key.
+- **Search by subject:** needs an embedding key, as described below.
 
-Cadastre a chave em **IA → Credenciais** ou no próprio acervo, escolhendo o provedor. Também é possível definir `OPENAI_API_KEY` ou `OPENROUTER_API_KEY` na instalação. A OpenAI vem primeiro: a chave OpenRouter só é usada quando não há chave OpenAI (da organização ou da instalação) nem gateway de IA configurado. Assim, quem já indexava com a OpenAI continua com ela depois de cadastrar a OpenRouter para a conversa. Entre as duas OpenRouter, a da organização vence a da instalação.
+The knowledge base uses `openai/text-embedding-3-small` with 1536 dimensions to index and search. The key can come from OpenAI or OpenRouter; do not change the model on one side only, or the agent will stop finding the material.
 
-**Áudio do cliente.** A chave da OpenAI é o caminho mais comum, mas não o único. O sistema usa o primeiro destes que estiver disponível:
+Add the key in **AI → Credentials** or in the knowledge base itself, choosing the provider. You can also set `OPENAI_API_KEY` or `OPENROUTER_API_KEY` in the installation. OpenAI comes first: the OpenRouter key is only used when there is no OpenAI key (the organization's or the installation's) and no AI gateway configured. Between two OpenRouter keys, the organization's wins.
 
-1. O serviço escolhido em **IA → Provedores**, no ponto **Ouvir o áudio do cliente**: ElevenLabs (Scribe) ou um serviço compatível com OpenAI, com a chave da organização.
-2. O serviço de transcrição da instalação (`TRANSCRIPTION_API_KEY` e `TRANSCRIPTION_BASE_URL` no `.env`).
-3. A chave da OpenAI, da organização ou da instalação.
-4. A OpenRouter, quando ela é o provedor da conversa.
-5. O próprio modelo da conversa, quando ele aceita áudio (por exemplo, o Gemini).
+**Customer audio.** The OpenAI key is the most common path, but not the only one. The system uses the first of these that is available:
 
-Os modelos da Anthropic não ouvem áudio: com a conversa ligada direto na Anthropic, é preciso um dos três primeiros. O cartão **Ouvir o áudio do cliente** mostra qual caminho está valendo.
+1. The service chosen in **AI → Providers**, at the point for hearing the customer's audio: ElevenLabs (Scribe) or an OpenAI-compatible service, with the organization's key.
+2. The installation's transcription service (`TRANSCRIPTION_API_KEY` and `TRANSCRIPTION_BASE_URL` in `.env`).
+3. The OpenAI key, the organization's or the installation's.
+4. OpenRouter, when it is the conversation's provider.
+5. The conversation model itself, when it accepts audio (for example, Gemini).
+
+Anthropic models do not hear audio: with the conversation connected directly to Anthropic, you need one of the first three. The card on that screen shows which path is in use.
 
 ---
 
-## 6. Sentry — monitoramento de erros
+<a id="6-sentry--monitoramento-de-erros"></a>
 
-**O que é:** Captura erros, stack traces e performance. Sem isso, você só sabe que o app quebrou quando o cliente reclama. **Free tier:** 5k erros/mês, 10k performance units/mês.
+## 6. Sentry: error monitoring
 
-1. Acesse <https://sentry.io> → **Sign up** com GitHub. 💳
-2. Crie um workspace (ou use o pessoal) → **Create Project**.
+**What it is:** captures errors, stack traces and performance. Without it, you only learn that the app broke when the customer complains. **Free tier:** 5k errors/month, 10k performance units/month.
+
+1. Go to <https://sentry.io> → **Sign up** with GitHub. 💳
+2. Create a workspace (or use the personal one) → **Create Project**.
    - **Platform:** `Next.js`
    - **Alert frequency:** "Alert me on every new issue"
-   - **Project name:** `deskcomm-dev`
-3. Após criar, o Sentry mostra o **DSN** numa tela de quickstart. É uma URL tipo `https://abc123@o456.ingest.sentry.io/789`.
-4. Se você fechou a tela: **Project Settings → Client Keys (DSN)** → copie o "DSN" público.
+   - **Project name:** `medbandhu-dev`
+3. After creating it, Sentry shows the **DSN** on a quickstart screen. It is a URL like `https://abc123@o456.ingest.sentry.io/789`.
+4. If you closed the screen: **Project Settings → Client Keys (DSN)** → copy the public "DSN".
 
 ```env
 SENTRY_DSN=https://abc123@o456.ingest.sentry.io/789
 ```
 
-> 💡 O DSN é considerado "público o suficiente" — pode ir no client. Mas mantenha como server var por padrão (já está em `.env.local`).
+> 💡 The DSN is "public enough" and may go to the client. Keep it as a server variable by default.
 
 ---
 
-## 7. E-mail transacional — SMTP **ou** Resend
+<a id="7-e-mail-transacional--smtp-ou-resend"></a>
 
-**O que é:** o caminho pelo qual saem convite de equipe, export de LGPD, alarme de SLA
-e afins. Há **dois**, e eles convivem: você escolhe UM, não precisa dos dois, e nenhum
-deles é obrigatório para o app subir.
+## 7. Transactional email: SMTP **or** Resend
 
-| | **SMTP** (servidor próprio) | **Resend** (serviço externo) |
+**What it is:** how team invites, privacy exports, SLA alarms and similar messages are sent.
+There are **two** ways: you choose ONE, and neither is required for the app to start.
+
+| | **SMTP** (your own server) | **Resend** (external service) |
 |---|---|---|
-| quando escolher | você já tem servidor de e-mail, ou não quer abrir conta em outro serviço | quer subir rápido sem mexer em servidor de e-mail |
-| onde se configura | tela **Admin › E-mail**, ou as `SMTP_*` do `.env` | as duas chaves `RESEND_*` do `.env` |
-| custo | o do seu servidor | free tier de 3k e-mails/mês, 100/dia |
+| when to choose | you already have an email server, or do not want an account with another service | you want to start fast without touching an email server |
+| where to configure | **Admin › Email** screen, or `SMTP_*` in `.env` | the two `RESEND_*` keys in `.env` |
+| cost | your server's | free tier of 3k emails/month, 100/day |
 
-**Como o sistema escolhe:** se houver SMTP configurado (endereço do servidor **e**
-remetente), a entrega sai por ele; se não houver, sai pela Resend. A decisão é pela
-configuração, não por falha — o sistema não tenta um e cai no outro, para o mesmo
-convite não sair duas vezes. Quem já roda com Resend **não precisa mexer em nada**:
-enquanto o SMTP estiver vazio, tudo segue como antes. A regra mora em
+**How the system chooses:** if SMTP is configured (server address **and** sender), it is used;
+if not, Resend is used. The decision is by configuration, not by failure: the system does not try
+one and fall back to the other, so the same invite is not sent twice. The rule lives in
 `lib/email/roteador.ts`.
 
-**Sem nenhum dos dois** o app sobe normalmente: o convite mostra o link de aceite na
-própria tela (para você copiar e mandar como quiser) e o export de LGPD fica em
-revisão pendente, em vez de sumir.
+**With neither**, the app starts normally: the invite shows the acceptance link on screen
+(copy it and send it as you like) and the privacy export stays pending review.
 
 ---
 
-### 7a. SMTP — pelo seu próprio servidor
+### 7a. SMTP: through your own server
 
-Pela tela, que é o caminho recomendado: entre em **Admin › E-mail** (você precisa ser
-o dono da instalação), preencha os campos, use **Testar conexão** e salve. A senha é
-guardada cifrada e a tela nunca a mostra de volta.
+On screen, which is the recommended way: open **Admin › Email** (you must be the owner of the
+installation), fill in the fields, use **Test connection** and save. The password is stored
+encrypted and the screen never shows it again.
 
-Pelo `.env`, para provisionar uma VPS sem abrir a interface:
+In `.env`, to set up a VPS without opening the interface:
 
 ```env
-SMTP_HOST=smtp.seudominio.com
+SMTP_HOST=smtp.yourdomain.com
 SMTP_PORT=587
 SMTP_SECURITY=starttls
-SMTP_USERNAME=nao-responda@seudominio.com
+SMTP_USERNAME=no-reply@yourdomain.com
 SMTP_PASSWORD=...
-SMTP_FROM_EMAIL=nao-responda@seudominio.com
-SMTP_FROM_NAME=Minha Empresa
+SMTP_FROM_EMAIL=no-reply@yourdomain.com
+SMTP_FROM_NAME=My Clinic
 ```
 
-> 💡 Porta **587** com `starttls`, ou **465** com `tls`. No `SMTP_HOST` vai só o
-> endereço: sem `smtp://` na frente e sem `:porta` no fim.
+> 💡 Port **587** with `starttls`, or **465** with `tls`. `SMTP_HOST` takes only the
+> address: no `smtp://` in front and no `:port` at the end.
 >
-> ℹ️ O que estiver gravado pela tela **vale acima** do `.env`. As variáveis ficam como
-> piso de rollback e como caminho de instalação automatizada.
+> ℹ️ What is saved on screen **overrides** `.env`.
 
 ---
 
-### 7b. Resend — pelo serviço externo
+### 7b. Resend: through the external service
 
-**O que é:** Serviço de envio de email. Usado pra magic links, reset de senha, exports LGPD, notificações. **Free tier:** 3k emails/mês, 100/dia. Suficiente pra dev e MVP.
+**What it is:** an email sending service, used for magic links, password reset, privacy exports and notifications. **Free tier:** 3k emails/month, 100/day.
 
-1. Acesse <https://resend.com> → **Sign up** com GitHub.
+1. Go to <https://resend.com> → **Sign up** with GitHub.
 2. **API Keys → Create API Key**:
-   - **Name:** `deskcomm-dev`
-   - **Permission:** `Sending access` (não `Full access`).
-   - **Domain:** `All domains` (em dev) — em prod, restrinja ao domínio verificado.
-3. Copie a chave (começa com `re_...`). **Ela só aparece uma vez.**
+   - **Name:** `medbandhu-dev`
+   - **Permission:** `Sending access` (not `Full access`).
+   - **Domain:** `All domains` in development; in production, limit it to the verified domain.
+3. Copy the key (it starts with `re_...`). **It is shown only once.**
 
 ```env
 RESEND_API_KEY=re_...
 RESEND_FROM_EMAIL=onboarding@resend.dev
 ```
 
-> 💡 O domínio `onboarding@resend.dev` é compartilhado e funciona no plano free pra testes. Em prod, **verifique seu próprio domínio** no Resend (DNS records SPF + DKIM) e use `noreply@seudominio.com`.
+> 💡 `onboarding@resend.dev` is shared and works on the free plan for tests. In production, **verify your own domain** in Resend (SPF + DKIM DNS records) and use `noreply@yourdomain.com`.
 >
-> ℹ️ Se você não configurar o Resend, o app sobe normal — só faz `console.log` em vez de enviar emails de verdade. Bom pra dev sem precisar gastar quota.
+> ℹ️ Without Resend, the app starts normally and just does a `console.log` instead of sending real emails.
 
 ---
 
-## 8. Nuvemshop — integração e-commerce
+<a id="8-nuvemshop--integração-e-commerce"></a>
 
-**O que é:** Plataforma de e-commerce brasileira. Nossa integração OAuth importa pedidos e clientes, e indexa os produtos na base de conhecimento do agente, na fonte **"Catálogo de produtos"** (Agente de IA › Conhecimento — `/app/ai/knowledge/sources`). Os produtos **não** aparecem em CRM › Produtos: essa tela lê `catalog_products`, que só recebe cadastro manual ou planilha. A própria tela da integração mostra o estado dessa fonte — trechos preparados, último preparo e o erro, se houver — com o atalho **"Preparar de novo"**.
+## 8. Nuvemshop: e-commerce integration
 
-> ℹ️ **Pode pular em dev.** Se essas vars ficarem vazias, a UI mostra "Integração não configurada" e você toca o resto do app normal.
+> ℹ️ **Skip this for a clinic in India.** Nuvemshop is a Brazilian e-commerce platform. With these variables empty, the screen shows that the integration is not configured and the rest of the app works.
 
-### Passo a passo
+**What it does:** the OAuth integration imports orders and customers and indexes the products in the agent's knowledge base (`/app/ai/knowledge/sources`). The products do **not** appear in CRM › Products: that screen reads `catalog_products`, which only receives manual entries or a spreadsheet. The integration screen shows the state of that source, with a shortcut to prepare it again.
 
-1. Acesse <https://partners.tiendanube.com/> → **Sign up** como parceiro (gratuito).
-2. No dashboard de parceiro → **Apps → Create new app**.
-   - **App name:** `DeskcommCRM Dev`.
-   - **Redirect URI:** `https://<sua-url-ngrok>.ngrok-free.app/api/v1/integrations/nuvemshop/callback` (o callback da Nuvemshop precisa de URL pública: instale o [ngrok](https://ngrok.com), rode `ngrok http 3000` e use a URL `https://` que ele mostra).
-   - **Scopes:** marque tudo relacionado a `read_orders`, `read_customers`, `read_products`, `write_orders` (pra atualizar status).
-3. Após criar, a tela do app mostra:
+### Step by step
 
-| Campo no portal | Variável no `.env.local` |
+1. Go to <https://partners.tiendanube.com/> → **Sign up** as a partner (free).
+2. In the partner dashboard → **Apps → Create new app**.
+   - **App name:** anything.
+   - **Redirect URI:** `https://<your-ngrok-url>.ngrok-free.app/api/v1/integrations/nuvemshop/callback` (this callback needs a public URL: install [ngrok](https://ngrok.com), run `ngrok http 3000` and use the `https://` URL it shows).
+   - **Scopes:** tick everything related to `read_orders`, `read_customers`, `read_products`, `write_orders`.
+3. After creating it, the app screen shows:
+
+| Field in the portal | Variable in `.env.local` |
 |---|---|
-| **App ID** (na URL: `partners.tiendanube.com/apps/12345`) | `NUVEMSHOP_APP_ID` (= `12345`) |
+| **App ID** (in the URL: `partners.tiendanube.com/apps/12345`) | `NUVEMSHOP_APP_ID` (= `12345`) |
 | **Client ID** | `NUVEMSHOP_CLIENT_ID` |
-| **Client Secret** (clique pra revelar) | `NUVEMSHOP_CLIENT_SECRET` |
+| **Client Secret** (click to show) | `NUVEMSHOP_CLIENT_SECRET` |
 
 ```env
 NUVEMSHOP_APP_ID=12345
@@ -496,81 +515,80 @@ NUVEMSHOP_CLIENT_ID=...
 NUVEMSHOP_CLIENT_SECRET=...
 ```
 
-4. Configure também a URL pública do app:
+4. Also set the app's public URL:
 
 ```env
-NEXT_PUBLIC_APP_URL=https://<sua-url-ngrok>.ngrok-free.app
+NEXT_PUBLIC_APP_URL=https://<your-ngrok-url>.ngrok-free.app
 ```
 
-A URL do callback OAuth precisa bater **exatamente** com a `Redirect URI` cadastrada no portal — incluindo `https`, sem barra final.
+The OAuth callback URL must match the registered `Redirect URI` **exactly**, including `https`, with no trailing slash.
 
 ---
 
-## 9. Chaves geradas localmente — encryption + secrets
+<a id="9-chaves-geradas-localmente--encryption--secrets"></a>
 
-Estas você **gera você mesmo** — não tem dashboard, não tem login. São strings aleatórias usadas pra criptografia interna e segredos da app.
+## 9. Keys generated locally: encryption + secrets
+
+You **generate these yourself**: no dashboard, no login. They are random strings used for internal encryption and app secrets.
 
 ```bash
-# Rode 6x e cole cada saída numa variável diferente
+# Run it 6 times and paste each output into a different variable
 openssl rand -hex 32
 ```
 
-Distribua nas variáveis:
+Put them in these variables:
 
 ```env
-# Bearer secret pros endpoints /api/v1/cron/* (DIFERENTE do service role key)
-INTERNAL_SECRET=<saída-1>
+# Bearer secret for the /api/v1/cron/* endpoints (DIFFERENT from the service role key)
+INTERNAL_SECRET=<output-1>
 
-# Criptografia de PII (LGPD)
-CPF_ENCRYPTION_KEY=<saída-2>
+# Encryption of the contact's ID number
+CPF_ENCRYPTION_KEY=<output-2>
 
-# Criptografia de tokens OAuth Nuvemshop
-NUVEMSHOP_OAUTH_ENCRYPTION_KEY=<saída-3>
+# Encryption of Nuvemshop OAuth tokens
+NUVEMSHOP_OAUTH_ENCRYPTION_KEY=<output-3>
 
-# Criptografia de credenciais BYO-WAHA (cliente que roda WAHA próprio)
-WAHA_BYO_ENCRYPTION_KEY=<saída-4>
+# Encryption of BYO-WAHA credentials (customer running their own WAHA)
+WAHA_BYO_ENCRYPTION_KEY=<output-4>
 
-# HMAC do cookie de impersonate (super-admin) — mínimo 32 chars
-IMPERSONATE_COOKIE_SECRET=<saída-5>
+# HMAC of the impersonate cookie (super-admin), at least 32 chars
+IMPERSONATE_COOKIE_SECRET=<output-5>
 
-# Assinatura de URLs de export LGPD
-LGPD_SIGNING_KEY=<saída-6>
+# Signature of privacy export URLs
+LGPD_SIGNING_KEY=<output-6>
 ```
 
-> ⚠️ **NUNCA reutilize** a mesma string em produção. Cada uma criptografa uma coisa diferente — se vazar uma, queremos blast radius limitado.
+> ⚠️ **NEVER reuse** the same string in production. Each one encrypts something different, so that one leak has limited damage.
 >
-> ⚠️ **NUNCA mude `CPF_ENCRYPTION_KEY` ou `NUVEMSHOP_OAUTH_ENCRYPTION_KEY` depois que tiver dados em prod** — você não consegue mais descriptografar o que foi salvo. Rotação dessas chaves exige migration de re-encryption.
+> ⚠️ **NEVER change `CPF_ENCRYPTION_KEY` or `NUVEMSHOP_OAUTH_ENCRYPTION_KEY` once you have production data**: what was saved can no longer be decrypted. Changing these keys requires a re-encryption migration.
 >
-> ⚠️ **A chave do CPF precisa chegar ao BANCO**: `encrypt_cpf`/`decrypt_cpf`
-> (migration 0597) leem `private.app_secrets` na linha `cpf_key`. O
-> `install.sh`/`update.sh` semeia sozinho; numa instalação montada à mão:
+> ⚠️ **The CPF key has to reach the DATABASE** (CPF is the Brazilian ID number): `encrypt_cpf`/`decrypt_cpf`
+> (migration 0597) read `private.app_secrets`, row `cpf_key`. `install.sh`/`update.sh` add it
+> automatically; on an installation built by hand:
 >
 > ```sql
 > insert into private.app_secrets (name, value)
-> values ('cpf_key', '<valor de CPF_ENCRYPTION_KEY>')
+> values ('cpf_key', '<value of CPF_ENCRYPTION_KEY>')
 > on conflict (name) do update set value = excluded.value, updated_at = now();
 > ```
 >
-> Sem essa linha o contato com CPF é salvo **sem CPF** — a linha entra, mas a
-> busca por CPF não acha ninguém (#2522).
+> Without this row, a contact with a CPF is saved **without the CPF** (#2522).
 
-### Outras vars opcionais
+### Other optional variables
 
 ```env
-# DPO oficial (LGPD) — vai como reply-to em emails de data request
-LGPD_DPO_EMAIL=dpo@seudominio.com
+# Data protection officer: used as reply-to in data request emails
+LGPD_DPO_EMAIL=dpo@yourdomain.com
 
-# Validade dos links de export LGPD (default 72h)
+# Validity of privacy export links (default 72h)
 LGPD_EXPORT_EXPIRES_HOURS=72
 
-# URLs canônicas (em dev geralmente localhost; em prod aponta pra domínio)
+# Canonical URLs (usually localhost in development; your domain in production)
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_ADMIN_URL=http://localhost:3000
 
-# Workers — ritmo com que o worker roda os handlers do event_log. Vazio = os
-# defaults (2s com trabalho, 10s ocioso, 50 por lote). Não há mais opt-in: o
-# `EVENT_LOG_WORKER_ENABLED` que ficava aqui nunca teve leitor e saiu em
-# 2026-08-25, junto com a chegada do laço de verdade no worker.
+# Workers: how often the worker runs the event_log handlers. Empty = the
+# defaults (2s with work, 10s idle, 50 per batch).
 EVENT_LOG_DRAIN_INTERVAL_MS=2000
 EVENT_LOG_DRAIN_IDLE_INTERVAL_MS=10000
 EVENT_LOG_DRAIN_IDLE_MAX_INTERVAL_MS=30000
@@ -580,22 +598,24 @@ EVENT_LOG_DRAIN_BATCH_SIZE=50
 
 ---
 
-## Verificação final
+<a id="verificação-final"></a>
 
-Depois de preencher tudo, valide:
+## Final check
+
+After filling in everything:
 
 ```bash
-# 1. Type-check (vai reclamar de env faltando)
+# 1. Type-check
 pnpm typecheck
 
-# 2. Sobe o app
+# 2. Start the app
 pnpm dev
 
-# 3. Em outro terminal, bate no health check
+# 3. In another terminal, call the health check
 curl http://localhost:3000/api/v1/health
 ```
 
-A resposta deve ser tipo:
+The answer should look like this:
 
 ```json
 {
@@ -607,58 +627,54 @@ A resposta deve ser tipo:
 }
 ```
 
-Se algum service vier `"degraded"` ou `"down"`, abra o terminal do `pnpm dev` e veja o erro — geralmente é variável faltando ou typo no valor.
+If a service shows `"degraded"` or `"down"`, look at the `pnpm dev` terminal: it is usually a missing variable or a typo in the value.
 
 ---
 
 ## Troubleshooting
 
-### `Variáveis de ambiente inválidas` no boot
-O Zod (`lib/env.ts`) valida no startup. Olha a lista de erros que ele imprime — fala exatamente qual var está faltando ou com formato errado.
+### `Variáveis de ambiente inválidas` at startup
+This means "invalid environment variables". Zod (`lib/env.ts`) validates at startup. The error list below that line names the variable that is missing or badly formatted.
 
 ### `Error: supabaseUrl is required`
-Você esqueceu de preencher `NEXT_PUBLIC_SUPABASE_URL` ou tem espaço/aspa errada. Confira se a linha é exatamente `NEXT_PUBLIC_SUPABASE_URL=https://abc.supabase.co` (sem aspas, sem espaço antes do `=`).
+`NEXT_PUBLIC_SUPABASE_URL` is empty or has a stray space or quote. The line must be exactly `NEXT_PUBLIC_SUPABASE_URL=https://abc.supabase.co` (no quotes, no space before `=`).
 
-### `Invalid JWT` ao chamar Supabase
-A `anon key` ou `service role key` foi colada errada (cortou no meio). JWTs do Supabase são longos (~200 chars). Volte no dashboard e use o botão **Copy** em vez de selecionar manualmente.
+### `Invalid JWT` when calling Supabase
+The `anon key` or `service role key` was cut when pasting. Supabase JWTs are long (~200 chars). Go back to the dashboard and use the **Copy** button instead of selecting by hand.
 
-### WAHA retorna 401 `Unauthorized`
-Provável: você botou o **hash** em `WAHA_API_KEY` em vez do **plaintext**. Confira: a app envia o que tá no `.env.local` no header — o container WAHA é quem tem o hash (em `WAHA_API_KEY_SHA512`). Refaça o passo 1 do WAHA.
+### WAHA returns 401 `Unauthorized`
+You probably put the **hash** in `WAHA_API_KEY` instead of the **plaintext**. The app sends what is in `.env.local`; the WAHA container is the one with the hash (in `WAHA_API_KEY_SHA512`). Redo WAHA step 1.
 
-### Webhook do WAHA não chega
-- O `WAHA_HOOK_BASE_URL` com que você subiu o WAHA aponta para a porta do `pnpm dev`? (ver Passo 4 do WAHA).
-- Você reiniciou o `pnpm dev` depois de mudar o `.env.local`? Variáveis de ambiente são lidas no boot.
-- Confira logs do container: `docker logs deskcomm-waha`.
+### WAHA webhook does not arrive
+- Does the `WAHA_HOOK_BASE_URL` you started WAHA with point to the `pnpm dev` port? (see WAHA Step 4).
+- Did you restart `pnpm dev` after changing `.env.local`? Environment variables are read at startup.
+- Check the container logs: `docker logs deskcomm-waha`.
 
-### Porta 3000 já em uso
-Algum outro processo rodando. Mata com `lsof -ti:3000 | xargs kill -9` ou roda o Next em outra porta: `pnpm dev -- -p 3001` (e suba o WAHA com `WAHA_HOOK_BASE_URL` apontando pra nova porta).
+### Port 3000 already in use
+Another process is using it. Stop it with `lsof -ti:3000 | xargs kill -9` (macOS/Linux) or run Next on another port: `pnpm dev -- -p 3001` (and start WAHA with `WAHA_HOOK_BASE_URL` pointing to the new port).
 
-### `RESEND_API_KEY is undefined` (mas o app sobe)
-Esperado em dev se você não configurou **nenhum** dos dois caminhos de e-mail (nem SMTP, nem Resend). Emails caem no `console.log`. Só configure se for testar fluxos de email (LGPD export, magic link).
+### `RESEND_API_KEY is undefined` (but the app starts)
+Expected in development if you configured **neither** email path (SMTP or Resend). Emails go to `console.log`.
 
-### Migrations não rodam
-Confira se você está logado: `supabase login` — vai abrir o browser pra autorizar. Depois `supabase link --project-ref <ref>` de novo.
+### The database schema does not apply
+Check that you are logged in: `supabase login` opens the browser to authorize. Then run `supabase link --project-ref <ref>` again.
 
-### Esqueci a senha do banco do Supabase
-**Project Settings → Database → Reset database password**. Lembrando que isso invalida conexões existentes.
+### Forgot the Supabase database password
+**Project Settings → Database → Reset database password**. This invalidates existing connections.
 
-### Docker compose não sobe o WAHA
-- Docker Desktop está rodando? Ícone na barra de menus.
-- Em Mac M1/M2/M3, o `platform: linux/amd64` no docker-compose pode dar warning — é normal, só roda mais devagar via emulação. Funciona.
-
----
-
-## Próximos passos
-
-Com tudo verde no `/api/v1/health`:
-
-1. Crie usuários de teste rodando `pnpm tsx scripts/seed-e2e-credentials.ts` — gera `.e2e-creds.json` com admin/manager/agent.
-2. Leia [`README.md`](../README.md) pra fluxo de criar sessão WAHA + escanear QR.
-3. Leia [`CLAUDE.md`](../CLAUDE.md) pra convenções do projeto.
-4. Veja [`tasks/todo.md`](../tasks/todo.md) pra entender o backlog atual.
-
-Bem-vindo ao DeskcommCRM. 🛠️
+### Docker compose does not start WAHA
+- Is Docker Desktop running?
+- On a Mac M1/M2/M3, `platform: linux/amd64` in docker-compose may show a warning. That is normal; it runs slower through emulation.
 
 ---
 
-> **Achou um erro neste guia?** Abra uma [issue](https://github.com/melgarafael/DeskcommCRM/issues) ou mande um PR — esse doc vive da contribuição da comunidade.
+<a id="próximos-passos"></a>
+
+## Next steps
+
+With everything `ok` in `/api/v1/health`:
+
+1. Create test users with `pnpm tsx scripts/seed-e2e-credentials.ts`, which writes `.e2e-creds.json` with admin/manager/agent.
+2. Read [`README.md`](../README.md).
+3. Read [`CLAUDE.md`](../CLAUDE.md) for the project's conventions (in Portuguese).
+4. See [`tasks/todo.md`](../tasks/todo.md) for the original project's backlog (in Portuguese).

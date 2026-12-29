@@ -1,3 +1,5 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 
@@ -26,7 +28,7 @@ import { FormularioDoAceiteDoRiscoNoQr } from "./_aceite-do-risco";
 import { FormularioDeModulosPorEmpresa } from "./_modulos-por-empresa";
 import { FormularioDoMoldeDeIa } from "./_molde-de-ia";
 
-export const metadata = { title: "Recursos opcionais" };
+export const metadata = { title: tituloDaAba("Recursos opcionais") };
 
 /** Para o que depende do servidor, a voz é "configurado", não "ligado". */
 const ROTULO_NO_SERVIDOR: Record<EstadoDoRecurso, string> = {
@@ -45,7 +47,7 @@ export const dynamic = "force-dynamic";
 function instanteLegivel(iso: string | null, tag: string): string | null {
   if (!iso) return null;
   return new Date(iso).toLocaleString(tag, {
-    timeZone: "America/Sao_Paulo",
+    timeZone: FUSO_PADRAO,
     dateStyle: "short",
     timeStyle: "short",
   });

@@ -108516,3 +108516,12 @@ end
 $vinculos$;
 
 notify pgrst, 'reload schema';
+
+-- ─── 9799_instalacao_na_india ───
+-- Empresa nova nasce com fuso, moeda e país da Índia. Só o default: linha existente não muda.
+alter table public.organizations
+  alter column timezone set default 'Asia/Kolkata',
+  alter column currency set default 'INR',
+  alter column country set default 'IN';
+
+notify pgrst, 'reload schema';

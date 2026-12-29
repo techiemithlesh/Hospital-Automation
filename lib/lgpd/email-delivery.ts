@@ -36,6 +36,7 @@
  * ele vira ramo por idioma.
  */
 
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { createHash } from "node:crypto";
 
 import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
@@ -128,7 +129,7 @@ function mensagemDoBrasil(args: SendArgs, shortId: string): Mensagem {
   // payload construído à mão em teste — este caminho é o do perfil padrão.
   const rotulo = args.perfil.lei?.rotuloNoDocumento ?? "Base legal";
   const expiresFmt = args.expiresAt.toLocaleString("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+    timeZone: FUSO_PADRAO,
   });
 
   const subject = `Sua solicitação LGPD #${shortId}`;

@@ -1,3 +1,5 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
@@ -8,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { FormularioDaMeta } from "./_form";
 
-export const metadata = { title: "API Oficial da Meta da instalação" };
+export const metadata = { title: tituloDaAba("API Oficial da Meta da instalação") };
 export const dynamic = "force-dynamic";
 
 /**
@@ -93,7 +95,7 @@ function formatar(iso: string | null, idioma: Idioma): string | null {
     // Fuso fixo pelo mesmo motivo de `/admin/google`: a linha é da INSTALAÇÃO,
     // não há organização de onde tirar um, e formatar no cliente faria o HTML
     // servido e a hidratação divergirem.
-    timeZone: "America/Sao_Paulo",
+    timeZone: FUSO_PADRAO,
     dateStyle: "short",
     timeStyle: "short",
   });

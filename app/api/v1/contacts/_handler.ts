@@ -6,6 +6,8 @@
  * - Lançam `ApiError` em caso de erro estruturado; sucesso retorna data.
  * - Audit + emit_event são responsabilidade do handler (DRY entre REST e MCP).
  */
+import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -308,8 +310,11 @@ export async function listContactsHandler(
     if (digits.length >= 8) {
       // 10/11 dígitos sem DDI: no Brasil é DDD+local. Sem o 55, `3284793302`
       // não gera a variante com o 9 e o cadastro `+5532984793302` some da busca.
-      const base =
-        !digits.startsWith("55") && (digits.length === 10 || digits.length === 11)
+      // Na Índia, `098765…` e `91 98765…` viram o número como está gravado.
+      const naIndia = paisDaInstalacao() === "IN" ? normalizarTelefoneIN(digits) : null;
+      const base = naIndia
+        ? naIndia.slice(1)
+        : paisDaInstalacao() === "BR" && !digits.startsWith("55") && (digits.length === 10 || digits.length === 11)
           ? `55${digits}`
           : digits;
       // Os critérios de TELEFONE do principal, reaproveitados para o extra abaixo.

@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -5,7 +6,7 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { PainelDeAtendimento } from "./_components/PainelDeAtendimento";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Painel de atendimento" };
+export const metadata: Metadata = { title: tituloDaAba("Painel de atendimento") };
 
 export default async function PainelPage() {
   const user = await requireAuth();

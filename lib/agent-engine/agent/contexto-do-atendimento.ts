@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Queryable } from '../queue/queue';
 import { resolveActiveLeadForContact, type LeadCandidate } from '@/lib/leads/active-lead';
-import { formatCents } from '@/lib/money';
+import { formatCents, MOEDA_PADRAO } from '@/lib/money';
 import { fusoValido, FUSO_PADRAO } from '@/lib/tempo/fusos';
 
 export type CategoriaDoContexto = 'perfil' | 'decisoes' | 'operacoes' | 'continuidade';
@@ -104,7 +104,7 @@ export function normalizarFontesDoAtendimento(f: FontesDoAtendimento, tenantId: 
     fontes: array(policy.sources).map(s => ({ id: string(s.id), ativa: s.active === true,
       revisao: createHash('sha256').update(JSON.stringify(s)).digest('hex') })),
     produtos: (f.produtos ?? []).map(p => ({ codigo: string(p.codigo), nome: string(p.nome), descricao: string(p.descricao),
-      preco: formatCents(Number(p.preco_cents), string(p.moeda) || 'BRL'),
+      preco: formatCents(Number(p.preco_cents), string(p.moeda) || MOEDA_PADRAO),
       disponivel: p.ativo === true && (!p.controla_estoque || Number(p.quantidade) > 0) })),
   };
   const mensagem = object(f.job?.canonical_message);
@@ -251,7 +251,7 @@ export async function carregarContextoDoAtendimento(db: Queryable, ids: { tenant
           -- fim do último dia, como o valid_until de proposta.
           and (e.valid_until is null or e.valid_until >= (now() at time zone coalesce(
                 (select o.timezone from organizations o join pg_timezone_names z on z.name=o.timezone where o.id=$1),
-                'America/Sao_Paulo'))::date)
+                '${FUSO_PADRAO}'))::date)
         order by created_at desc limit 9) x) as auxiliares,
     (select jsonb_build_object('jev',settings->'jev','timezone',timezone,
       'promise_table',(select version_id from promise_table_pointers where organization_id=$1),

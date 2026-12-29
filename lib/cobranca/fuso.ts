@@ -1,6 +1,7 @@
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
-export const FUSO_PADRAO = "America/Sao_Paulo";
+export { FUSO_PADRAO };
 
 /**
  * Formatador de data no fuso da EMPRESA, não no do servidor (UTC numa VPS) nem

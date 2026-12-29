@@ -45,6 +45,8 @@
  * alcançar quem entra depois e nunca abriu o próprio perfil.
  */
 
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+
 import { IDIOMAS_VISIVEIS, type IdiomaVisivel } from "./registro";
 
 /**
@@ -55,7 +57,12 @@ import { IDIOMAS_VISIVEIS, type IdiomaVisivel } from "./registro";
 export type Idioma = IdiomaVisivel["codigo"];
 export const IDIOMAS: readonly Idioma[] = IDIOMAS_VISIVEIS.map((idioma) => idioma.codigo);
 
-export const IDIOMA_PADRAO: Idioma = "pt-BR";
+/**
+ * O idioma de quem não declarou nenhum que sabemos servir (um navegador só em
+ * hindi, por exemplo). É da INSTALAÇÃO: inglês, ou português com
+ * `NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR`.
+ */
+export const IDIOMA_PADRAO: Idioma = paisDaInstalacao() === "BR" ? "pt-BR" : "en";
 
 /**
  * O que veio do perfil é um idioma que sabemos servir?

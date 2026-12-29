@@ -16,7 +16,13 @@
  * runtime em vez de lida do bundle.
  */
 
-export const DEFAULT_APP_NAME = "DeskcommCRM";
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+
+/** Nome do projeto original (MIT): é a marca que o símbolo e o logotipo de `desenho.ts` soletram. */
+const NOME_DO_PROJETO_ORIGINAL = "DeskcommCRM";
+
+/** Nome padrão desta edição. `NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR` devolve o do projeto original. */
+export const DEFAULT_APP_NAME: string = paisDaInstalacao() === "BR" ? NOME_DO_PROJETO_ORIGINAL : "Medbandhu";
 
 /**
  * O endereço do repositório do produto. NÃO é exportado de propósito: a única
@@ -113,7 +119,7 @@ export function resolveBranding(
  * escrita, só pintada de outro jeito.
  */
 export function marcaEhADoProduto(marca: Pick<Branding, "name" | "logoUrl">): boolean {
-  return marca.logoUrl === null && marca.name === DEFAULT_APP_NAME;
+  return marca.logoUrl === null && marca.name === NOME_DO_PROJETO_ORIGINAL;
 }
 
 /**

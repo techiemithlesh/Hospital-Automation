@@ -25,6 +25,7 @@
  */
 import { primeiroNome } from "@/lib/escalacao/texto-do-aviso";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { tagDeIdioma } from "@/lib/i18n/datas";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
 import type { EventoDoAvisoDeAgendamento } from "./vocabulario-do-aviso-de-agendamento";
@@ -65,7 +66,7 @@ const ICONE_DO_EVENTO: Record<EventoDoAvisoDeAgendamento, string> = {
 };
 
 function localeDoIdioma(idioma: Idioma): string {
-  return idioma === "pt-BR" ? "pt-BR" : idioma;
+  return idioma === "en" ? tagDeIdioma(idioma) : idioma;
 }
 
 /**

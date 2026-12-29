@@ -48,7 +48,7 @@ function pasta(): string {
 
 /** Roda um trecho de bash com `_i18n.sh` carregado; `env` NÃO herda DESKCOMM_IDIOMA_CLI. */
 function bash(script: string, opts: { cwd?: string; env?: Record<string, string> } = {}) {
-  const env: NodeJS.ProcessEnv = { NODE_ENV: "test", PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", KIT, ...opts.env };
+  const env: NodeJS.ProcessEnv = { NODE_ENV: "test", PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", KIT, NEXT_PUBLIC_PAIS_DA_INSTALACAO: "BR", ...opts.env };
   const r = spawnSync("bash", ["-c", `set -euo pipefail\nsource "$KIT/_i18n.sh"\n${script}`], {
     cwd: opts.cwd ?? process.cwd(),
     env,
@@ -84,6 +84,21 @@ describe("perguntar_idioma_cli: a ordem de decisão sem terminal", () => {
 
   it("sem nada guardado e sem terminal, fica em pt-BR", () => {
     expect(idioma(pasta())).toBe("pt-BR");
+  });
+
+  it("na Índia o padrão é inglês, o .env guarda a escolha, e os scripts que não perguntam a respeitam", () => {
+    expect(idioma(pasta(), { NEXT_PUBLIC_PAIS_DA_INSTALACAO: "IN" })).toBe("en");
+    const dir = pasta();
+    writeFileSync(path.join(dir, ".env"), "DESKCOMM_IDIOMA_CLI=en\n");
+    expect(idioma(dir)).toBe("en");
+    expect(bash(`t "Gerando segredos"`, { env: { DESKCOMM_IDIOMA_CLI: "en" } }).saida).toBe("Generating secrets");
+  });
+
+  it("toda mensagem com tradução em espanhol tem também em inglês", () => {
+    const r = bash(`for k in "\${!_ES[@]}"; do [ -n "\${_EN[$k]:-}" ] || echo "falta: $k"; done; echo "\${#_ES[@]}=\${#_EN[@]}"`);
+    expect(r.saida).not.toContain("falta:");
+    const [es, en] = r.saida.trim().split("=");
+    expect(en).toBe(es);
   });
 
   it("lê o .env da pasta atual: a reexecução mantém o espanhol em vez de sobrescrevê-lo", () => {

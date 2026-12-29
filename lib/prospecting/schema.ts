@@ -1,3 +1,5 @@
+import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import { z } from "zod";
 
 import type { SiteEnrichment } from "@/lib/prospecting/site-classify";
@@ -565,6 +567,7 @@ export interface Prospect {
  * mas curto demais) não vira estrangeiro. Qualquer outra coisa segue `null`.
  */
 export function normalizeProspectPhone(raw: string): string | null {
+  if (paisDaInstalacao() === "IN") return normalizarTelefoneIN(raw);
   let digits = raw.replace(/\D/g, "");
   if (!raw.startsWith("+") && [10, 11].includes(digits.length)) digits = `55${digits}`;
   if (/^55\d{10,11}$/.test(digits)) return `+${digits}`;

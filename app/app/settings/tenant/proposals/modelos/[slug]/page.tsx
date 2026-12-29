@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -7,7 +8,7 @@ import type { CampoDoFunilParaRotulo } from "@/lib/propostas/documento/rotulos-d
 import { createClient } from "@/lib/supabase/server";
 import { EditorDeModelo } from "./_client";
 
-export const metadata = { title: "Modelo de proposta" };
+export const metadata = { title: tituloDaAba("Modelo de proposta") };
 
 /**
  * Os campos do NEGÓCIO com o rótulo que a empresa deu (#4533) — a lista que o

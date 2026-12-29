@@ -1,5 +1,6 @@
 "use client";
 
+import { MOEDA_PADRAO } from "@/lib/money";
 import { useEffect, useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,7 +35,7 @@ function valorDoCampo(ficha: Record<string, unknown>, campo: Campo, idioma: stri
   if (campo.tipo === "dinheiro") {
     const centavos = ficha[`${campo.slug}_cents`];
     if (typeof centavos !== "number") return "—";
-    const moeda = String(ficha[`${campo.slug}_moeda`] ?? "BRL");
+    const moeda = String(ficha[`${campo.slug}_moeda`] ?? MOEDA_PADRAO);
     return new Intl.NumberFormat(idioma, { style: "currency", currency: moeda }).format(centavos / 100);
   }
   const bruto = ficha[campo.slug];

@@ -339,9 +339,17 @@ v_locale() {
 # Serve às duas pontas de propósito — a validação da resposta (`v_locale`) e a
 # normalização do que vai para o `.env`/banco. Quem acrescentar idioma acrescenta
 # aqui, e nas duas pontas de uma vez.
+# Defaults for this edition; NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR restores the original project's.
+if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then
+  NOME_PADRAO_DO_APP=DeskcommCRM; REGIAO_PADRAO_DO_SUPABASE=sa-east-1
+else
+  NOME_PADRAO_DO_APP=Medbandhu; REGIAO_PADRAO_DO_SUPABASE=ap-south-1
+fi
+
 codigo_do_idioma() {  # codigo_do_idioma <''|1|2|3|4|pt-BR|es|en|fr> → pt-BR|es|en|fr
   case "$1" in
-    ''|1|pt-BR) printf 'pt-BR' ;;
+    '') if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then printf 'pt-BR'; else printf 'en'; fi ;;
+    1|pt-BR) printf 'pt-BR' ;;
     2|es)       printf 'es' ;;
     3|en)       printf 'en' ;;
     4|fr)       printf 'fr' ;;
@@ -601,7 +609,7 @@ ask_one() {
         die "$(t "A entrada terminou antes de eu receber {1}. Rode o instalador num terminal interativo." "$var")"
       fi
     fi
-    [ "$input" = "voltar" ] && return 2
+    case "$input" in voltar | back) return 2 ;; esac
     input="${input:-$default}"
     if [ -z "$input" ]; then
       [ -n "$optional" ] && { printf -v "$var" '%s' ""; return 0; }
@@ -1335,7 +1343,7 @@ fi
 # colar. Sem o token, nada muda: seguem as perguntas de sempre.
 if [ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
   step "$(t "Criando o projeto Supabase automaticamente")"
-  _sb_out="$(bash "$KIT_DIR/supabase-provision.sh" "${APP_NAME:-DeskcommCRM}" "${SUPABASE_REGION:-sa-east-1}")" \
+  _sb_out="$(bash "$KIT_DIR/supabase-provision.sh" "${APP_NAME:-$NOME_PADRAO_DO_APP}" "${SUPABASE_REGION:-$REGIAO_PADRAO_DO_SUPABASE}")" \
     || die "$(t "Não consegui criar o projeto Supabase. Crie no painel e rode de novo sem SUPABASE_ACCESS_TOKEN.")"
   # O script imprime `CHAVE='valor'` em stdout (o visual dele vai para stderr).
   # A leitura é por parse, não por `eval` — o porquê está em
@@ -1513,7 +1521,7 @@ FIELDS=(
   ${CAMPO_OPENAI_EXTRA:+"$CAMPO_OPENAI_EXTRA"}
   "OWNER_EMAIL|E-mail do primeiro admin (dono)||v_email||"
   "OWNER_PASSWORD|Senha do primeiro admin (mínimo 8 caracteres)||v_password|secret|"
-  "APP_NAME|Nome que aparece na interface (Enter para o padrão)|DeskcommCRM|||"
+  "APP_NAME|Nome que aparece na interface (Enter para o padrão)|$NOME_PADRAO_DO_APP|||"
   # Idioma da instalação. Fica JUNTO do nome do produto de propósito: as duas
   # perguntas são "como o sistema se apresenta", e separá-las faria a segunda
   # parecer configuração técnica.

@@ -67,6 +67,7 @@
  * conta (`periodoPassaDoTeto`) — as duas rotas respondem à mesma tela com o
  * mesmo período, e uma não pode recusar o que a outra aceita. Acima disso é 422.
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
@@ -93,9 +94,6 @@ import { lerPaginado } from "@/lib/supabase/pagina";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-
-/** Moeda de reserva quando a organização não declara a própria. */
-const MOEDA_PADRAO = "BRL";
 
 /**
  * O nome do contato vem no MESMO pedido (recurso embutido pelo FK). É o que

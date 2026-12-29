@@ -586,8 +586,45 @@ const PERFIL_GENERICO: PerfilDoPais = {
  * Exportado mutável de propósito: os testes de tabela registram um país
  * sintético para provar o mecanismo sem publicar citação não revisada.
  */
+/**
+ * Índia. `generico` e `lei: null` de propósito: a citação da DPDP Act não foi
+ * revisada por advogado, então nenhum documento ao titular cita lei. Quem
+ * revisar preenche `lei` e tira o `generico`. O documento é texto livre:
+ * pedir Aadhaar por padrão seria coletar o que a clínica não precisa.
+ */
+const PERFIL_IN: PerfilDoPais = {
+  ...PERFIL_GENERICO,
+  codigo: "IN",
+  nome: "Índia",
+  empresa: { rotuloNomeLegal: "Nome legal", rotuloNumero: "GSTIN" },
+  telefoneExemplo: "+919876543210",
+  idioma: "en",
+  fusoDoSugerido: "Asia/Kolkata",
+  padroesDePii: [
+    {
+      tipo: "aadhaar",
+      marcador: "[AADHAAR]",
+      fonte: "(?<![\\d+])[2-9]\\d{3}([ -])\\d{4}\\1\\d{4}(?!\\d)",
+      naoCobre: "Aadhaar sem separador (12 dígitos), que se confunde com telefone com o `91` na frente",
+    },
+    {
+      tipo: "telefoneIN",
+      marcador: "[TELEFONE]",
+      fonte: "(?<!\\d)(?:(?:\\+|00)?91[ -]?|0)?[6-9]\\d{4}[ -]?\\d{5}(?!\\d)",
+      naoCobre: "fixo com DDD e celular quebrado em blocos fora do 5+5",
+    },
+    {
+      tipo: "pan",
+      marcador: "[PAN]",
+      fonte: "\\b[A-Z]{5}\\d{4}[A-Z]\\b",
+      naoCobre: "PAN em minúsculas ou com espaço no meio",
+    },
+  ],
+};
+
 export const PERFIS_DO_PAIS: Record<CodigoDePais, PerfilDoPais> = {
   BR: PERFIL_BR,
+  IN: PERFIL_IN,
   PT: PERFIL_PT,
   [PAIS_GENERICO]: PERFIL_GENERICO,
 };

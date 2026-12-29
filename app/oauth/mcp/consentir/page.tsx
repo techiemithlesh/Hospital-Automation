@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { FormularioDeConsentimento } from "./FormularioDeConsentimento";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Conectar aplicativo" };
+export const metadata = { title: tituloDaAba("Conectar aplicativo") };
 
 /**
  * TELA DE CONSENTIMENTO do OAuth do MCP — onde a pessoa decide se um

@@ -20,6 +20,9 @@
  * adivinhar o formato de envio a partir do cadastro.
  */
 
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
+
 /** Só dígitos, sem `+`. */
 function digitsOf(raw: string): string {
   return raw.replace(/\D/g, "");
@@ -100,9 +103,14 @@ export function mesmoTelefoneNaLista(
   return numeros.find((n): n is string => Boolean(n) && samePhone(n as string, numero));
 }
 
-/** Normaliza telefone BR para E.164 com o nono dígito no celular. */
+/**
+ * Normaliza o telefone para E.164 na régua do país da instalação. Na Índia,
+ * `normalizarTelefoneIN`; no Brasil, DDD + número com o nono dígito no celular.
+ * O nome ficou `BR` para não divergir dos chamadores do upstream.
+ */
 export function normalizePhoneBR(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
+  if (paisDaInstalacao() === "IN") return normalizarTelefoneIN(raw);
   const digits = raw.replace(/\D/g, "");
   let e164: string | null = null;
   if (raw.trim().startsWith("+")) {

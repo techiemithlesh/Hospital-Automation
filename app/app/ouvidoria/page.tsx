@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -36,7 +37,7 @@ import { TabelaDeManifestacoes } from "./_tabela";
  * cai em 1, e o tamanho da página não é parâmetro.
  */
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ouvidoria" };
+export const metadata: Metadata = { title: tituloDaAba("Ouvidoria") };
 
 export default async function OuvidoriaPage({
   searchParams,

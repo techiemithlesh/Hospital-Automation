@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -7,7 +8,7 @@ import { roleAtLeast } from "@/lib/auth/types";
 import { ProposalEditorClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Editor de Proposta" };
+export const metadata: Metadata = { title: tituloDaAba("Editor de Proposta") };
 
 export default async function ProposalPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAuth();

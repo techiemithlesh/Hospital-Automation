@@ -2,6 +2,7 @@
  * Zod source-of-truth para configuração de agents (config jsonb + guardrails jsonb).
  * Importado por backend (route handlers) e frontend (editor) — não duplicar.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { z } from "zod";
 
 import { DEFAULT_SENTIMENT_THRESHOLD } from "@/lib/ai/prompts/sentiment";
@@ -57,7 +58,7 @@ const guardrailWindowCheck = z.object({
   kind: z.literal("window_check"),
   start_hour: z.number().int().min(0).max(23),
   end_hour: z.number().int().min(0).max(23),
-  timezone: z.string().default("America/Sao_Paulo"),
+  timezone: z.string().default(FUSO_PADRAO),
   reason: z.string().min(1),
 });
 

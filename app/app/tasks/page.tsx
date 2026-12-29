@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -12,7 +13,7 @@ import { filtroInicialDaTela } from "@/lib/tarefas/preferencia-do-filtro";
 import { TarefasClient } from "./_components/TarefasClient";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Tarefas" };
+export const metadata: Metadata = { title: tituloDaAba("Tarefas") };
 
 /**
  * TAREFAS — "ligar de volta na terça", num lugar que não é a memória de ninguém.

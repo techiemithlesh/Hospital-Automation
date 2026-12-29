@@ -70,7 +70,7 @@ const TETOS: readonly Teto[] = [
   { naAula: "O Micro tem 1 GB, o dobro", naFonte: "**Micro = 1 GB**: o **dobro**", fonte: MEMORIA },
   { naAula: "menos de 2 minutos", naFonte: "menos de 2 minutos", fonte: MEMORIA },
   { naAula: "VPS no Brasil pede São Paulo", naFonte: "South America (São Paulo)", fonte: SETUP },
-  { naAula: "não muda depois", naFonte: "A região não muda depois", fonte: SETUP },
+  { naAula: "não muda depois", naFonte: "The region cannot be changed after", fonte: SETUP },
 ];
 
 function modulo() {

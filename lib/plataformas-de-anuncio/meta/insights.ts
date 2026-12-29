@@ -45,6 +45,7 @@
  * `limite_de_chamadas` e ganha mensagem própria na tela, em vez de virar "erro
  * ao carregar" — o operador precisa saber que a espera resolve.
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import { logger } from "@/lib/logger";
 
 import { baseDaGraphDeAnuncio } from "./graph-base";
@@ -372,7 +373,7 @@ export async function listarContas(
     .map((c) => ({
       id: `act_${c.account_id}`,
       nome: c.name ?? c.account_id,
-      moeda: c.currency ?? "BRL",
+      moeda: c.currency ?? MOEDA_PADRAO,
       status: typeof c.account_status === "number" ? c.account_status : 0,
     }));
 

@@ -21,6 +21,7 @@
  * qual etapa recebe o clone, quando recusar). Quem fala com o banco é a rota
  * `app/api/v1/leads/[id]/clone/route.ts`.
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import type { CreateLeadInput } from "@/lib/schemas";
 import { removerProvaMetaLeadSubmitted } from "@/lib/leads/prova-meta-lead-submitted";
 import { type ModoReabertura } from "@/lib/leads/reabertura";
@@ -235,7 +236,7 @@ export function montaPayloadDoClone(
     recurring_value_cents: origem.recurring_value_cents ?? null,
     recurring_period: origem.recurring_period ?? null,
     recurring_months: origem.recurring_months ?? null,
-    currency: origem.currency ?? "BRL",
+    currency: origem.currency ?? MOEDA_PADRAO,
     ...dono,
     // O dono é o da origem: se ele não pode mais ser dono, o clone nasce sem
     // dono em vez de a troca de funil falhar (ver `createLeadHandler`).

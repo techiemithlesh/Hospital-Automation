@@ -31,6 +31,8 @@
  * guarda "se vazio, use X" nunca dispararia; o que resolve é preencher a tela.
  */
 
+import { MOEDA_PADRAO } from "@/lib/money";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
@@ -145,7 +147,7 @@ interface Props {
 function formatarData(s: string | null | undefined, fuso?: string): string {
   if (!s) return "—";
   try {
-    if (!fuso) return new Date(s).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    if (!fuso) return new Date(s).toLocaleString("pt-BR", { timeZone: FUSO_PADRAO });
     return new Date(s).toLocaleString("pt-PT", { timeZone: fuso, timeZoneName: "short" });
   } catch {
     return s;
@@ -155,7 +157,7 @@ function formatarData(s: string | null | undefined, fuso?: string): string {
 function fmtMoney(cents: number | null | undefined, currency: string | null | undefined): string {
   if (cents == null) return "—";
   const v = cents / 100;
-  return `${currency ?? "BRL"} ${v.toFixed(2)}`;
+  return `${currency ?? MOEDA_PADRAO} ${v.toFixed(2)}`;
 }
 
 /**

@@ -4,6 +4,7 @@
  * TEMPORÁRIO: quando as tabelas e a API da cadência existirem, a tela passa a
  * ler de lá e este arquivo vira fixture de teste.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type { Cadencia, ConfiguracaoDaCadencia } from "./tipos";
 
 export function configuracaoPadrao(): ConfiguracaoDaCadencia {
@@ -12,7 +13,7 @@ export function configuracaoPadrao(): ConfiguracaoDaCadencia {
     somenteEmailValidado: false,
     caixaPadraoId: null,
     janela: { inicio: "08:00", fim: "18:00", dias: ["seg", "ter", "qua", "qui", "sex"] },
-    fuso: "America/Sao_Paulo",
+    fuso: FUSO_PADRAO,
     limiteDiarioPorCaixa: 40,
     paradas: { respondeu: false, bounce: false, descadastro: true, ganhoOuPerdido: true },
   };

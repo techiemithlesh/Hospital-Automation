@@ -14,6 +14,7 @@
  * a RLS de `crm_metas` deixa qualquer membro LER a meta da empresa, então o
  * valor atual aparece sem client privilegiado nenhum.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -26,7 +27,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { FormularioDaMeta } from "./_form";
 
-export const metadata = { title: "Meta de vendas" };
+export const metadata = { title: tituloDaAba("Meta de vendas") };
 export const dynamic = "force-dynamic";
 
 export default async function MetaDeVendasPage() {

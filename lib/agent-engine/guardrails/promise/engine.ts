@@ -48,7 +48,7 @@ export interface DetectedPromise {
   /** preço em centavos; desconto em %; parcelamento em nº de parcelas; `unreadable`, 0. */
   value: number;
   /** Moeda que o PRÓPRIO texto escreveu, para o veto responder nela. Ausente = real. */
-  moeda?: 'EUR' | 'PEN' | 'USD' | 'MXN' | 'AOA';
+  moeda?: 'EUR' | 'PEN' | 'USD' | 'MXN' | 'AOA' | 'INR';
 }
 
 export interface PromiseDecision {
@@ -160,13 +160,37 @@ const RE_PRICE_DA_ORG = {
     `\\d{1,3}(?:[\\u0020\\u00a0\\u202f]\\d{3})+(?:,\\d+)?|${NUMERO}`,
   ),
 };
+// Rupia: só na org em INR. A leitura roda depois de `semMarcas`, que tira os sinais de vogal do
+// devanágari e do bengali: "रुपये" chega como "रपय", "हज़ार" como "हजर", "টাকা" como "টক".
+// Lakh = 100 mil e crore = 10 milhões. "/-" depois do número é como se escreve preço na Índia.
+const MULT_INR_PALAVRAS: ReadonlyArray<readonly [string, number]> = [
+  ['crores?|cr|करड|কট', 10_000_000],
+  ['lakhs?|lacs?|लख|লখ|লক্ষ|লকষ', 100_000],
+  ['thousand|haza+r|k|हजर|হজর', 1000],
+];
+const MULT_INR = `([\\u0020\\u00a0\\u202f]?(?:${MULT_INR_PALAVRAS.map(([p]) => caixaLivre(p)).join('|')})(?![\\p{L}\\p{N}-]))`;
+const fatorInr = (mult: string | undefined): number => {
+  if (!mult) return 1;
+  const palavra = mult.trim();
+  return MULT_INR_PALAVRAS.find(([p]) => new RegExp(`^(?:${p})$`, 'iu').test(palavra))?.[1] ?? 1;
+};
+const RE_PRICE_INR = [
+  new RegExp(
+    `(?:₹|${codigo(`${caixaLivre('INR')}|${caixaLivre('Rs')}\\.?|रपय|र\\.?|টক`)})${SEP}(${NUMERO})(?:${MULT_INR}|(?![.,]?\\p{N}|\\p{L}))`,
+    'gu',
+  ),
+  new RegExp(
+    `(?<![\\p{L}\\p{N}.,])(${NUMERO})${MULT_INR}?\\s*(?:₹|/-|(?:${caixaLivre('INR')}|${caixaLivre('Rs')}|${caixaLivre('rupees?')}|${caixaLivre('rupa')}[iy]?[aeAE]+|रपय|টক)(?![\\p{L}\\p{N}]))`,
+    'gu',
+  ),
+];
 // Centavos de dólar e de peso por extenso ou `¢` ("99¢", "99 cents", "50 centavos"): o
 // número já é o valor em centavos.
 const RE_CENTAVOS = /(?<![\p{L}\p{N}.,])(\d+)[   ]?(?:¢|[Cc]ents?|[Cc]entavos?)(?![\p{L}\p{N}])/gu;
 // Desconto: exige a palavra "desconto"/"off" adjacente ao percentual (conservador —
 // "100% satisfação" não é desconto).
-const RE_DISCOUNT_PREFIX = /desconto\s+(?:de\s+)?(\d{1,3})\s*(?:%|por\s*cento)/gi;
-const RE_DISCOUNT_SUFFIX = /(\d{1,3})\s*(?:%|por\s*cento)\s*(?:de\s+)?(?:desconto|off)/gi;
+const RE_DISCOUNT_PREFIX = /(?:desconto|discount)\s+(?:de\s+|of\s+)?(\d{1,3})\s*(?:%|por\s*cento)/gi;
+const RE_DISCOUNT_SUFFIX = /(\d{1,3})\s*(?:%|por\s*cento)\s*(?:de\s+)?(?:desconto|discount|off)/gi;
 // Parcelamento REAL: exige contexto de PAGAMENTO adjacente ao "Nx"/"N vezes" — mesmo
 // rigor do desconto (que exige "desconto"/"off"). Sem o contexto, "10x mais rápido" /
 // "3x crescimento" são copy de marketing, NÃO parcela (evita falso-positivo). Dois lados:
@@ -231,7 +255,7 @@ const temNumeralEspecial = (texto: string): boolean =>
   [...texto].some(ehNumeralEspecial);
 const POTENCIA_DE_UNIDADE = /(?<!\p{L})(?:m|cm|mm|km)[²³](?![\p{L}\p{N}])/gu;
 const MARCADOR_DE_PROMESSA = new RegExp(
-  '[$€¢%]|S/|(?<!\\p{L})(?:x|vezes|parcel\\p{L}*|desconto|off|reais|real|euros?|d[óo]lar(?:es)?|dollars?|pesos?|soles?|kwanzas?|cents?|centavos?|kz|usd|mxn|aoa|pen|eur|brl|mn)(?!\\p{L})',
+  '[$€¢%₹]|S/|(?<!\\p{L})(?:x|vezes|parcel\\p{L}*|desconto|discount|off|reais|real|euros?|d[óo]lar(?:es)?|dollars?|pesos?|soles?|kwanzas?|cents?|centavos?|kz|usd|mxn|aoa|pen|eur|brl|mn|inr|rupees?)(?!\\p{L})',
   'iu',
 );
 
@@ -296,6 +320,17 @@ export function extractPromises(texto: string, moedaDaOrg?: string): DetectedPro
       for (const cents of achados) if (cents >= 0 && (i === 0 || !daOrg.includes(cents))) daOrg.push(cents);
     }
     for (const cents of daOrg) out.push({ kind: 'price', value: cents, moeda: moedaDaOrg });
+  }
+  if (moedaDaOrg === 'INR') {
+    const daOrg = new Set<number>();
+    for (const t of leituras)
+      for (const re of RE_PRICE_INR)
+        for (const cents of collect(re, t, (m) => {
+          const c = parseReaisToCents(m[1] ?? '', 'INR');
+          return c === null ? -1 : Math.round(c * fatorInr(m[2]));
+        }))
+          if (cents >= 0) daOrg.add(cents);
+    for (const cents of daOrg) out.push({ kind: 'price', value: cents, moeda: 'INR' });
   }
   // ponytail: "2 100 Kz" com espaço comum é lido só como 2.100. A quantidade colada ao preço
   // ("2" e "100 Kz") escapa; ler também o último grupo vetava todo preço redondo ("15 000 Kz"

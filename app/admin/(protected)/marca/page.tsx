@@ -1,3 +1,5 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { notFound } from "next/navigation";
 
 import { AtalhosDoMenuDaInstalacao } from "./_atalhos-do-menu";
@@ -25,7 +27,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDaMarca } from "./_form";
 
-export const metadata = { title: "Marca da instalação" };
+export const metadata = { title: tituloDaAba("Marca da instalação") };
 export const dynamic = "force-dynamic";
 
 /**
@@ -39,7 +41,7 @@ export const dynamic = "force-dynamic";
 function instanteLegivel(iso: string | null, idioma: string): string | null {
   if (!iso) return null;
   return new Date(iso).toLocaleString(idioma, {
-    timeZone: "America/Sao_Paulo",
+    timeZone: FUSO_PADRAO,
     dateStyle: "short",
     timeStyle: "short",
   });

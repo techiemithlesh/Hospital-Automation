@@ -109,7 +109,7 @@ function padroesDoPerfil(): readonly PadraoDePiiDoPais[] {
  * que já saía apagado (o NIF sem prefixo continua saindo `[PHONE]`, como no
  * #2345) — o perfil só completa o que a cadeia não resolveu.
  */
-const PERFIL_VEM_ANTES = new Set(["iban"]);
+const PERFIL_VEM_ANTES = new Set(["iban", "aadhaar"]);
 
 /**
  * `poupar` existe para UM chamador, a conferência de campo personalizado

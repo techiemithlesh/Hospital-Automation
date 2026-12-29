@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -24,7 +25,7 @@ import type { ProvedorDeCobranca } from "@/lib/cobranca/vocabulario";
 import { ContinuarPagamento } from "@/components/cobranca/ContinuarPagamento";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Continuar contratação" };
+export const metadata = { title: tituloDaAba("Continuar contratação") };
 
 /** GET só lê. O POST nativo conserva os guards e a reserva de checkout. */
 export default async function ContratarPage({ searchParams }: {

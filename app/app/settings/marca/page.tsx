@@ -27,6 +27,7 @@
  * tela não é segredo de ninguém — o `manager` sabe que a empresa tem marca, só
  * não é ele quem a troca. Mesma escolha de `settings/tenant/page.tsx`.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -45,7 +46,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { FormularioDaMarcaDaOrganizacao } from "./_form";
 import { DominioDeEnvio } from "./_dominio-de-envio";
 
-export const metadata = { title: "Marca" };
+export const metadata = { title: tituloDaAba("Marca") };
 export const dynamic = "force-dynamic";
 
 export default async function MarcaDaOrganizacaoPage() {

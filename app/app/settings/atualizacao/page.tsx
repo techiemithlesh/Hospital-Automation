@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { CabecalhoDaSubTela } from "@/components/settings/CabecalhoDaSubTela";
@@ -5,7 +6,7 @@ import { exigirProvaDeMfa, loadAuthUser, mfaEmDividaEstrita, resolveActiveOrg } 
 import { enderecoDaEstrelaPara } from "@/lib/branding/saida";
 import { UpdatePanel } from "./_components/UpdatePanel";
 
-export const metadata = { title: "Atualização do sistema" };
+export const metadata = { title: tituloDaAba("Atualização do sistema") };
 export const dynamic = "force-dynamic";
 
 /**

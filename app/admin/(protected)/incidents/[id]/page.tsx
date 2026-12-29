@@ -1,6 +1,7 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { IncidentDetailClient } from "./_client";
 
-export const metadata = { title: "Detalhe do Incidente — Admin Plataforma" };
+export const metadata = { title: tituloDaAba("Detalhe do Incidente — Admin Plataforma") };
 
 export default async function AdminIncidentDetailPage({
   params,

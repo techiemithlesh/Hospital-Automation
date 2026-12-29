@@ -1,362 +1,357 @@
-# DeskcommCRM — Kit de Instalação (HostGator)
+# Medbandhu: server install kit
 
-Este kit sobe o **DeskcommCRM** no seu servidor VPS da HostGator. Você tem dois caminhos:
+This kit installs the CRM on a VPS. It comes from the open-source project DeskcommCRM, where it was
+made for the HostGator hosting company, which is why the folder has that name. It runs on any
+**x86_64/amd64 or ARM64/aarch64** VPS with Docker.
 
-> **Ainda nem tem servidor?** Comece por `comecar.sh` — ele roda **no seu computador**, antes
-> de existir VPS, e responde a pergunta que trava todo mundo no início: *o que eu preciso
-> contratar?* Ele nomeia o plano (VPS Turing, 2 vCPU / 4 GB — o Cartesius não dá conta do
-> WhatsApp), abre a página se você quiser, e devolve o comando exato do seu caso. Depois que
-> a VPS existir, o caminho é o `install.sh` daqui de baixo.
->
-> ```bash
-> bash comecar.sh
-> ```
+> ⚠️ **Read this before installing for a client.** The app image that `install.sh` and `update.sh`
+> download by default (`ghcr.io/melgarafael/...`) is the **original DeskcommCRM**, published by its
+> authors. It does **not** contain the Medbandhu changes: name, India phone numbers, ₹, Indian time
+> zone, or the English added here. Setting `DESKCOMM_BUILD_LOCAL=1` is not enough, because the kit
+> only builds when the download fails. Before the first client install, Medbandhu needs its own
+> published images (or a build step on the server). The same applies to the **Update now** button on
+> screen: do not use it until then.
 
-> **Outra hospedagem?** O kit é feito para a HostGator (é a parceria do projeto e o caminho
-> testado de ponta a ponta), mas roda em qualquer VPS **x86_64/amd64 ou ARM64/aarch64** com Docker. Se a sua já vem com um
-> **proxy reverso próprio** ocupando as portas 80/443 — caso de Hostinger, Coolify, Dokploy
-> e CapRover —, o instalador **detecta isso sozinho** e publica o CRM através dele, em vez
-> de tentar subir um Caddy que não caberia. Ver
-> [VPS que já vem com proxy próprio](#vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy).
+> **No server yet?** `comecar.sh` runs **on your own computer** and explains what to buy. It was
+> written for HostGator Brazil and its messages are in Portuguese. In short: 2 vCPU and 4 GB of RAM,
+> in a data center close to your users (for India, Mumbai or Bangalore).
 
-## 🤖 Caminho fácil: deixe o assistente de código fazer
+> **Does your VPS already come with a reverse proxy** on ports 80/443 (Hostinger, Coolify, Dokploy,
+> CapRover)? The installer **detects it** and publishes the CRM through it instead of starting its own
+> Caddy. See [VPS with its own proxy](#vps-with-its-own-proxy-hostinger-coolify-dokploy).
 
-1. Contrate um **VPS na HostGator** e acesse-o por SSH.
-2. Clone o repositório (`git clone --depth 1 https://github.com/melgarafael/DeskcommCRM.git deskcommcrm`)
-   e abra a pasta no **Claude Code, Codex, Cursor, OpenCode ou Antigravity** dentro do VPS —
-   ou jogue só esta pasta no chat: o `CLAUDE.md` daqui manda clonar e abre o guia.
-3. Diga: *"instala o DeskcommCRM pra mim"*. O guia `deskcomm-instalar` conduz tudo —
-   cria o banco, gera as senhas, sobe o CRM e te ajuda a conectar o WhatsApp.
+## 🤖 Easy path: let a code assistant do it
 
-## ⚙️ Caminho manual: um comando
+1. Get a VPS and connect to it by SSH.
+2. Clone **your** copy of the repository and open the folder in Claude Code, Codex, Cursor, OpenCode or
+   Antigravity on the VPS.
+3. Say: *"install this CRM for me, in English"*. The `deskcomm-instalar` guide (in Portuguese, but the
+   assistant reads it) creates the database, generates the passwords, starts the CRM and helps you
+   connect WhatsApp.
 
-Dentro do VPS:
+## ⚙️ Manual path: one command
+
+On the VPS:
 
 ```bash
 bash install.sh
 ```
 
-> **VPS sem Docker?** O instalador resolve. Se não encontrar o Docker, ele **pergunta**
-> antes e instala pelo `get.docker.com` — o instalador oficial da Docker, que roda como
-> root, como manda a documentação deles. Com `--yes` ele segue sem perguntar, que é o
-> contrato desse modo. Se preferir instalar por conta própria, responda `n` e rode
-> `curl -fsSL https://get.docker.com | sh` antes.
+The first question is the installation language; Enter chooses English.
 
-O instalador pergunta o que precisa (domínio, chaves do Supabase, provedor de IA
-— a chave pode ficar para depois —, e-mail/senha do admin), gera o resto e sobe tudo.
+> **VPS without Docker?** If the installer does not find Docker, it **asks** first and installs it from
+> `get.docker.com`, Docker's official installer, which runs as root. With `--yes` it goes ahead without
+> asking. To install it yourself, answer `n` and run `curl -fsSL https://get.docker.com | sh` first.
 
-> Modo não-interativo: copie `.env.hostgator.example` (do repositório) para `.env`,
-> preencha, e rode `bash install.sh --yes`.
+The installer asks for what it needs (domain, Supabase keys, AI provider, admin email and password;
+the AI key can wait), generates the rest and starts everything.
 
-## Criar o Supabase automaticamente (opcional)
+> Non-interactive mode: copy `.env.hostgator.example` (from the repository) to `.env`,
+> fill it in and run `bash install.sh --yes`.
 
-Criar o projeto no navegador e copiar as 4 credenciais é o passo mais demorado da
-instalação — e o mais fácil de errar (copiar a *Direct connection*, que é IPv6-only e
-não conecta de um VPS IPv4, é a armadilha mais comum). Dá para pular tudo isso:
+## Create the Supabase project automatically (optional)
+
+Creating the project in the browser and copying the 4 credentials is the slowest step of the
+install, and the easiest to get wrong (the *Direct connection* is IPv6-only and does not connect from
+an IPv4 VPS). You can skip it:
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=sbp_...        # supabase.com/dashboard/account/tokens
-bash install.sh                             # cria o projeto e segue a instalação
+bash install.sh                             # creates the project and continues the install
 ```
 
-O `install.sh` chama o provisionamento sozinho quando encontra o token e as
-credenciais ainda vazias — as 4 variáveis entram no fluxo sem copiar e colar.
-Para criar só o projeto, sem instalar, o script também roda sozinho:
+`install.sh` calls the setup by itself when it finds the token and the credentials are still empty.
+In this edition it creates the project in Mumbai (`ap-south-1`) unless you set `SUPABASE_REGION`.
+To create only the project, without installing:
 
 ```bash
-bash supabase-provision.sh "Nome do Projeto" sa-east-1 >> .env
+bash supabase-provision.sh "Project Name" ap-south-1 >> .env
 ```
 
-O segundo argumento (ou `SUPABASE_REGION`) é a região do projeto: use a **mais próxima da VPS** —
-`sa-east-1` no Brasil, `us-east-1` ou `eu-central-1` nos EUA/Europa. Ela **não muda depois** de
-criado o projeto.
+The second argument (or `SUPABASE_REGION`) is the project's region: use the one **closest to the VPS**.
+It **cannot be changed** after the project is created.
 
-O script cria o projeto, **espera o banco ficar `ACTIVE_HEALTHY`** (projeto novo não
-nasce pronto), busca as chaves e **descobre o host do pooler testando conexão real** em
-vez de adivinhar. Imprime as 4 linhas prontas para colar no `.env`.
+The script creates the project, **waits for the database to become `ACTIVE_HEALTHY`**, fetches the keys
+and **finds the pooler host by testing a real connection**. It prints the 4 lines ready for `.env`.
 
-⚠️ **O token é uma chave mestra** — dá acesso a todos os projetos da conta. Ele é lido do
-ambiente e nunca gravado em disco. Instalando para terceiros, use o token DO CLIENTE, ou
-rode o script na sua máquina e leve só as 4 credenciais para o servidor dele.
+⚠️ **The token is a master key**: it gives access to every project in the account. It is read from the
+environment and never written to disk. When installing for a client, use the CLIENT'S token, or run the
+script on your machine and take only the 4 credentials to their server.
 
-⚠️ **Plano grátis: 2 projetos por usuário**, contados em todas as organizações onde ele é
-Owner/Admin. Não dá para hospedar vários clientes numa conta só.
+⚠️ **Free plan: 2 projects per user**, counted across all organizations where they are Owner/Admin.
+You cannot host several clients in one free account.
 
-## O que você precisa antes
+## What you need first
 
-| Item | Onde conseguir |
+| Item | Where to get it |
 |---|---|
-| VPS (Docker) | HostGator — VPS com Docker (n8n/OpenClaw/GatorClaw). Outras hospedagens com Docker também servem — se a sua já tiver proxy próprio nas portas 80/443, [veja aqui](#vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy) |
-| Domínio | Registro de domínio (aponte um A-record pro IP do VPS) |
-| Banco de dados | Conta grátis no [supabase.com](https://supabase.com) (3 chaves + connection string) |
-| IA | Chave da [Anthropic](https://console.anthropic.com) — opcional: dá para instalar sem ela e cadastrar depois pela tela (IA › Credenciais) |
-| WhatsApp | Seu número — conectado por QR code no onboarding |
-| Token do Supabase (opcional) | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) — com ele o instalador configura sozinho os links dos e-mails de acesso. **Ele não fica salvo:** é usado uma vez e some com o processo |
+| VPS (Docker) | Any VPS host. If yours already has its own proxy on ports 80/443, [see here](#vps-with-its-own-proxy-hostinger-coolify-dokploy) |
+| Domain | Any domain registrar (point an A record to the VPS IP) |
+| Database | Free account at [supabase.com](https://supabase.com) (3 keys + connection string) |
+| AI | A key from [Anthropic](https://console.anthropic.com), OpenAI or OpenRouter. Optional: you can install without it and add it later on screen (AI › Credentials) |
+| WhatsApp | Your number, connected by QR code during onboarding, or Meta's official channel |
+| Supabase token (optional) | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens). With it the installer sets up the links in access emails. **It is not saved:** it is used once |
 
-> **Sem esse token, um passo fica manual — e ele importa.** Os e-mails de
-> "esqueci minha senha", de confirmação de cadastro e de aceite de convite saem
-> com o endereço que estiver em **Authentication → URL Configuration** do seu
-> projeto Supabase. Ele nasce como `http://localhost:3000`, que só existe na
-> máquina de quem desenvolve — então o link chega quebrado para todo mundo, e
-> ninguém consegue redefinir a própria senha.
+> **Without this token, one step is manual, and it matters.** The "forgot my password", sign-up
+> confirmation and invite emails use the address set in **Authentication → URL Configuration** of
+> your Supabase project. It starts as `http://localhost:3000`, so the link arrives broken for
+> everyone and nobody can reset their own password.
 >
-> Se você pular o token, o instalador termina avisando exatamente o que
-> preencher, com o seu domínio já escrito. Se preferir fazer agora:
+> If you skip the token, the installer ends by telling you exactly what to fill in, with your domain
+> already written. To do it now:
 >
-> - **Site URL:** `https://SEU_DOMINIO`
-> - **Redirect URLs:** `https://SEU_DOMINIO/auth/confirm`
+> - **Site URL:** `https://YOUR_DOMAIN`
+> - **Redirect URLs:** `https://YOUR_DOMAIN/auth/confirm`
 
-## Requisitos do VPS
+## VPS requirements
 
-- **Arquitetura x86_64/amd64 ou ARM64/aarch64.** As imagens DeskcommCRM são publicadas para
-  `linux/amd64` e `linux/arm64`; o instalador seleciona a variante oficial ARM64 NOWEB do WAHA.
-  O modo com Supabase self-hosted na mesma VPS também funciona em ARM64: a versão upstream
-  fixada pelo kit (`self-hosted/v0.8.1`) e as imagens dos seus 11 serviços têm manifestos
-  `linux/arm64` na ref atualmente validada. O pré-voo descobre e testa a lista inteira
-  novamente a cada instalação; não presume que continuará com 11 serviços. Para Oracle
-  Ampere A1, siga o [runbook ARM64](../docs/runbooks/oracle-arm64.md).
-- **4 GB RAM recomendados.** A imagem é pré-buildada, então o servidor não compila nada e a
-  stack SOBE com 2 GB — mas operar é outra coisa: são 7 contêineres, e o WAHA consome
-  ~150 MB por sessão de WhatsApp além de ~300 MB de overhead do Node. Com 2 GB você roda
-  no limite e vai precisar de swap. Ver `docs/runbooks/waha-hostgator.md`.
-- Portas **80** e **443** abertas, e a **22022** do SSH (`ufw allow 22,22022,80,443/tcp`).
-- Docker + Docker Compose v2 — o `install.sh` instala o Docker sozinho se faltar (ver acima).
+- **x86_64/amd64 or ARM64/aarch64.** The original project's images are published for `linux/amd64` and
+  `linux/arm64`; the installer picks WAHA's official ARM64 NOWEB variant. Self-hosted Supabase on the
+  same VPS also works on ARM64: the upstream version pinned by the kit (`self-hosted/v0.8.1`) and the
+  images of its 11 services have `linux/arm64` manifests. The pre-flight check finds and tests the
+  whole list again on each install. For Oracle Ampere A1, follow the
+  [ARM64 runbook](../docs/runbooks/oracle-arm64.md) (in Portuguese).
+- **4 GB of RAM recommended** (8 GB with Supabase on the same VPS). The stack STARTS with 2 GB, but
+  running it is different: there are 7 containers, and WAHA uses ~150 MB per WhatsApp session on top of
+  ~300 MB of Node overhead. With 2 GB you are at the limit and need swap. **Building** the images on the
+  server needs more memory than running them. See `docs/runbooks/waha-hostgator.md`.
+- Ports **80** and **443** open, plus SSH (**22**, or **22022** on HostGator):
+  `ufw allow 22,22022,80,443/tcp`.
+- Docker + Docker Compose v2: `install.sh` installs Docker if it is missing (see above).
 
-### VPS que já vem com proxy próprio (Hostinger, Coolify, Dokploy…)
+<a id="vps-que-já-vem-com-proxy-próprio-hostinger-coolify-dokploy"></a>
 
-Algumas hospedagens entregam a VPS com um **Traefik** já ocupando as portas 80/443 — é ele
-que dá HTTPS automático ao que o painel instala. O Caddy do kit quer as mesmas portas e não
-sobe. O `install.sh` (banco no Supabase Cloud) **detecta isso sozinho** e grava
-`REVERSE_PROXY=traefik` no `.env`; a partir daí os scripts do kit incluem o override que desliga o Caddy e publica o app pelo
-Traefik da hospedagem. Rodando compose na mão nessas instalações, use os dois arquivos:
+### VPS with its own proxy (Hostinger, Coolify, Dokploy…)
+
+Some hosts deliver the VPS with a **Traefik** already on ports 80/443, giving automatic HTTPS to what
+their panel installs. The kit's Caddy wants the same ports and cannot start. `install.sh` (database on
+Supabase Cloud) **detects this** and writes `REVERSE_PROXY=traefik` to `.env`; from then on the kit's
+scripts include the override that turns Caddy off and publishes the app through the host's Traefik.
+When running compose by hand on these installs, use both files:
 
 ```bash
 docker compose -f docker-compose.prod.yml -f docker-compose.traefik.yml up -d
 ```
 
-Não desligue o Traefik da hospedagem para liberar as portas — isso quebra as automações do
-painel dela. Se o seu Traefik usa nomes diferentes de `websecure`/`letsencrypt`, ajuste
-`TRAEFIK_ENTRYPOINT` e `TRAEFIK_CERTRESOLVER` no `.env`.
+Do not turn off the host's Traefik to free the ports: that breaks its panel. If your Traefik uses names
+other than `websecure`/`letsencrypt`, adjust `TRAEFIK_ENTRYPOINT` and `TRAEFIK_CERTRESOLVER` in `.env`.
 
-Há um caso em que o instalador **pergunta em vez de decidir**: quando o Traefik da
-hospedagem roda em `--network host` (a Hostinger faz assim), o Docker não mostra porta
-publicada em contêiner nenhum, e então não dá para provar que é ele quem atende o seu
-domínio — poderia ser um nginx instalado direto no servidor. Como publicar o CRM atrás do
-proxy errado deixa o site no ar sem responder, o instalador mostra o que encontrou e pede
-confirmação. Em `bash install.sh --yes` não há a quem perguntar: ele para e pede que você
-declare `REVERSE_PROXY=traefik` no `.env` — aí a escolha é sua e ele segue sem perguntar.
+In one case the installer **asks instead of deciding**: when the host's Traefik runs with
+`--network host` (Hostinger does this), Docker shows no published port, so there is no proof that it is
+the one serving your domain; it could be an nginx installed on the server. Publishing the CRM behind the
+wrong proxy leaves a site that does not answer, so the installer shows what it found and asks you to
+confirm. In `bash install.sh --yes` there is nobody to ask: it stops and asks you to set
+`REVERSE_PROXY=traefik` in `.env`.
 
-**No single-server (`install-single-server.sh`, banco na mesma VPS) a detecção não roda.**
-Ele grava `REVERSE_PROXY=caddy` no `.env` a menos que a variável venha no ambiente, e então
-chama o `install.sh --yes` com a escolha já feita. Sem declarar nada, o Caddy do kit sobe e
-briga pelas portas 80/443 com o Traefik da hospedagem. Declare no próprio comando, antes de
-rodar — escrever só no `.env` não basta, porque o single-server o regrava:
+**On single-server (`install-single-server.sh`, database on the same VPS) this detection does not run.**
+It writes `REVERSE_PROXY=caddy` to `.env` unless the variable comes from the environment, and then calls
+`install.sh --yes`. If you declare nothing, the kit's Caddy starts and fights with the host's Traefik for
+ports 80/443. Declare it in the command itself; writing it only in `.env` is not enough, because
+single-server rewrites it:
 
-- `REVERSE_PROXY=traefik`: quem publica o site é o Traefik da hospedagem;
-- `TRAEFIK_NETWORK=<rede do proxy>`: com Traefik em rede Docker própria (Coolify, Dokploy),
-  é a rede onde ele alcança as APIs do banco. Confira o nome com `docker network ls`. Com
-  Traefik em `--network host` (Hostinger), deixe de fora.
+- `REVERSE_PROXY=traefik`: the host's Traefik publishes the site;
+- `TRAEFIK_NETWORK=<proxy network>`: with Traefik on its own Docker network (Coolify, Dokploy), the
+  network where it reaches the database APIs. Check the name with `docker network ls`. With Traefik on
+  `--network host` (Hostinger), leave it out.
 
-O exemplo completo, com a porta do banco (`API_GW_HTTP_PORT`) e os nomes das portas do proxy,
-está em [docs/saas/coolify.md](../docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco).
-O single-server recusa `REVERSE_PROXY=cloudflared`: as APIs do Supabase dependem do Caddy, e
-o Cloudflare Tunnel só serve com o banco no Supabase Cloud.
+The full example, with the database port (`API_GW_HTTP_PORT`) and the proxy's port names, is in
+[docs/saas/coolify.md](../docs/saas/coolify.md#passo-5--instalar-o-crm-e-o-banco) (in Portuguese).
+Single-server refuses `REVERSE_PROXY=cloudflared`: the Supabase APIs depend on Caddy, and Cloudflare
+Tunnel only works with the database on Supabase Cloud.
 
-## Scripts do kit
+## Kit scripts
 
-| Script | Função |
+| Script | What it does |
 |---|---|
-| `install.sh` | Instala tudo (idempotente) |
-| `update.sh` | Atualiza pra versão nova |
-| `backup.sh` | Backup do banco + sessões WhatsApp (`--podar` aplica só a retenção) |
-| `restore.sh` | Restaura um backup |
-| `reset-password.sh` | Redefine senha de um usuário |
-| `reset-mfa.sh` | Remove o MFA de um usuário travado |
-| `change-email.sh` | Troca o e-mail de login de um usuário (o dono que nasceu como `admin@<domínio>`) |
-| `healthcheck.sh` | Diagnóstico dos serviços |
-| `preflight-upgrade.sh` | Sonda uma release numérica de um kit novo antes de usar o updater antigo |
+| `install.sh` | Installs everything (safe to run again) |
+| `update.sh` | Updates to the new version (see the warning at the top) |
+| `backup.sh` | Backs up the database + WhatsApp sessions (`--podar` applies only the retention) |
+| `restore.sh` | Restores a backup |
+| `reset-password.sh` | Resets a user's password |
+| `reset-mfa.sh` | Removes MFA from a locked-out user |
+| `change-email.sh` | Changes a user's login email (for the owner created as `admin@<domain>`) |
+| `healthcheck.sh` | Diagnoses the services |
+| `preflight-upgrade.sh` | Checks a numbered release of a new kit before using the old updater |
 
-No ARM64, o instalador e o updater recusam antecipadamente uma release cujas quatro
-imagens do CRM ou a WAHA efetiva não tenham variante nativa. No single-server,
-também sondam as imagens fixadas do Supabase. O pré-voo não prova chamada de voz,
-entrega WhatsApp ou restauração de dados: essas jornadas exigem teste real.
+`install.sh` speaks English. Parts of the other scripts (`update.sh`, `backup.sh`, `restore.sh`,
+`healthcheck.sh`, `install-single-server.sh`) still print Portuguese.
 
-## Espaço em disco, retenção e imagens antigas
+On ARM64, the installer and the updater refuse in advance a release whose four CRM images or WAHA have no
+native variant. On single-server they also check the pinned Supabase images. The pre-flight does not prove
+voice calls, WhatsApp delivery or data restore: those need a real test.
 
-O `update.sh` **confere o espaço livre antes de qualquer escrita** e recusa a atualização
-quando a conta não fecha — nada é parado, nada é baixado, a versão atual segue no ar, e o
-`agent.sh` lê o código de saída como "esta atualização nunca começou". O mínimo é o maior
-entre:
+## Disk space, retention and old images
 
-- `DESKCOMM_ESPACO_MINIMO_MB` (piso, padrão **1024** — só decide quando não há como medir as imagens);
-- o tamanho das imagens em uso **mais** o do último backup, com 20% de folga.
+`update.sh` **checks free space before writing anything** and refuses the update when it does not fit:
+nothing is stopped, nothing is downloaded, and the current version stays live. The minimum is the larger of:
 
-A mensagem da recusa traz os dois números e o que libera espaço sem apagar dado. Três
-ajustes no `.env` mudam o comportamento:
+- `DESKCOMM_ESPACO_MINIMO_MB` (floor, default **1024**, used only when the images cannot be measured);
+- the size of the images in use **plus** that of the last backup, with 20% to spare.
 
-| Variável | Padrão | Para quê |
+The refusal message gives both numbers and what frees space without deleting data. Three `.env` settings
+change this:
+
+| Variable | Default | What for |
 |---|---|---|
-| `DESKCOMM_ESPACO_MINIMO_MB` | `1024` | piso, em MB, quando o tamanho das imagens não pode ser medido |
-| `BACKUP_KEEP` | `14` | quantos backups **por tipo** (db, waha, storage) a retenção guarda |
-| `DESKCOMM_PODA_IMAGENS` | `1` | `0` desliga a poda ao fim da atualização |
+| `DESKCOMM_ESPACO_MINIMO_MB` | `1024` | floor, in MB, when image size cannot be measured |
+| `BACKUP_KEEP` | `14` | how many backups **per type** (db, waha, storage) are kept |
+| `DESKCOMM_PODA_IMAGENS` | `1` | `0` turns off the clean-up at the end of the update |
 
-Depois de uma atualização **saudável**, o `update.sh` roda uma poda conservadora:
-`docker image prune -f` com `--filter dangling=true --filter until=168h` (só camadas sem
-tag com mais de 7 dias) e, uma a uma, as versões antigas das imagens **deste** produto —
-nunca a versão atual, nunca a da volta (`.deskcomm-env-antes-do-update`), nunca uma imagem
-que um contêiner usa, nunca canal móvel (`stable`) e nunca imagem de terceiros. Falha da
-poda é aviso: a atualização já está concluída.
+After a **healthy** update, `update.sh` does a careful clean-up: `docker image prune -f` with
+`--filter dangling=true --filter until=168h` (only untagged layers older than 7 days) and, one by one, old
+versions of **this** product's images. It never removes the current version, the one to go back to
+(`.deskcomm-env-antes-do-update`), an image a container uses, a moving channel (`stable`) or third-party
+images. If the clean-up fails it is only a warning: the update is already done.
 
-O que continua sendo do **operador**, e o kit não faz por conta própria:
+These stay with the **operator**; the kit does not do them:
 
-- `docker image prune -a` (leva embora a imagem da versão anterior, que é a volta) e
-  `docker system prune --volumes` (apaga o volume com a sessão do WhatsApp e o banco);
-- escolher retenção por **tamanho** e mandar cópia para fora da VPS (S3 ou outra máquina);
-- aumentar o disco. O passo a passo está em
-  [docs/runbooks/remediar-worker-congelado.md](../docs/runbooks/remediar-worker-congelado.md).
+- `docker image prune -a` (removes the previous version's image, which is the way back) and
+  `docker system prune --volumes` (deletes the volume with the WhatsApp session and the database);
+- choosing retention by **size** and sending a copy outside the VPS (S3 or another machine);
+- increasing the disk. The step by step is in
+  [docs/runbooks/remediar-worker-congelado.md](../docs/runbooks/remediar-worker-congelado.md) (in Portuguese).
 
-> ⚠️ **Restaurar um backup: o `restore.sh` só restaura num banco VAZIO.** O dump do
-> `backup.sh` sai com `--no-owner --no-privileges` e **sem `--clean`**: ele não tem `DROP` nem
-> `TRUNCATE`, e os `CREATE TABLE` não têm `IF NOT EXISTS`. Antes de pedir a confirmação, o
-> `restore.sh` conta as tabelas de `public` e, se o banco já tem as tabelas do sistema, **para
-> com mensagem própria** — nada é alterado e o `psql` nem é chamado. Ou seja: hoje ele **não**
-> volta o backup por cima da instalação que está em uso (isso está em aberto na issue #2120).
+> ⚠️ **Restoring a backup: `restore.sh` only restores into an EMPTY database.** The `backup.sh` dump is made
+> with `--no-owner --no-privileges` and **without `--clean`**: it has no `DROP` or `TRUNCATE`. Before asking
+> for confirmation, `restore.sh` counts the tables in `public` and, if the database already has the system's
+> tables, **stops with its own message** without changing anything. So today it does **not** put the backup
+> over the installation in use (open in the original project's issue #2120).
 >
-> Antes de restaurar, o kit verifica a integridade do `.sql.gz` e dos snapshots `.tgz`
-> presentes que usará (WhatsApp e, no single-server, Storage). Se algum estiver corrompido
-> ou cortado, para antes de alterar banco ou volumes. Essa conferência não garante que a
-> escrita vá funcionar: se a extração falhar depois, o comando sai com erro e informa que
-> o banco já foi restaurado. Confira o destino antes de reiniciar; repetir o script não
-> restaura por cima do banco populado. Snapshots ausentes continuam opcionais.
+> Before restoring, the kit checks the `.sql.gz` and the `.tgz` snapshots it will use (WhatsApp and, on
+> single-server, Storage). If one is corrupted or cut, it stops before changing the database or volumes. This
+> does not guarantee that writing will work: if extraction fails later, the command exits with an error and
+> says the database was already restored. Check the destination before restarting; running the script again
+> does not restore over a filled database. Missing snapshots are optional.
 >
-> **O sistema fica desligado durante a restauração.** O app, o worker, o scheduler e a API do
-> banco param antes da carga. Depois dos dados, o `restore.sh` **reaplica o
-> `supabase/baseline.sql`**, que declara as regras de acesso do banco, confere essas regras,
-> religa o que estava no ar e só então mostra "✓ banco restaurado". Leva alguns minutos. Se a
-> conferência falhar, as sessões e os anexos voltam mesmo assim, o comando sai com erro, tudo
-> continua desligado e a tela mostra o `update.sh --force` que confere de novo e liga o sistema
-> sozinho. Não ligue nada à mão antes disso. Use a versão do kit do backup ou uma mais nova,
-> nunca uma mais antiga.
+> **The system is off during the restore.** The app, worker, scheduler and database API stop first. After the
+> data, `restore.sh` **applies `supabase/baseline.sql` again**, which declares the database access rules,
+> checks those rules, turns back on what was live and only then shows the "✓ banco restaurado" (database
+> restored) message. It takes a few minutes. If the check fails, the sessions and attachments still come back,
+> the command exits with an error, everything stays off and the screen shows the `update.sh --force` command
+> that checks again and turns the system on by itself. Do not turn anything on by hand before that. Use the
+> kit version of the backup or a newer one, never an older one.
 >
-> **Enquanto a conferência não fecha**, os instaladores e a ida para uma versão que não a conhece
-> param antes de mudar qualquer coisa e mostram como concluir. A restauração e a atualização usam o
-> mesmo cadeado: se uma está em andamento, a outra sai sem fazer nada. Se você desistir e apontar o
-> `.env` para outro banco, o CRM volta e a API do banco que não terminou segue desligada, também nas
-> atualizações seguintes, até a conferência fechar nele.
+> **While the check is not complete**, the installers and any move to a version that does not know about it
+> stop before changing anything and show how to finish. Restore and update share the same lock: if one is
+> running, the other exits without doing anything. If you give up and point `.env` to another database, the CRM
+> comes back and the API of the unfinished database stays off, also in later updates, until its check completes.
 >
-> **Supabase na nuvem: desligue a Data API antes.** Ela não roda no seu servidor, e o script não
-> tem como desligá-la. No painel do Supabase do projeto que vai receber o backup, procure por
-> "Data API" nas configurações, desligue-a e só então confirme a restauração (que funciona com ela
-> desligada). Ligue de novo, com o schema `public` exposto, quando aparecer "✓ banco restaurado"
-> ou, se o script pedir o `update.sh --force`, "✓ banco atualizado".
+> **Supabase Cloud: turn off the Data API first.** It does not run on your server, so the script cannot turn it
+> off. In the Supabase dashboard of the project that will receive the backup, look for "Data API" in the
+> settings, turn it off and only then confirm the restore. Turn it on again, with the `public` schema exposed,
+> when "✓ banco restaurado" appears or, if the script asks for `update.sh --force`, "✓ banco atualizado"
+> (database updated).
 >
-> O caminho que funciona hoje é restaurar num **projeto Supabase novo, em que o instalador
-> ainda não rodou** (o instalador cria as tabelas, e aí o restore recusa), e depois apontar a
-> instalação para esse projeto — trocando no `.env` a conexão e as chaves do Supabase pelas do
-> projeto novo. Medimos a parte do restore num Supabase recém-criado (`rc=0`, 110 tabelas); a
-> troca do `.env` não foi medida. Se não tiver segurança para fazer essa troca, ou se o seu
-> Supabase roda no próprio servidor (single-server, onde não há projeto novo para criar),
-> **peça ajuda antes**.
+> The way that works today is to restore into a **new Supabase project where the installer has not run yet**
+> (the installer creates the tables, and then restore refuses), and then point the installation to that project
+> by changing the Supabase connection and keys in `.env`. The original authors measured the restore part on a
+> new Supabase (`rc=0`, 110 tables); the `.env` change was not measured. If you are not sure about this, or your
+> Supabase runs on the server itself, **ask for help first**.
 >
-> O `psql` roda **sem** `-v ON_ERROR_STOP=1 --single-transaction`. Essas flags faziam o
-> restore falhar também em **banco vazio**: o dump traz os schemas internos (`auth`,
-> `storage`, `realtime`, `vault`) e extensões como `pg_net`, que já existem num Supabase
-> novo — medido em Supabase novo, Postgres 17 puro e database nova, as três deram `rc=3` e
-> 0 tabelas; sem elas, nos dois primeiros, o mesmo dump entrou com `rc=0` e 110 tabelas. Sem a
-> transação única não há rollback: em falha fatal do `psql`, confira o estado do banco antes
-> de repetir. (Gerar o dump com `--clean --if-exists` mudaria o formato dele — decisão do
-> mantenedor, issue #2120.)
+> `psql` runs **without** `-v ON_ERROR_STOP=1 --single-transaction`. Those flags made restore fail even on an
+> **empty database**: the dump carries internal schemas (`auth`, `storage`, `realtime`, `vault`) and extensions
+> such as `pg_net` that already exist on a new Supabase. Without a single transaction there is no rollback: after
+> a fatal `psql` failure, check the database before repeating.
 
-## Trocar o e-mail de login do dono
+## Change the owner's login email
 
-No single-server o instalador cria o dono como `admin@<seu-domínio>` — um endereço que ele
-mesmo inventa, e que quase nunca é uma caixa de verdade. Enquanto o login for esse
-endereço, "esqueci minha senha" e os avisos por e-mail não chegam a ninguém. Para trocar,
-no terminal da VPS, na raiz do repositório:
+On single-server the installer creates the owner as `admin@<your-domain>`, an address it makes up and that is
+rarely a real mailbox. While that is the login, "forgot my password" and email notices reach nobody. To change
+it, in the VPS terminal, from the repository root:
 
 ```bash
-bash hostgator-setup-kit/change-email.sh admin@seudominio.com.br dono@empresa.com.br
+bash hostgator-setup-kit/change-email.sh admin@yourdomain.com owner@company.com
 ```
 
-- O primeiro argumento é o e-mail de login de **hoje**, o segundo é o endereço de verdade.
-  O script procura a conta pelo endereço atual (se não achar, para sem alterar nada) e
-  chama a API admin do Supabase com `email_confirm: true`. Só diz "login trocado" com
-  resposta 2xx: erro do Supabase (endereço já usado por outra pessoa, por exemplo) sai
-  como erro e **nada** é alterado.
-- `email_confirm: true` é o que faz a troca valer na hora. Sem ele o Supabase mandaria a
-  confirmação para o endereço novo e, numa instalação sem SMTP (o estado de um primeiro
-  deploy), a troca ficaria pendente para sempre.
-- **A senha não muda**: o dono continua entrando com a mesma senha, no endereço novo. Se a
-  senha também se perdeu, `bash hostgator-setup-kit/reset-password.sh <novo>`.
-- **O endereço antigo deixa de valer como login.** A caixa dele não recebe mais
-  recuperação de senha nem os avisos que o CRM manda para o endereço do login — os avisos
-  por e-mail passam a ir para o endereço novo. Convites já enviados para o endereço antigo
-  continuam amarrados a ele (o convite é para quem controla aquela caixa).
-- Se `.runtime/admin-credentials` e o `OWNER_EMAIL` do `.env` guardavam o endereço antigo,
-  o script atualiza os dois — é deles que a tela final da instalação e o suporte leem o
-  login.
+- The first argument is **today's** login email, the second is the real address. The script finds the account by
+  the current address (if it does not find it, it stops without changing anything) and calls the Supabase admin
+  API with `email_confirm: true`. It only reports success on a 2xx answer: a Supabase error (for example, the
+  address is used by someone else) is shown as an error and **nothing** changes.
+- `email_confirm: true` makes the change apply right away. Without it, Supabase would send a confirmation to the
+  new address and, on an installation with no SMTP, the change would stay pending forever.
+- **The password does not change.** If it was lost too, `bash hostgator-setup-kit/reset-password.sh <new>`.
+- **The old address stops working as a login.** Its mailbox no longer gets password recovery or the notices the
+  CRM sends to the login address. Invites already sent to the old address stay tied to it.
+- If `.runtime/admin-credentials` and `OWNER_EMAIL` in `.env` had the old address, the script updates both.
 
-Serve para qualquer usuário da instalação, não só o dono. Não precisa de SMTP: quem
-confirma a troca é você, com a `SUPABASE_SERVICE_ROLE_KEY` do `.env`, pelo terminal do
-servidor.
+It works for any user of the installation, not only the owner. It does not need SMTP: you confirm the change
+yourself, with the `SUPABASE_SERVICE_ROLE_KEY` from `.env`, in the server terminal.
 
-## Publicar outro serviço no mesmo VPS (issue #2724)
+## Publish another service on the same VPS (issue #2724)
 
-Uma wiki, uma landing page, um n8n no mesmo servidor em que o CRM já roda: **não edite o `Caddyfile`**. Os dois arquivos (o da variante normal e o `Caddyfile.single-server`) terminam com um ponto de extensão, e os dois composes montam a mesma pasta local:
+A wiki, a landing page or an n8n on the server where the CRM already runs: **do not edit the `Caddyfile`**. Both
+files (the normal one and `Caddyfile.single-server`) end with an extension point, and both compose files mount
+the same local folder:
 
 ```yaml
 - ./caddy-sites:/etc/caddy/sites:ro
 ```
 
-O caminho do `import` e o alvo do bind mount são o mesmo — e a régua `tests/unit/ponto-de-extensao-do-caddy.test.ts` reprova qualquer um dos dois que mude sozinho, porque se divergirem o Caddy continua validando e só avisa no log (aí o arquivo existe, o subdomínio não responde e ninguém explica).
+The `import` path and the bind mount target are the same, and `tests/unit/ponto-de-extensao-do-caddy.test.ts`
+fails if either changes alone.
 
-Como fazer:
+How to do it:
 
-1. Crie `caddy-sites/<nome>.caddy` na raiz do clone (um arquivo novo — **não** edite o `caddy-sites/README.caddy`, que é versionado e alterado trava a atualização):
+1. Create `caddy-sites/<name>.caddy` in the root of the clone (a new file; do **not** edit
+   `caddy-sites/README.caddy`, which is versioned and blocks the update if changed):
 
    ```
-   base.exemplo.com.br {
+   base.example.com {
    	encode gzip
    	reverse_proxy wiki:80
    }
    ```
 
-2. Suba o serviço extra na rede `caddy-sites` do stack, para o nome `wiki` resolver dentro do contêiner do Caddy: `docker run --network <nome-do-projeto>_caddy-sites --memory 512m ...` (`docker network ls | grep caddy-sites` mostra o nome da rede). Essa rede existe só entre o Caddy e os serviços extras; **não** use a `_internal`, que é a dos serviços internos do CRM. O `--memory` não é decoração: sem teto o serviço novo derruba o CRM junto.
+2. Start the extra service on the stack's `caddy-sites` network, so the name `wiki` resolves inside the Caddy
+   container: `docker run --network <nome-do-projeto>_caddy-sites --memory 512m ...`
+   (`docker network ls | grep caddy-sites` shows the network name; `<nome-do-projeto>` is the project name). This network exists only between Caddy and
+   the extra services; do **not** use `_internal`, which belongs to the CRM's internal services. `--memory`
+   matters: without a limit the new service can take the CRM down with it.
 
-3. Confira e recarregue o proxy, **sem reiniciá-lo**:
+3. Check and reload the proxy, **without restarting it**:
 
    ```bash
    docker compose -f docker-compose.prod.yml exec caddy caddy validate --config /etc/caddy/Caddyfile
    docker compose -f docker-compose.prod.yml exec caddy caddy reload --config /etc/caddy/Caddyfile
-   # single-server: acrescente -f docker-compose.single-server.yml
+   # single-server: add -f docker-compose.single-server.yml
    ```
 
-   Não use `restart caddy`: com um arquivo errado o Caddy reiniciado não sobe, e o CRM sai do ar junto. O `reload` recusa o arquivo errado, diz a linha e mantém no ar o que já estava.
+   Do not use `restart caddy`: with a wrong file the restarted Caddy does not start, and the CRM goes offline with
+   it. `reload` refuses the wrong file, names the line and keeps what was already live.
 
-A pasta `caddy-sites/` está no `.gitignore` (só o `README.caddy` é versionado, para a pasta existir no clone novo e o glob do `import` nunca ficar vazio). Seus arquivos não aparecem em `git status`, não entram em `git diff` e **não atrapalham o `update.sh`** — ele troca de versão com `git checkout <tag>` e não toca nesta pasta. HTTPS automático, emissão de certificado e gzip vêm de graça, com o mesmo `ACME_EMAIL` do CRM.
+The `caddy-sites/` folder is in `.gitignore` (only `README.caddy` is versioned). Your files do not appear in
+`git status` and **do not get in the way of `update.sh`**, which changes version with `git checkout <tag>`.
+Automatic HTTPS, certificates and gzip come for free, with the CRM's `ACME_EMAIL`.
 
-Na atualização, o `update.sh` confere a configuração do proxy (esta pasta inclusive) **antes** de recriá-lo. Se a conferência recusar um arquivo seu, o proxy antigo continua no ar, o CRM segue respondendo e a saída da atualização mostra o motivo, citando `caddy-sites/`.
+On update, `update.sh` checks the proxy configuration (this folder included) **before** recreating it. If it
+refuses one of your files, the old proxy stays live, the CRM keeps answering and the update output shows the
+reason, naming `caddy-sites/`.
 
-## Automações e webhooks
+## Automations and webhooks
 
-O `install.sh` (e o `update.sh`, a cada atualização) já ativa sozinho um cron que roda todo minuto e "puxa" a fila de eventos pendentes (`/api/v1/cron/event-log-drain`) — é isso que faz uma automação disparar de verdade no seu servidor (ex.: enviar uma mensagem de WhatsApp quando um pedido muda de status). **Sem esse cron, as automações ficam paradas na fila e nunca rodam** — é um requisito, não um extra.
+`install.sh` (and `update.sh`, on each update) turns on a cron that runs every minute and pulls the queue of
+pending events (`/api/v1/cron/event-log-drain`). That is what makes an automation really run on your server (for
+example, sending a WhatsApp message when a deal changes stage). **Without this cron, automations stay in the
+queue and never run.**
 
-Rodar de novo o `install.sh`/`update.sh` não duplica a linha do cron (ele mesmo substitui a antiga). Na 1ª vez que o cron é ativado numa instalação que já existia há um tempo, o script também limpa eventos pendentes com mais de 7 dias (marcando como concluídos, sem apagar histórico) — assim o primeiro drain não sai disparando efeitos atrasados de semanas atrás.
+Running `install.sh`/`update.sh` again does not duplicate the cron line. The first time the cron is turned on for
+an installation that has existed for a while, the script also marks events pending for more than 7 days as done,
+without deleting history, so the first run does not send weeks-old messages.
 
-Pra testar na mão, rode no próprio VPS (usa o `INTERNAL_SECRET` do seu `.env`):
+To test by hand, on the VPS (uses `INTERNAL_SECRET` from your `.env`):
 
 ```bash
 source .env && curl -s -H "Authorization: Bearer ${INTERNAL_SECRET}" "${NEXT_PUBLIC_APP_URL}/api/v1/cron/event-log-drain"
 ```
 
-Resposta esperada: `{"data":{"scanned":N,...}}` (N pode ser 0 se não houver eventos na fila — o importante é receber esse formato, não um erro de autenticação ou de conexão).
+Expected answer: `{"data":{"scanned":N,...}}` (N can be 0 if the queue is empty; what matters is this format, not
+an authentication or connection error).
 
-## CA do Supabase e TLS verificado (issue #829)
+## Supabase CA and verified TLS (issue #829)
 
-Quem exige verificação TLS (`sslmode=verify-full`, Node com `rejectUnauthorized: true`) falha com
-`SELF_SIGNED_CERT_IN_CHAIN` na conexão com o pooler do Supabase: a cadeia dele não está na trust
-store padrão do servidor. A correção **nunca é desligar a verificação** — é declarar a CA oficial
-com UMA chave no `.env`:
+Clients that require TLS verification (`sslmode=verify-full`, Node with `rejectUnauthorized: true`) fail with
+`SELF_SIGNED_CERT_IN_CHAIN` when connecting to the Supabase pooler: its chain is not in the server's default trust
+store. The fix is **never to turn verification off**; declare the official CA with ONE key in `.env`:
 
 ```bash
 mkdir -p /root/certs
@@ -365,38 +360,37 @@ curl -fsSL -o /root/certs/prod-ca-2021.crt \
 ```
 
 ```bash
-# no .env do projeto
+# in the project's .env
 SUPABASE_SSL_ROOT_CERT=/root/certs/prod-ca-2021.crt
 ```
 
-O valor é o caminho **desta máquina (host)**, fora do checkout. Com a chave declarada e o arquivo
-existindo, o kit entrega a mesma CA aos três consumidores da issue:
+The value is the path **on this machine (host)**, outside the checkout. With the key declared and the file in
+place, the kit gives the same CA to the three consumers:
 
-| consumidor | como recebe |
+| consumer | how it receives it |
 |---|---|
-| runtime (`app`, `worker`, `scheduler`) | overlay `docker-compose.supabase-ca.yml` — volume `:ro` + `NODE_EXTRA_CA_CERTS`; o `dc()` do kit só acrescenta o overlay com a CA pronta |
-| clientes Postgres efêmeros (`docker run postgres:17-alpine psql`, `pg_dump`, baseline, backup/restore) | `pg_container()` monta o arquivo `:ro` e exporta `PGSSLROOTCERT` |
-| diagnóstico | `healthcheck.sh` roda `select 1` com `sslmode=verify-full` + `sslrootcert` |
+| runtime (`app`, `worker`, `scheduler`) | overlay `docker-compose.supabase-ca.yml`: `:ro` volume + `NODE_EXTRA_CA_CERTS`; the kit's `dc()` adds the overlay only when the CA is ready |
+| short-lived Postgres clients (`docker run postgres:17-alpine psql`, `pg_dump`, baseline, backup/restore) | `pg_container()` mounts the file `:ro` and exports `PGSSLROOTCERT` |
+| diagnosis | `healthcheck.sh` runs `select 1` with `sslmode=verify-full` + `sslrootcert` |
 
-Confira com o diagnóstico do kit:
+Check with the kit's diagnosis:
 
 ```bash
 bash hostgator-setup-kit/healthcheck.sh
-# com a CA:  ✓ TLS do banco verificado (sslmode=verify-full com a CA de SUPABASE_SSL_ROOT_CERT)
-# sem ela:   (opcional) SUPABASE_SSL_ROOT_CERT não declarada no .env — nada a verificar.
 ```
 
-Idempotente (pode rodar quantas vezes quiser), sem segredo em log (o kit nunca imprime a connection
-string), e a verificação de cadeia e de hostname continua ligada nos dois sentidos. A instalação que
-não declara a chave continua com o comportamento de antes; o healthcheck só mostra uma linha
-informativa, e no single-server diz que o passo não se aplica.
+With the CA it prints a ✓ line about verified database TLS (`sslmode=verify-full`); without it, an "(opcional)"
+(optional) line saying `SUPABASE_SSL_ROOT_CERT` is not declared.
 
-Um efeito para quem **declara** a CA: na libpq, `PGSSLROOTCERT` apontando para um arquivo que existe
-faz `sslmode=require` se comportar como `verify-ca`. Nos psql do kit (instalação, atualização,
-backup), uma connection string com `require` passa a verificar a cadeia — e uma CA errada faz esses
-comandos falharem fechado. Sem `sslmode` na string, vale o padrão da libpq (`prefer`), que não
-verifica certificado — e isso não muda.
+It is safe to run many times, no secret goes to the log, and chain and hostname verification stay on. An
+installation that does not declare the key behaves as before.
 
-## Suporte
+One effect for those who **declare** the CA: in libpq, `PGSSLROOTCERT` pointing to an existing file makes
+`sslmode=require` behave like `verify-ca`. In the kit's psql commands, a connection string with `require` then
+verifies the chain, and a wrong CA makes those commands fail closed. Without `sslmode` in the string, the libpq
+default (`prefer`) applies, which does not verify the certificate.
 
-Problemas comuns e como resolver estão no `CLAUDE.md` (seção "Quando der problema").
+## Support
+
+Common problems and how to fix them are in [`CLAUDE.md`](CLAUDE.md), section "Quando der problema" ("When something
+goes wrong", in Portuguese).

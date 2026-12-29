@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { useApagarVenda, useVendasDoNegocio } from "@/hooks/vendas/useVendasRegistradas";
-import { formatCents } from "@/lib/money";
+import { formatCents, MOEDA_PADRAO } from "@/lib/money";
 import { Plus, Trash } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +43,7 @@ interface Props {
 export function VendasDoNegocio({
   leadId,
   titulo,
-  moeda = "BRL",
+  moeda = MOEDA_PADRAO,
   somenteLeitura = false,
   aoMudar,
   compacto = false,

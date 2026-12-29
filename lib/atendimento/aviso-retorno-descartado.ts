@@ -1,3 +1,4 @@
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type pg from "pg";
 
 import { insertInboxItem, type InboxItemRow } from "@/lib/agent-engine/db/repository";
@@ -172,7 +173,7 @@ async function dadosDoAviso(
       phone_number: linha.phone_number,
     }),
     negocio: linha.negocio?.trim() || null,
-    fuso: linha.timezone || "America/Sao_Paulo",
+    fuso: linha.timezone || FUSO_PADRAO,
   };
 }
 

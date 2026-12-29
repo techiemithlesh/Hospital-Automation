@@ -13,6 +13,7 @@
  * quando volta. Juntar as duas no fim barraria o "vou verificar os horários" de quem já
  * está verificando.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import type pg from 'pg';
 
 import { colherDaFerramenta, type HorariosDaAgenda } from '../../guardrails/horario-da-agenda';
@@ -96,7 +97,7 @@ export function criarAgendaDoTurno(args: {
     compromissosLidos,
     paraOEnvio: () => ({
       ativo: args.ativo,
-      fuso: fuso ?? 'America/Sao_Paulo',
+      fuso: fuso ?? FUSO_PADRAO,
       livres: [...livres],
       doContato: [...doContato, ...marcados],
       marcouNesteTurno: marcou,

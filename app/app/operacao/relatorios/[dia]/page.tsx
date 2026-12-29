@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -16,7 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Relatório do dia" };
+export const metadata: Metadata = { title: tituloDaAba("Relatório do dia") };
 
 /**
  * Um relatório diário salvo, desenhado pelo MESMO componente da tela ao vivo,

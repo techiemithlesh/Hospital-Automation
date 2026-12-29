@@ -16,6 +16,7 @@
  *
  * Puro: sem rede e sem banco. Quem monta as fontes é o turno do agente.
  */
+import { paisDaInstalacao } from '@/lib/pais/instalacao';
 import { MOEDAS_SERVIDAS, formatCents, parseReaisToCents } from '@/lib/money';
 import type { LeadContext } from '@/lib/agent-engine/edge/crm/get-lead-context';
 import { extractPromises, normalizarParaLeitura } from './promise/engine';
@@ -45,8 +46,18 @@ const TERMOS: ReadonlyArray<readonly [nome: string, rotulo: string, re: RegExp]>
 // ponytail: vocabulário fechado pt-BR; frase de condição sem nenhum destes termos passa
 // (teto conhecido). Ampliar só medindo o falso positivo em envios reais. "garantia" (do
 // produto) fica de fora; "garanto"/"garantido" entram.
+// Na Índia a conversa é em inglês, hindi ou bengali, e o vocabulário acima não a alcança. Aqui
+// toda frase com PREÇO é condição: a taxa que só o paciente alegou não pode ser confirmada.
+const CONDICAO_NA_INDIA =
+  paisDaInstalacao() === 'IN'
+    ? [
+        String.raw`₹|\brs\b|\binr\b|\brupees?\b|\brup[iy]?[ae]+y?e?\b|/-|रप|टक|টক|টাকা|रु`,
+        String.raw`\bdiscount|\boffers?\b|\brefund|\bguarant|\bwaiv|\bcomplimentary|\bfree\s+(?:of|consult|check|treat|session|visit)|\bmuft\b|\bchh?oot\b|\bemi\b`,
+      ]
+    : [];
 const FRASE_DE_CONDICAO = new RegExp(
   [
+    ...CONDICAO_NA_INDIA,
     String.raw`\bdesconto|\babatimento|\bpromoc|\bconfirm|\bgarant(?!ias?\b)|\baceit|\bcombinad|\bacordad`,
     String.raw`\breembols|\bestorn|\boff\b|\bespecial\b|\bvalendo\b`,
     ...TERMOS.map(([, , re]) => re.source),
@@ -68,6 +79,8 @@ const DECIMAL_SEM_MOEDA_MILHAR_POR_ESPACO = /(?<![\d.,]|\d[\u0020\u00a0\u202f])\
 // A tabela sem moeda em sol, dólar ou peso mexicano escreve o decimal por PONTO
 // ("Limpieza;220.00", "1,234.50"); a do kwanza, por vírgula, como a do real.
 const DECIMAL_POR_PONTO_SEM_MOEDA = /(?<![\d.,])\d{1,3}(?:,\d{3})*\.\d{2}(?![\d.])/g;
+// O agrupamento indiano tem grupos de 2 ("1,50,000.00").
+const DECIMAL_POR_PONTO_INDIANO = /(?<![\d.,])\d{1,3}(?:,\d{2,3})*\.\d{2}(?![\d.])/g;
 const MOEDA_DO_SIMBOLO = (s: string): 'BRL' | 'EUR' | 'PEN' =>
   s === '€' ? 'EUR' : s.toUpperCase().startsWith('S/') ? 'PEN' : 'BRL';
 
@@ -96,7 +109,12 @@ const naoConcede = (f: string): boolean =>
 
 // `\.(?!\d)`: "R$ 1.400" não se parte em "R$ 1" e "400"; nem "S/. 2,500" em "S/" e "2,500"
 // (sem flag de caixa: o texto chega também em minúsculas).
-const frases = (t: string): string[] => t.split(/\n+|[!?]+|(?<!\bs\/)\.(?!\d)/i);
+// Na Índia, "Rs. 500" e "रु. 500" também não se partem. Só lá: "rs." é riso em português.
+const FIM_DE_FRASE =
+  paisDaInstalacao() === 'IN'
+    ? /\n+|[!?।]+|(?<!\bs\/|\brs|रु|र)\.(?!\d)/i
+    : /\n+|[!?]+|(?<!\bs\/)\.(?!\d)/i;
+const frases = (t: string): string[] => t.split(FIM_DE_FRASE);
 
 const semAcento = (t: string): string =>
   t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -111,7 +129,7 @@ function valores(cru: string, daEmpresa = false, moedaDaOrg?: string): Set<strin
   // `extractPromises` recebe o cru: ela procura o numeral especial antes de normalizar.
   const texto = normalizarParaLeitura(cru);
   const lePen = moedaDaOrg === 'PEN';
-  const moedaDecimalPorPonto = lePen || moedaDaOrg === 'USD' || moedaDaOrg === 'MXN' ? moedaDaOrg : undefined;
+  const moedaDecimalPorPonto = lePen || moedaDaOrg === 'USD' || moedaDaOrg === 'MXN' || moedaDaOrg === 'INR' ? moedaDaOrg : undefined;
   for (const p of extractPromises(cru, moedaDaOrg)) {
     switch (p.kind) {
       case 'price':
@@ -154,7 +172,7 @@ function valores(cru: string, daEmpresa = false, moedaDaOrg?: string): Set<strin
         if (cents !== null) out.add(`price:AOA:${cents}`);
       }
     if (moedaDecimalPorPonto)
-      for (const m of texto.matchAll(DECIMAL_POR_PONTO_SEM_MOEDA)) {
+      for (const m of texto.matchAll(moedaDaOrg === 'INR' ? DECIMAL_POR_PONTO_INDIANO : DECIMAL_POR_PONTO_SEM_MOEDA)) {
         const cents = parseReaisToCents(m[0], moedaDecimalPorPonto);
         if (cents !== null) out.add(`price:${moedaDecimalPorPonto}:${cents}`);
       }

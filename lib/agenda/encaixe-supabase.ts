@@ -19,6 +19,7 @@
  * recusa linha já cancelada; é uma escrita do produto, sem o laço de automação
  * do cancelamento, porque a pessoa nunca teve aquele horário marcado.
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { randomUUID } from "node:crypto";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -198,7 +199,7 @@ export function portaSupabase(admin: SB): PortaDoEncaixe {
         startsAt,
         endsAt,
         ownerUserId: typeof linha.owner_user_id === "string" ? linha.owner_user_id : null,
-        timeZone: typeof linha.time_zone === "string" ? linha.time_zone : "America/Sao_Paulo",
+        timeZone: typeof linha.time_zone === "string" ? linha.time_zone : FUSO_PADRAO,
       };
     },
 
@@ -428,7 +429,7 @@ async function ofertaComCompromisso(
     startsAt,
     endsAt,
     ownerUserId: typeof compromisso.owner_user_id === "string" ? compromisso.owner_user_id : null,
-    timeZone: typeof compromisso.time_zone === "string" ? compromisso.time_zone : "America/Sao_Paulo",
+    timeZone: typeof compromisso.time_zone === "string" ? compromisso.time_zone : FUSO_PADRAO,
   };
 }
 

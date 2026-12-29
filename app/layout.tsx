@@ -1,3 +1,5 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
@@ -98,13 +100,17 @@ async function marcaResolvida(): Promise<{
 export async function generateMetadata(): Promise<Metadata> {
   const { linha, marca } = await marcaResolvida();
   const { name } = marca;
+  const naIndia = paisDaInstalacao() === "IN";
   return {
     title: {
-      default: `${name} — atendimento e vendas por WhatsApp com agentes de IA`,
+      default: naIndia
+        ? `${name}: patient conversations on WhatsApp with AI agents`
+        : `${name} — atendimento e vendas por WhatsApp com agentes de IA`,
       template: `%s · ${name}`,
     },
-    description:
-      "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multi-tenant, LGPD-nativo, feito para operações brasileiras.",
+    description: naIndia
+      ? "WhatsApp conversations, appointments and follow-ups in one place. AI agents handle what they can and hand the rest to your team, with everything recorded."
+      : "Centralize o atendimento por WhatsApp num funil só. Agentes de IA resolvem o que dá pra resolver e passam para o time humano o que importa — com tudo registrado. Multi-tenant, LGPD-nativo, feito para operações brasileiras.",
     applicationName: name,
     authors: [{ name }],
     keywords: ["CRM", "atendimento", "WhatsApp", "IA conversacional", "LGPD", "multi-tenant"],
@@ -338,7 +344,7 @@ async function MarcaDosClientComponents({ children }: { children: React.ReactNod
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="pt-BR"
+      lang={IDIOMA_PADRAO}
       data-theme="light"
       suppressHydrationWarning
       // As famílias da tela Aparência só DECLARAM custom properties aqui

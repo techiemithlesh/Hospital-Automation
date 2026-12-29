@@ -1,10 +1,11 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { lerMoldeDeIa } from "@/lib/instalacao/molde-de-ia-servidor";
 import { moduloLigado } from "@/lib/instalacao/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { NewTenantForm, type PlanoParaEscolher } from "./_form";
 
-export const metadata = { title: "Novo Tenant — Admin Plataforma" };
+export const metadata = { title: tituloDaAba("Novo Tenant — Admin Plataforma") };
 export const dynamic = "force-dynamic";
 
 /**

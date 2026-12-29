@@ -103,7 +103,7 @@ afterEach(() => {
 
 describe("a forma do pedido dos recados é a frase do README", () => {
   it("a frase está no README, literalmente", () => {
-    const readme = readFileSync(path.join(process.cwd(), "README.md"), "utf8").replace(/\s+/g, " ");
+    const readme = readFileSync(path.join(process.cwd(), "README.pt-BR.md"), "utf8").replace(/\s+/g, " ");
     expect(readme, "a frase que este teste sustenta sumiu do README: reveja a promessa e a forma do pedido juntas").toContain(
       FRASE_DO_README,
     );

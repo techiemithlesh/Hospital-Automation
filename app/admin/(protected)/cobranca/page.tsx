@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { requirePlatformAdmin } from "@/lib/auth/requirePlatformAdmin";
@@ -22,7 +23,7 @@ import { PlanosDaInstalacao, type PlanoDaTela } from "./_planos";
 import { ReguaDaCobranca } from "./_regua";
 import { FaixaDoModoDeTeste, VisaoGeral } from "./_visao-geral";
 
-export const metadata = { title: "Cobrança — Admin Plataforma" };
+export const metadata = { title: tituloDaAba("Cobrança — Admin Plataforma") };
 export const dynamic = "force-dynamic";
 
 /**

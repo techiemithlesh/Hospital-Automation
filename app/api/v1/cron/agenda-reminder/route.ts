@@ -129,6 +129,7 @@
  * varredura é barata e o envio é nenhum. A superfície de configuração é o outro
  * meio do par, e falta escrevê-la (invariante 6 do Sistema Vivo).
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
@@ -738,7 +739,7 @@ async function handle(req: NextRequest): Promise<Response> {
       // O instante do último carimbo (#2243): sem ele a limpeza dos degraus
       // da data antiga fica de fora e a remarcação para mais longe não rearma.
       enviadoEm: linha.reminder_sent_at ? new Date(linha.reminder_sent_at) : null,
-      timezone: (await organizacaoDe(linha.organization_id))?.timezone ?? "America/Sao_Paulo",
+      timezone: (await organizacaoDe(linha.organization_id))?.timezone ?? FUSO_PADRAO,
     });
     if (pendentes.length === 0) {
       pular("ainda_nao");
@@ -830,7 +831,7 @@ async function handle(req: NextRequest): Promise<Response> {
       nomeDoContato: nomeDoContato(contato),
       titulo: linha.title,
       quando: new Date(linha.starts_at),
-      timezone: organizacao?.timezone ?? "America/Sao_Paulo",
+      timezone: organizacao?.timezone ?? FUSO_PADRAO,
       local: linha.location_details ?? tipo.location_details ?? null,
       lugar: (() => {
         const cr = linha.calendar_resources;

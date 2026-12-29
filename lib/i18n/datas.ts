@@ -1,5 +1,7 @@
-import { enUS, es, fr, pt, ptBR } from "date-fns/locale";
+import { enIN, enUS, es, fr, pt, ptBR } from "date-fns/locale";
 import type { Locale } from "date-fns";
+
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 
 import { IDIOMA_PADRAO, type Idioma } from "./idiomas";
 import { idiomaVisivelPorCodigo } from "./registro";
@@ -39,7 +41,8 @@ const LOCALE_DE_DATA: Record<Idioma, Locale> = {
   // que é o ponto: a data não pode cair no inglês por esquecimento.
   "pt-PT": pt,
   es,
-  en: enUS,
+  // Dia antes do mês na Índia: "05/01" lido à americana marca a consulta no mês errado.
+  en: paisDaInstalacao() === "IN" ? enIN : enUS,
   fr,
 };
 
@@ -61,6 +64,7 @@ export function localeDeData(idioma: Idioma): Locale {
  * o ganho é não haver um segundo lugar onde o idioma está escrito à mão.
  */
 export function tagDeIdioma(idioma: Idioma): string {
+  if (idioma === "en" && paisDaInstalacao() === "IN") return "en-IN";
   return idiomaVisivelPorCodigo(idioma).tagBcp47;
 }
 

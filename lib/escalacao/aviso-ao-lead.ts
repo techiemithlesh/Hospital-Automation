@@ -362,13 +362,60 @@ const FECHOS_FR = {
   ],
 } as const;
 
+/** OS MESMOS avisos em inglês: sem eles, a clínica em inglês avisava o paciente em português. */
+const ABERTURAS_EN: Record<MotivoDoAviso, readonly string[]> = {
+  suspeita_de_opt_out: [
+    "Understood. I will stop sending you automatic messages here.",
+    "Noted: no more automatic messages will be sent to this number.",
+    "Okay! I am stopping automatic messages on this chat right away.",
+  ],
+  pediu_humano: [
+    "Sure! I am asking someone from our team to talk to you.",
+    "No problem. I have just asked a team member to continue from here.",
+    "Of course. I have passed your chat to a member of our team.",
+  ],
+  orcamento_de_ia: [
+    "I am passing your chat to a member of our team.",
+    "Someone from our team will continue with you from here.",
+    "I am transferring this chat to a member of our team.",
+  ],
+  teto_do_visitante_anonimo: [
+    "To continue, please leave your phone number or email here, and someone from our team will take over.",
+    "Could you share your phone number or email? Someone from our team will then continue with you.",
+    "Our team will take over from here. Please leave your phone number or email so they can reach you.",
+  ],
+  outro: [
+    "A member of our team can help you better with this. I have already informed them.",
+    "I have left this with a member of our team, who will continue from here.",
+    "I am asking someone from our team to look into this with you.",
+  ],
+};
+
+const FECHOS_EN = {
+  sem_equipe: [
+    "Your request is recorded and the team will reply as soon as possible.",
+    "I have noted everything, and we will get back to you as soon as we can.",
+    "It is recorded here, and someone will reply at the first opportunity.",
+  ],
+  fora_de_expediente: [
+    "Nobody is available at the moment, but your request is recorded.",
+    "Nobody is free right now, so I have noted your request for the team.",
+    "No team member is available at this moment, and your chat is in the queue.",
+  ],
+  com_equipe: [
+    "Please wait a moment here in this chat.",
+    "Please stay here, you will get a reply shortly.",
+    "Please hold on for a moment in this chat.",
+  ],
+} as const;
+
 interface TextosDoAviso {
   aberturas: Record<MotivoDoAviso, readonly string[]>;
   fechos: { sem_equipe: readonly string[]; fora_de_expediente: readonly string[]; com_equipe: readonly string[] };
   fechoDoOptOut: string;
 }
 
-const TEXTOS: Record<"pt" | "es" | "tr" | "fr", TextosDoAviso> = {
+const TEXTOS: Record<"pt" | "es" | "tr" | "fr" | "en", TextosDoAviso> = {
   pt: {
     aberturas: ABERTURAS,
     fechos: FECHOS,
@@ -383,6 +430,11 @@ const TEXTOS: Record<"pt" | "es" | "tr" | "fr", TextosDoAviso> = {
     aberturas: ABERTURAS_TR,
     fechos: FECHOS_TR,
     fechoDoOptOut: "Talebinizi onaylaması için ekibimizden birine ilettim.",
+  },
+  en: {
+    aberturas: ABERTURAS_EN,
+    fechos: FECHOS_EN,
+    fechoDoOptOut: "I have passed your request to a team member to confirm it.",
   },
   fr: {
     aberturas: ABERTURAS_FR,
@@ -400,6 +452,7 @@ function textosDoIdioma(idioma: string | null | undefined): TextosDoAviso {
   if (codigo.startsWith("es")) return TEXTOS.es;
   if (codigo.startsWith("tr")) return TEXTOS.tr;
   if (codigo.startsWith("fr")) return TEXTOS.fr;
+  if (codigo.startsWith("en")) return TEXTOS.en;
   return TEXTOS.pt;
 }
 

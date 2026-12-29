@@ -10,6 +10,7 @@
  * a RLS da tabela base se aplica à view `security_invoker`, então nem aqui há
  * como vazar a conexão de outra organização.
  */
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { redirect } from "next/navigation";
 
 import { ListaDeConexoes } from "./_components/ListaDeConexoes";
@@ -19,7 +20,7 @@ import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Dados externos" };
+export const metadata = { title: tituloDaAba("Dados externos") };
 export const dynamic = "force-dynamic";
 
 const COLUNAS_SEGURAS =

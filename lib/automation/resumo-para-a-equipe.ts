@@ -48,6 +48,7 @@
  * `Pontuação: ` vazio AFIRMARIA que há pontuação e que ela é nada. Omissão é a
  * verdade disponível (a mesma decisão de `texto-do-aviso.ts`).
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { primeiroNome } from "@/lib/escalacao/texto-do-aviso";
@@ -113,7 +114,7 @@ export function montarResumoParaAEquipe(entrada: EntradaDoResumo): string {
   const telefone = entrada.contato?.phone_number?.trim() ?? "";
   const valor =
     typeof entrada.lead.value_cents === "number" && entrada.lead.value_cents > 0
-      ? formatarMoeda(entrada.lead.value_cents, (entrada.lead.currency ?? "BRL").toUpperCase())
+      ? formatarMoeda(entrada.lead.value_cents, (entrada.lead.currency ?? MOEDA_PADRAO).toUpperCase())
       : null;
 
   if (cliente) linhas.push(`${t("Cliente")}: ${cliente}`);

@@ -18,6 +18,7 @@
  * um contato nunca chegou a ser o padrão de bloqueio, e adiar o clique de quem
  * está com o cliente na tela seria trocar um defeito por outro).
  */
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { z } from "zod";
 
 import { instantFromWall, wallClock } from "@/lib/agent-engine/pacing/relogio-de-parede";
@@ -65,7 +66,7 @@ export const RITMO_DO_LOTE_PADRAO: RitmoDoLote = {
   por_dia: 20,
   hora_inicio: 10,
   hora_fim: 18,
-  fuso: "America/Sao_Paulo",
+  fuso: FUSO_PADRAO,
 };
 
 export interface VagaDoLote {

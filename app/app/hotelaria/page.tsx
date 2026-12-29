@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -11,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PainelDoDiaNaTela } from "./_components/PainelDoDiaNaTela";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Hotelaria" };
+export const metadata: Metadata = { title: tituloDaAba("Hotelaria") };
 
 /**
  * /app/hotelaria — o painel do dia (T7 do módulo opcional Hotelaria).

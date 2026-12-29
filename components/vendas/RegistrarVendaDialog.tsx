@@ -29,7 +29,7 @@ import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
 import { useRegistrarVenda } from "@/hooks/vendas/useVendasRegistradas";
 import { normalizarTags } from "@/lib/contacts/tag-normalizada";
-import { parseReaisToCents } from "@/lib/money";
+import { parseReaisToCents, MOEDA_PADRAO } from "@/lib/money";
 
 /** "Atacado, recompra ,  VIP" → as tags como o servidor vai gravar. */
 export function tagsDoTexto(texto: string): string[] {
@@ -53,7 +53,7 @@ interface Props {
   aoRegistrar?: () => void;
 }
 
-export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda = "BRL", aoRegistrar }: Props) {
+export function RegistrarVendaDialog({ open, onOpenChange, leadId, titulo, moeda = MOEDA_PADRAO, aoRegistrar }: Props) {
   const t = useT();
   const registrar = useRegistrarVenda();
   const [valor, setValor] = useState("");

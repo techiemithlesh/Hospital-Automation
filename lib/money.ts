@@ -1,3 +1,5 @@
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
+
 /**
  * Conversão de valor digitado (na moeda da ORGANIZAÇÃO) para centavos.
  *
@@ -221,6 +223,9 @@ const formatadores = new Map<string, Intl.NumberFormat>();
  */
 const LOCALE_DA_MOEDA_SEM_PAIS: Readonly<Record<string, string>> = {
   EUR: "pt-PT",
+  // `und-IN` maximiza para hindi; o agrupamento (`₹1,23,456.00`) é o mesmo, e
+  // `en-IN` garante algarismo latino em qualquer versão do ICU.
+  INR: "en-IN",
   // PYG tem país, mas a maximização responde o idioma ERRADO para dinheiro:
   // `und-PY` vira `gn-Latn-PY` (guarani), que o ICU não tem, e o formatador
   // caía em `en-US` — `PYG 125,000`, com vírgula de milhar. `es-PY` escreve
@@ -510,11 +515,11 @@ export function formatSomaPorMoeda(
  * `$` e `Kz` colidem com texto comum (endereço, template `${x}`, senha, URL, o
  * `R$` do real) e `$` sozinho é dólar numa org e peso na outra.
  */
-export const MOEDAS_SERVIDAS = ["AOA", "BRL", "EUR", "MXN", "PEN", "USD"] as const;
+export const MOEDAS_SERVIDAS = ["AOA", "BRL", "EUR", "INR", "MXN", "PEN", "USD"] as const;
 export type MoedaServida = (typeof MOEDAS_SERVIDAS)[number];
 
 /** O que o `default` da coluna grava quando ninguém escolheu. */
-export const MOEDA_PADRAO: MoedaServida = "BRL";
+export const MOEDA_PADRAO: MoedaServida = paisDaInstalacao() === "IN" ? "INR" : "BRL";
 
 /**
  * A moeda guardada, se o produto souber servi-la — senão, o padrão.

@@ -1,3 +1,4 @@
+import { tituloDaAba } from "@/lib/i18n/titulo-da-aba";
 import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
@@ -6,7 +7,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 import { FormularioDeDestinosInternos } from "./_form";
 
-export const metadata = { title: "Destinos internos" };
+export const metadata = { title: tituloDaAba("Destinos internos") };
 export const dynamic = "force-dynamic";
 
 /**

@@ -36,6 +36,7 @@
  * Fica para as fatias seguintes, de propósito e declarado: leads quentes com
  * alarme, negócios parados > 2 dias, vez da roleta e pausa na roleta.
  */
+import { MOEDA_PADRAO } from "@/lib/money";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { type Role } from "@/lib/auth/types";
@@ -86,7 +87,7 @@ export async function lerTelaTv(entrada: {
     from: inicioDoDia(dia, fuso).toISOString(),
     to: inicioDoDia(proximoDia(dia), fuso).toISOString(),
   };
-  const moeda = (entrada.moeda?.trim() || "BRL").toUpperCase();
+  const moeda = (entrada.moeda?.trim() || MOEDA_PADRAO).toUpperCase();
 
   // ─── 1. Negócios ganhos do mês, paginados (o mês inteiro, não uma página) ─
   const leitura = await lerPaginado<NegocioGanhoBruto>((inicio, fim, contar) =>

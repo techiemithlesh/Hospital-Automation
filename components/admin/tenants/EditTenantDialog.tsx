@@ -1,4 +1,6 @@
 "use client";
+import { MOEDA_PADRAO } from "@/lib/money";
+import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import {
   Dialog,
   DialogContent,
@@ -26,9 +28,9 @@ function valoresIniciais(o: TenantOrganization): TenantInput {
     legal_name: o.legal_name ?? "",
     cnpj: o.cnpj,
     country: o.country ?? "BR",
-    timezone: o.timezone ?? "America/Sao_Paulo",
+    timezone: o.timezone ?? FUSO_PADRAO,
     locale: (o.locale ?? "pt-BR") as TenantInput["locale"],
-    currency: (o.currency ?? "BRL") as TenantInput["currency"],
+    currency: (o.currency ?? MOEDA_PADRAO) as TenantInput["currency"],
     media_retention_days: o.media_retention_days ?? 180,
     // `true` é o padrão do banco (0557): ligado salvo quem desligou.
     media_retention_enforced: o.media_retention_enforced ?? true,
