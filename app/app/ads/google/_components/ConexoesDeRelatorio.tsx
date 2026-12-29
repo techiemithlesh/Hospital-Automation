@@ -90,7 +90,7 @@ export function ConexoesDeRelatorio({ conta, remover }: { conta?: ContaDeRelator
             <button className={botao} type="button" disabled={ocupado} onClick={confirmarRemocao}>{t("Confirmar remoção")}</button>
             <button className={botao} type="button" disabled={ocupado} onClick={() => { setModo(null); setErro(""); }}>{t("Cancelar")}</button>
           </div>
-          {erro && <p role="alert" className="mt-3 text-sm">{erro}</p>}
+          {erro && <p role="alert" className="mt-3 text-sm">{t(erro)}</p>}
         </div>
       )}
     </div>

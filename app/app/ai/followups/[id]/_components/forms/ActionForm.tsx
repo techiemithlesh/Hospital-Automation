@@ -802,7 +802,7 @@ export function ActionForm({
           </p>
         </div>
       )}
-      {error && <p className="text-xs text-error-fg">{error}</p>}
+      {error && <p className="text-xs text-error-fg">{t(error)}</p>}
     </div>
   );
 }

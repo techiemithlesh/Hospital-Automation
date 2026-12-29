@@ -283,7 +283,7 @@ ${logo}
  * organização e sem diferença entre os casos, para a janela não dizer por que não abriu.
  */
 export const PAGINA_INDISPONIVEL =
-  '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat indisponível</title>' +
+  '<!doctype html><html lang="' + IDIOMA_PADRAO + '"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + traduzir("Chat indisponível", IDIOMA_PADRAO) + '</title>' +
   "<style>body{font:14px/1.4 system-ui,sans-serif;margin:0;padding:24px;color:#444;text-align:center}</style>" +
-  "</head><body><p>Chat indisponível.</p></body></html>";
+  "</head><body><p>" + traduzir("Chat indisponível", IDIOMA_PADRAO) + ".</p></body></html>";

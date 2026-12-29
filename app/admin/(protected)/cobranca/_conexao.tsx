@@ -182,7 +182,7 @@ export function ConexaoDaCobranca({
       </div>
       {erro && (
         <p role="alert" className="text-sm text-error-fg">
-          {erro}
+          {t(erro)}
         </p>
       )}
       {aPublicar !== null && (

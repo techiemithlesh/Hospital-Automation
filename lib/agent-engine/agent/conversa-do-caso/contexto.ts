@@ -24,6 +24,7 @@
  * `get-lead-context.ts` registra o defeito medido em produção quando isso era
  * UTC cru: o modelo marcava compromisso três horas fora.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { rotuloLocal } from "@/lib/tempo/agora";
 
 import { falaDoMotor, type Idioma } from "../idioma-do-turno";
@@ -214,7 +215,7 @@ export function montarSystem(input: {
   if (input.memoriaDaOrganizacao && input.memoriaDaOrganizacao.trim() !== "") {
     partes.push(input.memoriaDaOrganizacao.trim());
   }
-  partes.push(instrucaoDaConsultaInterna(input.idioma ?? "pt-BR"));
+  partes.push(instrucaoDaConsultaInterna(input.idioma ?? IDIOMA_PADRAO));
   return partes.join("\n\n");
 }
 

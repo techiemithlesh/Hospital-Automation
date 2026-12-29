@@ -81,7 +81,7 @@ export function EmpresaDaProspeccao({
           ) : null}
         </>
       )}
-      {erro ? <p className="text-sm text-destructive">{erro}</p> : null}
+      {erro ? <p className="text-sm text-destructive">{t(erro)}</p> : null}
     </Card>
   );
 }

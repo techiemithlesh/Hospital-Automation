@@ -270,7 +270,7 @@ export function ConfiguracaoFeegow({
               : "text-sm"
           }
         >
-          {mensagem}
+          {t(mensagem)}
         </p>
       )}
       <Button

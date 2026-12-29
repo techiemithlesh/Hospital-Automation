@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * GET   /api/v1/conversations/[id] — single conversation (handler em ../_handler.ts)
@@ -118,7 +119,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   if (!authUser) {
     return fail("auth_unavailable", "Authentication is temporarily unavailable.", 503, { requestId });
   }
-  const t = (texto: string) => traduzir(texto, authUser.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authUser.idioma ?? IDIOMA_PADRAO);
   const ativa = await orgAtivaDaApi(authUser, requestId);
   if (!ativa.ok) return ativa.response;
   const activeOrg = ativa.org;

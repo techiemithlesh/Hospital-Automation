@@ -16,6 +16,7 @@
  * Qualquer papel que enxerga contatos pode comparar: é leitura, como a lista de
  * duplicados. Juntar e dispensar têm o gate de gestor nas rotas próprias.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -161,7 +162,7 @@ async function responderCompare(
   idioma: Idioma | undefined,
   requestId: string,
 ): Promise<Response> {
-  const t = (texto: string) => traduzir(texto, idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, idioma ?? IDIOMA_PADRAO);
 
   const pedidos = (new URL(req.url).searchParams.get("ids") ?? "")
     .split(",")

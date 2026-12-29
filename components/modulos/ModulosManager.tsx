@@ -69,7 +69,7 @@ export function ModulosManager({ inicial }: { inicial: ListagemDeModulos }) {
     <div className="space-y-4">
       {erro ? (
         <p role="alert" className="text-sm text-destructive" data-testid="modulos-erro">
-          {erro}
+          {t(erro)}
         </p>
       ) : null}
       {estado.disponiveis.map((modulo) => {

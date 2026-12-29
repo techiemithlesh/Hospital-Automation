@@ -129,7 +129,7 @@ export function AgentPreview({
       </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {t(error)}
         </p>
       )}
       {result && (
@@ -157,7 +157,7 @@ export function AgentPreview({
           ))}
           {result.impediments?.map((item, index) => (
             <p key={`${item.code}:${index}`} className="text-destructive">
-              {item.message}
+              {t(item.message)}
             </p>
           ))}
           {/* Sem texto, `passou` é false sem termo nenhum: não há o que acusar. */}

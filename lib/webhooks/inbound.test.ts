@@ -79,3 +79,20 @@ describe("verifyInboundSignature", () => {
   it("header com tamanho diferente não lança (timingSafeEqual exige mesmo length)", () =>
     expect(verifyInboundSignature(body, "abc", secret)).toBe(false));
 });
+
+describe("form fields as they are written in India", () => {
+  it.each(["WhatsApp Number", "whatsapp-number", "mobile", "Mobile No.", "contact_number", "मोबाइल नंबर"])(
+    "saves the phone asked for as %s",
+    (campo) => {
+      const m = mapInboundPayload({ "Patient Name": "Priya", [campo]: "+919876543210", treatment: "IVF" });
+      expect(m).toMatchObject({ name: "Priya", phone: "+919876543210", custom_fields: { treatment: "IVF" } });
+      expect(Object.keys(m.custom_fields)).toEqual(["treatment"]);
+    },
+  );
+
+  it("never takes somebody else's phone for the patient's", () => {
+    const m = mapInboundPayload({ name: "Priya", guardian_phone: "+919876543210" });
+    expect(m.phone).toBeNull();
+    expect(m.custom_fields).toEqual({ guardian_phone: "+919876543210" });
+  });
+});

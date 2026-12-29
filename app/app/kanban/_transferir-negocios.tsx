@@ -265,7 +265,7 @@ export function TransferirNegocios({
 
       {erro && (
         <p className="text-sm leading-relaxed text-destructive" data-testid={`erro-da-escolha-${funilId}`}>
-          {erro}
+          {t(erro)}
         </p>
       )}
 

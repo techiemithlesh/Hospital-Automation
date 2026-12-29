@@ -455,7 +455,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("unauthenticated", "Auth required.", 401, { requestId });
   }
   const authUser = await loadAuthUser();
-  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? IDIOMA_PADRAO);
   const ativa = await orgAtivaDaApi(authUser, requestId);
   if (!ativa.ok) return ativa.response;
   const activeOrg = ativa.org;
@@ -467,7 +467,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     db: supabase,
     organizationId: activeOrg.orgId,
     actor: { type: "user", id: user.id },
-    idioma: authUser?.idioma ?? "pt-BR",
+    idioma: authUser?.idioma ?? IDIOMA_PADRAO,
     messageId,
     requestId,
     chaveDoUsuario: user.id,

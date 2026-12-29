@@ -170,7 +170,7 @@ export function ModelosDeProposta() {
           }}
         />
         {ocupado && andamento ? <p role="status" className="text-sm text-muted-foreground">{andamento}</p> : null}
-        {mensagem ? <p role="alert" className="text-sm text-red-700">{mensagem}</p> : null}
+        {mensagem ? <p role="alert" className="text-sm text-red-700">{t(mensagem)}</p> : null}
       </section>
 
       <section className="flex flex-col gap-2 sm:flex-row sm:items-end">

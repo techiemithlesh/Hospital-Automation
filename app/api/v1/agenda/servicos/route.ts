@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   const auth = await resolveAuthDual(req, { requestId, resource: "agenda", role: "manager", scope: "mcp:write" });
   if (!auth.ok) return auth.response;
-  const t = (s: string) => traduzir(s, auth.idioma ?? "pt-BR");
+  const t = (s: string) => traduzir(s, auth.idioma ?? IDIOMA_PADRAO);
   const ceiling = await tetoDeEscritaDoToken(auth, "agenda_tipos", requestId);
   if (ceiling) return ceiling;
   const command = commandSchema.safeParse(await req.json().catch(() => null));

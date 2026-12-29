@@ -502,7 +502,7 @@ export function CompaniesListClient() {
             ) : null}
             {error ? (
               <p className="text-sm text-destructive" role="alert">
-                {error}
+                {t(error)}
               </p>
             ) : null}
           </div>

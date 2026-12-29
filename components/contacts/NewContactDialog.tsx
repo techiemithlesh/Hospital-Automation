@@ -382,7 +382,7 @@ export function NewContactDialog({
             />
             {cpfError && (
               <p id="cpf-erro" role="alert" className="text-sm text-error-fg">
-                {cpfError.message}
+                {t(cpfError.message ?? "")}
               </p>
             )}
           </div>

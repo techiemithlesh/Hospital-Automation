@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { format } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 
@@ -83,7 +84,7 @@ function Numero({ valor, casas = 0 }: { valor: number | null; casas?: number }) 
   if (valor === null) return <span className="text-muted-foreground">{TRACO}</span>;
   return (
     <>
-      {valor.toLocaleString("pt-BR", {
+      {valor.toLocaleString(TAG_PADRAO, {
         minimumFractionDigits: casas,
         maximumFractionDigits: casas,
       })}
@@ -167,7 +168,7 @@ function Percentual({
     );
   return (
     <>
-      {valor.toLocaleString("pt-BR", {
+      {valor.toLocaleString(TAG_PADRAO, {
         minimumFractionDigits: casas,
         maximumFractionDigits: casas,
       })}
@@ -265,7 +266,7 @@ export function TabelaDeCampanhas({ linhas, moeda, avisos }: Props) {
     if (valor === null) return <span className="text-muted-foreground">{TRACO}</span>;
     return (
       <>
-        {valor.toLocaleString("pt-BR", {
+        {valor.toLocaleString(TAG_PADRAO, {
           style: "currency",
           currency: moeda,
           minimumFractionDigits: casas,

@@ -8,6 +8,8 @@
 #   bash hostgator-setup-kit/test-validators.sh
 #
 set -uo pipefail
+# The texts asserted below are the original edition's (Portuguese).
+export NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR
 cd "$(dirname "${BASH_SOURCE[0]}")"
 # Um GIT_DIR herdado (suíte rodada de dentro de um hook ou de um `rebase --exec`)
 # manda por cima de todo `cd`/`git -C` dos repositórios descartáveis abaixo, e a

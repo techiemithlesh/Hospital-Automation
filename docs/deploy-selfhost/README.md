@@ -1,87 +1,79 @@
-# DeskcommCRM self-hosted — instalação em VPS (com agente de IA)
+# Self-hosted CRM — installation on a VPS (with the AI agent)
 
-> Sistema operacional de vendas open source com agente SDR de IA integrado
-> (WhatsApp via WAHA) — pra qualquer negócio que vende conversando.
-> Este guia sobe TUDO numa VPS com `docker compose`: app web, worker do
-> agente, WAHA e proxy com HTTPS automático. Tempo estimado: ~30 min.
+> Open source sales operating system with a built-in AI agent (WhatsApp through WAHA), for any business
+> that sells by talking. This guide starts EVERYTHING on a VPS with `docker compose`: web app, agent
+> worker, WAHA and a proxy with automatic HTTPS. Estimated time: ~30 min.
 
-## O que você precisa antes
+> For a client, use the installer and the [client setup checklist](../CLIENT-SETUP.md). This guide is the manual path.
 
-| Item | Onde conseguir |
+## What you need first
+
+| Item | Where to get it |
 |---|---|
-| VPS Linux (2 vCPU / 4 GB+) com Docker | qualquer provedor |
-| Um domínio apontando para a VPS (registro A) | seu DNS |
-| Projeto **Supabase** (o plano free serve; acompanhe a cota em Settings → Usage — ver [runbook de custo](../runbooks/custo-e-cota-do-supabase.md)) | supabase.com — é o Postgres+Auth+Storage do CRM |
-| Chave **Anthropic** (ou cadastre BYOK depois na tela) | console.anthropic.com |
-| Um número de WhatsApp para o agente | qualquer chip/celular |
+| Linux VPS (2 vCPU / 4 GB+) with Docker | any provider |
+| A domain pointed to the VPS (A record) | your DNS |
+| **Supabase** project (the free plan works; watch the quota in Settings → Usage, see the [cost runbook](../runbooks/custo-e-cota-do-supabase.md)) | supabase.com: it is the CRM's Postgres+Auth+Storage |
+| **Anthropic** key (or add your own key later on the screen) | console.anthropic.com |
+| A WhatsApp number for the agent | any SIM/phone |
 
-> **Por que Supabase e não um Postgres no compose?** O CRM usa Auth, Storage e
-> RLS do Supabase nativamente. O caminho suportado é um projeto Supabase (cloud,
-> free tier) — simples e com backup gerenciado. Supabase self-hosted também
-> funciona, mas não é coberto por este guia.
+> **Why Supabase and not a Postgres in the compose?** The CRM uses Supabase's Auth, Storage and RLS
+> natively. The supported path is a Supabase project (cloud, free tier). Self-hosted Supabase also works,
+> but this guide doesn't cover it.
 
-### A região do projeto Supabase
+### The Supabase project's region
 
-Crie o projeto na região **mais próxima da VPS que roda o compose** — VPS no Brasil → `South America
-(São Paulo)`; nos EUA ou na Europa, a região do Supabase mais perto dela (`us-east-1`,
-`eu-central-1`). O app, o worker do agente e o WAHA consultam o banco a cada tela e a cada mensagem:
-banco e VPS em continentes diferentes somam dezenas de milissegundos por ida e volta, em toda
-operação. **A região não se troca depois de criado o projeto** — mudar exige criar outro projeto e
-migrar os dados.
+Create the project in the region **closest to the VPS that runs the compose**: VPS in India →
+`South Asia (Mumbai)`, `ap-south-1`. The app, the agent's worker and WAHA query the database on every screen and
+every message: a database and a VPS on different continents add tens of milliseconds per round trip, on
+every operation. **The region can't be changed after the project is created**: changing it means creating
+another project and migrating the data.
 
-## 1. Clonar e configurar
+## 1. Clone and configure
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git && cd DeskcommCRM
-cp .env.hostgator.example .env   # o template de produção (o .env.example é o de dev)
+git clone https://github.com/techiemithlesh/Hospital-Automation.git DeskcommCRM && cd DeskcommCRM
+cp .env.hostgator.example .env   # the production template (.env.example is the development one)
 ```
 
-Edite o `.env` e preencha (mínimo):
+Edit `.env` and fill in (minimum):
 
-- **Supabase** (Settings → API do seu projeto): `NEXT_PUBLIC_SUPABASE_URL`,
+- **Supabase** (your project's Settings → API): `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-  > Opcional: `SUPABASE_SERVER_URL`. Só quando o seu Supabase roda **na mesma
-  > rede** do app (Kong, self-host) — preencha com o endereço interno
-  > (ex.: `http://kong:8000`) e as requisições do **servidor** passam a usar
-  > esse caminho curto, que não precisa sair para a internet. O endereço interno
-  > não substitui a pública: o navegador continua falando com ela (Auth, Realtime
-  > e Storage), e é dela que saem os links que o app entrega — mídia, avatar,
-  > PDF da LGPD e o redirect do login com Google. Vazia, tudo funciona como
-  > antes.
-- **Banco direto** (Settings → Database → connection string): `SUPABASE_DB_URL`
-  > É a conexão do **app**. Quem mexe no **schema** — `create extension`, o
-  > `baseline.sql`, a promoção do dono, o `pg_dump` do backup — pode ser outra:
-  > `SUPABASE_DB_ADMIN_URL`. Ela é **opcional** e, vazia, tudo roda pela de cima
-  > (é o caso da nuvem: a string do pooler já vem privilegiada). Preencha quando
-  > o Postgres for **seu** e a de cima for uma role menor — ver §2.
-- **Domínio**: `DOMAIN`, `NEXT_PUBLIC_APP_URL=https://SEU_DOMINIO`,
-  `WAHA_WEBHOOK_BASE_URL=http://app:3000`
-  > O WAHA da stack chama o app pela rede interna do Docker — nunca pelo
-  > domínio: a rota global do webhook só atende a rede interna.
-  > Rodando SEM TLS (ex.: `http://IP:PORTA`, sem o Caddy)? Basta o
-  > `NEXT_PUBLIC_APP_URL` começar com `http://` — o cookie de sessão deixa de
-  > ser `Secure` automaticamente e o login funciona. Com `https://`, `Secure`
-  > sempre ligado.
+  > Optional: `SUPABASE_SERVER_URL`. Only when your Supabase runs **on the same network** as the app (Kong,
+  > self-host): fill it with the internal address (for example `http://kong:8000`) and the **server's**
+  > requests use that short path. It doesn't replace the public one: the browser still talks to the public
+  > URL (Auth, Realtime and Storage), and the links the app hands out come from it (media, avatar, privacy
+  > PDF and the Google login redirect). Empty, everything works as before.
+- **Direct database** (Settings → Database → connection string): `SUPABASE_DB_URL`
+  > This is the **app's** connection. What changes the **schema** (`create extension`, `baseline.sql`,
+  > promoting the owner, the backup's `pg_dump`) can use another one: `SUPABASE_DB_ADMIN_URL`. It is
+  > **optional**; empty, everything runs through the one above (the cloud case: the pooler string is
+  > already privileged). Fill it in when the Postgres is **yours** and the one above is a smaller role.
+  > See §2.
+- **Domain**: `DOMAIN`, `NEXT_PUBLIC_APP_URL=https://YOUR_DOMAIN`, `WAHA_WEBHOOK_BASE_URL=http://app:3000`
+  > The stack's WAHA calls the app through Docker's internal network, never through the domain: the global
+  > webhook route only serves the internal network.
+  > Running WITHOUT TLS (for example `http://IP:PORT`, without Caddy)? It is enough for `NEXT_PUBLIC_APP_URL`
+  > to start with `http://`: the session cookie stops being `Secure` and login works. With `https://`,
+  > `Secure` is always on.
   >
-  > Em `http://` o app funciona 100%: as três Web APIs que somem fora de
-  > secure context estão tratadas (cookie `Secure`, `crypto.randomUUID` e
-  > `navigator.clipboard` — os botões de copiar usam fallback). Ainda assim,
-  > HTTPS via Caddy é o recomendado de produção: fecha a família inteira de
-  > restrições de contexto não-seguro de uma vez.
-- **Segredos** (gere com `openssl rand -base64 32` cada): `INTERNAL_SECRET`,
-  `INTERNAL_CRON_SECRET`, `CPF_ENCRYPTION_KEY`, `AI_CRED_AES_KEY`,
-  `WAHA_BYO_ENCRYPTION_KEY`, `IMPERSONATE_COOKIE_SECRET`, `LGPD_SIGNING_KEY`, `SRH_TOKEN`
-- **WAHA**: `WAHA_API_KEY` (invente uma), `WAHA_API_KEY_SHA512`
+  > Over `http://` the app works fully: the three Web APIs that disappear outside a secure context are
+  > handled (the `Secure` cookie, `crypto.randomUUID` and `navigator.clipboard`). Even so, HTTPS through
+  > Caddy is recommended for production.
+- **Secrets** (generate each with `openssl rand -base64 32`): `INTERNAL_SECRET`, `INTERNAL_CRON_SECRET`,
+  `CPF_ENCRYPTION_KEY`, `AI_CRED_AES_KEY`, `WAHA_BYO_ENCRYPTION_KEY`, `IMPERSONATE_COOKIE_SECRET`,
+  `LGPD_SIGNING_KEY`, `SRH_TOKEN`
+- **WAHA**: `WAHA_API_KEY` (make one up), `WAHA_API_KEY_SHA512`
   (`echo -n "$WAHA_API_KEY" | shasum -a 512 | awk '{print $1}'`), `WAHA_HMAC_SECRET`
-- **IA**: `ANTHROPIC_API_KEY` (ou deixe vazio e cadastre a chave depois em
-  `/app/ai/credentials` — fica cifrada no banco)
+- **AI**: `ANTHROPIC_API_KEY` (or leave it empty and add the key later at `/app/ai/credentials`, where it is
+  stored encrypted)
 
-## 2. Aplicar o schema no Supabase
+## 2. Apply the schema to Supabase
 
 ```bash
-# uma vez, do seu computador ou da VPS (precisa do psql):
-# projeto Supabase NOVO: habilite antes as extensões que o schema usa
-DDL="${SUPABASE_DB_ADMIN_URL:-$SUPABASE_DB_URL}"   # a do dono do banco, se houver
+# once, from your computer or the VPS (needs psql):
+# NEW Supabase project: first enable the extensions the schema uses
+DDL="${SUPABASE_DB_ADMIN_URL:-$SUPABASE_DB_URL}"   # the database owner's, if there is one
 psql "$DDL" -v ON_ERROR_STOP=1 -c \
   'create extension if not exists vector with schema public;
    create extension if not exists citext with schema public;
@@ -89,202 +81,160 @@ psql "$DDL" -v ON_ERROR_STOP=1 -c \
 psql "$DDL" -v ON_ERROR_STOP=1 -f supabase/baseline.sql
 ```
 
-O `baseline.sql` é idempotente — cria o CRM inteiro + as tabelas do agente
-(migrations 0001→atual). Para **atualizar** uma instalação existente, rode o mesmo
-comando de novo, **com a mesma flag**: re-aplicar não erra.
+`baseline.sql` is idempotent: it creates the whole CRM + the agent's tables (migrations 0001→current). To
+**update** an existing installation, run the same command again, **with the same flag**: re-applying gives no
+errors. This has been true since 2026-08-13 (issue #184), and the `invariants` job proves it by re-applying
+with the flag.
 
-Isso passou a ser verdade em 2026-08-13 (issue #184). Antes o arquivo era
-idempotente só em parte — as tabelas tinham `IF NOT EXISTS`, índices, constraints e
-policies não —, e re-aplicar com `ON_ERROR_STOP=1` parava em
-`multiple primary keys for table "ai_agent_runs"`. Sem a flag saía "verde" com 301
-erros dentro, e quatro deles faziam uma mudança de RLS **não chegar** ao clone.
-O gate que prova isso é o job `invariants`, que agora re-aplica com a flag.
+> **Using your own Postgres instead of Supabase?** FIRST apply `scripts/selfhost-prelude.sql` (the
+> roles/schemas/extensions the dump assumes). Limit: auth/storage become stubs. The app's login needs a real
+> Supabase; the worker/agent work fully.
 
-> **Usando Postgres próprio em vez de Supabase?** Aplique ANTES o
-> `scripts/selfhost-prelude.sql` (roles/schemas/extensões que o dump supõe).
-> Limite: auth/storage viram stubs — o login do app exige Supabase real; o
-> worker/agente funcionam integralmente.
-
-Crie também a role dedicada do worker (mais seguro que usar o superusuário):
+Also create the worker's own role (safer than using the superuser):
 
 ```sql
-create role agent_worker login password 'TROQUE-ESTA-SENHA' bypassrls;
+create role agent_worker login password 'CHANGE-THIS-PASSWORD' bypassrls;
 grant usage on schema public to agent_worker;
 grant select, insert, update, delete on all tables in schema public to agent_worker;
 grant usage, select on all sequences in schema public to agent_worker;
 grant execute on all functions in schema public to agent_worker;
 
--- Funções e tabelas criadas por migration FUTURA nascem sem os grants acima;
--- só os objetos que já existem no momento deste bloco os recebem. O
--- `update.sh` re-aplica o `baseline.sql`, que re-emite default privileges só
--- para postgres/anon/authenticated/service_role — agent_worker fica de fora.
--- Espelhe a mesma convenção (`FOR ROLE "postgres"`) para que todo objeto que
--- o dono criar a partir daqui já nasça alcançável pelo worker:
+-- Functions and tables created by a FUTURE migration don't get the grants above; only objects that
+-- already exist when this block runs do. `update.sh` re-applies `baseline.sql`, which re-issues default
+-- privileges only for postgres/anon/authenticated/service_role, so agent_worker is left out.
+-- Mirror the same convention (`FOR ROLE "postgres"`) so everything the owner creates from now on can
+-- already be reached by the worker:
 alter default privileges for role "postgres" in schema public grant execute on functions to agent_worker;
 alter default privileges for role "postgres" in schema public grant usage, select on sequences to agent_worker;
 alter default privileges for role "postgres" in schema public grant select, insert, update, delete on tables to agent_worker;
 
--- A auditoria é só-inclusão para todo papel: o worker grava e lê
--- `api_audit_log`, nunca altera nem apaga. O `baseline.sql` reafirma isto a
--- cada `update.sh` (migration 0525), com o nome que o papel tiver.
+-- The audit is insert-only for every role: the worker writes and reads `api_audit_log`, never changes or
+-- deletes. `baseline.sql` reaffirms this on every `update.sh` (migration 0525), whatever the role is called.
 revoke update, delete, truncate on table public.api_audit_log from agent_worker;
 ```
-Se o papel do **dono** na sua instalação não for `postgres` (ex.: você usa um
-superusuário com outro nome), troque `for role "postgres"` pelo nome dele nas
-linhas `alter default privileges` — é quem o `baseline.sql` roda como, e é esse
-papel que o default ACL segue.
+If the **owner's** role in your installation isn't `postgres` (for example, you use a superuser with another
+name), replace `for role "postgres"` with that name in the `alter default privileges` lines: it is the role
+`baseline.sql` runs as, and the one the default ACL follows.
 
-Aponte `SUPABASE_DB_URL` do `.env` para ela — e deixe a conexão do **dono** em
-`SUPABASE_DB_ADMIN_URL`. Antes isto era uma recomendação sem encaixe: o
-`install.sh` e o `update.sh` usavam a MESMA string para o app e para o schema, e
-quem seguia este parágrafo via o `baseline.sql` falhar por falta de permissão —
-com a saída de editar o `.env` na mão entre uma etapa e outra (issue #192).
+Point `SUPABASE_DB_URL` in `.env` to the worker's role, and keep the **owner's** connection in
+`SUPABASE_DB_ADMIN_URL`.
 
-Para conferir quem é quem na sua instalação, sem acreditar neste texto:
+To check which is which in your installation, without trusting this text:
 
 ```bash
-# cada linha diz "chamada ao Postgres → com qual string"
+# each line says "call to Postgres → with which string"
 grep -nE '(psql|pg_dump) "' hostgator-setup-kit/*.sh
 ```
 
-`url_do_schema` (em `hostgator-setup-kit/_common.sh`) é a resolução: usa
-`SUPABASE_DB_ADMIN_URL` e, ausente ou vazia, cai em `SUPABASE_DB_URL`.
+`url_do_schema` (in `hostgator-setup-kit/_common.sh`) resolves it: it uses `SUPABASE_DB_ADMIN_URL` and, when
+absent or empty, falls back to `SUPABASE_DB_URL`.
 
-Duas consequências que valem saber antes de escolher onde declarar:
+Two consequences worth knowing before choosing where to declare it:
 
-- O `docker-compose.prod.yml` entrega o `.env` inteiro ao `app`, ao `worker`
-  e, com telefonia, ao `voice-agent` (`env_file: .env`), e todo serviço que
-  recebe o `.env` a neutraliza no `environment:` — declará-la ali não a expõe. Para não deixá-la no arquivo, passe-a só no comando:
+- `docker-compose.prod.yml` gives the whole `.env` to `app`, `worker` and, with telephony, `voice-agent`
+  (`env_file: .env`), and every service that receives `.env` neutralizes it in `environment:`, so declaring it
+  there doesn't expose it. To keep it out of the file, pass it only in the command:
   `SUPABASE_DB_ADMIN_URL='...' bash hostgator-setup-kit/install.sh`.
-- Em compensação, o `update.sh` roda **sozinho** (cron do `agent.sh`) e é ele
-  que entrega migration nova ao clone. Sem a chave no `.env`, cada atualização
-  precisa da sua mão. Escolha consciente, não descuido.
+- On the other hand, `update.sh` runs **by itself** (the `agent.sh` cron) and is what delivers a new migration to
+  the installation. Without the key in `.env`, each update needs your hand.
 
-O `install.sh` **nunca grava** `SUPABASE_DB_ADMIN_URL` no `.env` — se ela estiver
-lá, foi você que pôs.
+`install.sh` **never writes** `SUPABASE_DB_ADMIN_URL` to `.env`: if it is there, you put it there.
 
-## 3. Subir
+## 3. Start
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-> A imagem do app vem pronta do GHCR (`APP_IMAGE` no .env). Para buildar
-> localmente (fork/sem registry): adicione `-f docker-compose.build.yml` e
-> rode `... build` antes do `up` (precisa de ≥4 GB RAM; ~15-25 min).
+> The app's image comes ready from GHCR (`APP_IMAGE` in `.env`). To build locally (fork/no registry): add `-f docker-compose.build.yml` and run `... build` before `up` (needs
+> ≥4 GB of RAM; ~15-25 min).
 
-Sobe: `caddy` (HTTPS automático via Let's Encrypt) → `app` (CRM) → `worker`
-(agente 24/7) → `waha` (WhatsApp) → `redis`/`srh` → `scheduler` (crons).
+It starts: `caddy` (automatic HTTPS through Let's Encrypt) → `app` (CRM) → `worker` (24/7 agent) → `waha`
+(WhatsApp) → `redis`/`srh` → `scheduler` (crons).
 
-Confira: `docker compose -f docker-compose.prod.yml ps` — tudo `healthy`.
-O worker loga `agent-engine pronto` (`docker compose logs worker`).
+Check: `docker compose -f docker-compose.prod.yml ps`, everything `healthy`. The worker logs
+`agent-engine pronto` ("ready": `docker compose logs worker`).
 
-## 3.5 E-mails de auth (criar conta e recuperar senha)
+## 3.5 Auth emails (creating an account and recovering the password)
 
-O app tem signup self-service (`/signup`) e recuperação de senha
-(`/login/forgot`). Os dois dependem do e-mail transacional do Supabase Auth
-chegando com link para `https://SEU_DOMINIO/auth/confirm`.
+The app has self-service sign-up (`/signup`) and password recovery (`/login/forgot`). Both depend on Supabase
+Auth's email arriving with a link to `https://YOUR_DOMAIN/auth/confirm`.
 
-**O caminho automático (recomendado):** com um Personal Access Token exportado,
+**The automatic path (recommended):** with a Personal Access Token exported,
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=sbp_...      # supabase.com/dashboard/account/tokens
 bash hostgator-setup-kit/marca-emails.sh
 ```
 
-Ele sobe assunto e corpo dos dois e-mails **com a marca da sua instalação**
-(`APP_NAME` do `.env`), configura `Site URL` e `Redirect URLs`, e **relê o que
-gravou** para provar que a API aceitou. O `install.sh` já o chama sozinho
-quando o token está no ambiente. Sem o token, ele imprime o passo manual e sai
-sem quebrar nada.
+It uploads the subject and body of both emails **with your installation's brand** (`APP_NAME` in `.env`), sets
+`Site URL` and `Redirect URLs`, and **reads back what it wrote** to prove the API accepted it. `install.sh` already
+calls it when the token is in the environment. Without the token, it prints the manual step and exits without
+breaking anything.
 
-**O caminho manual:** no Dashboard →
+**The manual path:** in the Dashboard →
 
-1. **Authentication → Sign In / Up**: habilite *Allow new users to sign up* e
-   mantenha *Confirm email* ligado. **Exceção:** com a instalação em
-   "Cadastro apenas por convite" (`/admin/cadastro`), **desligue** *Allow new
-   users to sign up*. Ligado, qualquer um cria conta direto no Supabase com a
-   chave pública que vai ao navegador, passando por fora do CRM (#1653). O
-   convite continua funcionando: com o cadastro público fechado, o app cria a
-   conta do convidado pela admin API, no servidor. Voltou para "aberto" ou
-   "com aprovação"? Ligue de novo, senão o cadastro pela tela falha.
-2. **Authentication → URL Configuration**: `Site URL = https://SEU_DOMINIO` e
-   adicione `https://SEU_DOMINIO/auth/confirm` em *Redirect URLs*.
-3. **Authentication → Email Templates**: troque o link dos templates
-   *Confirm signup* e *Reset password* para o fluxo server-side:
+1. **Authentication → Sign In / Up**: turn on *Allow new users to sign up* and keep *Confirm email* on.
+   **Exception:** with the installation set to invitation-only sign-up (`/admin/cadastro`), **turn off** *Allow new
+   users to sign up*. When on, anyone can create an account directly in Supabase with the public key that goes to the
+   browser, bypassing the CRM (#1653). Invitations still work: with public sign-up closed, the app creates the guest's
+   account through the admin API, on the server. Back to "open" or "with approval"? Turn it on again, or sign-up on
+   the screen fails.
+2. **Authentication → URL Configuration**: `Site URL = https://YOUR_DOMAIN` and add
+   `https://YOUR_DOMAIN/auth/confirm` to *Redirect URLs*.
+3. **Authentication → Email Templates**: change the link in the *Confirm signup* and *Reset password* templates to
+   the server-side flow:
 
    ```html
    <!-- Confirm signup -->
-   <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}">Confirmar e-mail</a>
+   <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}">Confirm email</a>
    <!-- Reset password -->
-   <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}">Redefinir senha</a>
+   <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}">Reset password</a>
    ```
 
-   ⚠️ **`&`, nunca `?`.** O app já manda `.RedirectTo` com o `?type=` embutido
-   (`app/actions/auth/signUp.ts` e `requestPasswordReset.ts`), então um `?`
-   aqui produz `...?type=signup?token_hash=...`: o navegador para de reconhecer
-   `token_hash` como parâmetro (ele vira parte do valor de `type`) e
-   `/auth/confirm` manda o usuário para `/login?error=link_invalido` — com o
-   link correto. Esta seção ensinava a forma com `?` até 2026-08-14, e o
-   projeto Supabase de produção estava com ela gravada: quem seguiu a receita
-   reproduziu o defeito.
+   ⚠️ **`&`, never `?`.** The app already sends `.RedirectTo` with `?type=` included (`app/actions/auth/signUp.ts` and
+   `requestPasswordReset.ts`), so a `?` here produces `...?type=signup?token_hash=...`: the browser stops seeing
+   `token_hash` as a parameter and `/auth/confirm` sends the user to `/login?error=link_invalido`, with a correct link.
 
-   O link abre a tela **Confirmar acesso**, com o botão **Continuar**, e é de
-   propósito: o token é de uso único, e verificadores de link (Safe Links do
-   Hotmail/Outlook, gateways de e-mail corporativos) abrem cada link na entrega.
-   Quando abrir o link já gastava o token, essas pessoas recebiam "link inválido
-   ou expirado" no próprio clique. Quem gasta o token agora é o botão.
+   The link opens the **Confirm access** screen, with a **Continue** button, on purpose: the token works once, and link
+   checkers (Hotmail/Outlook Safe Links, corporate email gateways) open every link on delivery. The button is what uses
+   the token.
 
-4. **SMTP próprio** (Authentication → SMTP): o sender embutido do Supabase tem
-   limite baixo (~2 e-mails/h) — configure Resend/SES/etc. para produção.
-   Isto é sobre VOLUME de envio: editar o corpo do e-mail **não** exige SMTP
-   próprio (medido em 2026-08-14: `PATCH /v1/projects/{ref}/config/auth` com
-   `mailer_templates_*` responde 200 e persiste num projeto com
-   `smtp_host: null`).
+4. **Your own SMTP** (Authentication → SMTP): Supabase's built-in sender has a low limit (~2 emails/h). Set up
+   Resend/SES/etc. for production. This is about sending VOLUME: editing the email's body **doesn't** need your own SMTP.
 
-5. **Limite de tentativas de login** (Authentication → Rate Limits): deixe os
-   valores de fábrica e não os aumente. Abaixá-los também atrapalha: quem entra
-   pela tela do CRM chega ao Supabase pelo mesmo endereço, o do seu servidor, e
-   a equipe inteira divide a mesma cota. Nos planos Team e Enterprise, em
-   Authentication → Hooks, ligue *Password Verification Attempt* e *MFA
-   Verification Attempt*: tipo *Postgres*, esquema `public`, função
-   `fn_limite_de_tentativas_do_auth`. **Só salve se a função aparecer na lista**;
-   se não aparecer, atualize o CRM antes. Gancho que aponta para função que não
-   existe impede todo mundo de entrar. Em qualquer plano, peça a verificação em
-   duas etapas aos administradores (Configurações › Segurança).
+5. **Login attempt limit** (Authentication → Rate Limits): keep the default values and don't raise them. Lowering them
+   also hurts: everyone logging in through the CRM reaches Supabase from the same address, your server's, and the whole
+   team shares the quota. On the Team and Enterprise plans, in Authentication → Hooks, turn on *Password Verification
+   Attempt* and *MFA Verification Attempt*: type *Postgres*, schema `public`, function
+   `fn_limite_de_tentativas_do_auth`. **Only save if the function appears in the list**; if it doesn't, update the CRM
+   first. A hook pointing to a function that doesn't exist stops everyone from logging in. On any plan, ask
+   administrators to use two-step verification (Settings › Security).
 
-6. **Prazo do link dos e-mails** (Authentication → Sign In / Providers → Email):
-   use *Email OTP Expiration* de `3600` segundos (1 hora) e *Email OTP Length*
-   de `10`. O CRM entra pelo link do e-mail; ninguém precisa digitar o código.
+6. **How long the email link lasts** (Authentication → Sign In / Providers → Email): use *Email OTP Expiration* of
+   `3600` seconds (1 hour) and *Email OTP Length* of `10`. The CRM logs in through the email's link; nobody types the
+   code.
 
-   No servidor único o kit cuida dos passos 5 e 6 sozinho.
+   On single-server the kit handles steps 5 and 6 by itself.
 
-**GoTrue self-hosted:** equivalente por env:
-`GOTRUE_DISABLE_SIGNUP=false` (`true` em "só convite", pela mesma razão do
-passo 1; no Supabase self-hosted oficial a chave do `.env` é `DISABLE_SIGNUP`.
-No kit de servidor único, o `update.sh` grava essa chave sozinho a partir do
-modo da instalação. A troca feita em `/admin/cadastro` só chega ao Supabase na
-próxima atualização, nos dois sentidos),
-`GOTRUE_MAILER_AUTOCONFIRM=false`,
-`GOTRUE_MAILER_OTP_LENGTH=10`,
-`GOTRUE_MAILER_OTP_EXP=3600`,
-`GOTRUE_SITE_URL=https://SEU_DOMINIO`,
-`GOTRUE_URI_ALLOW_LIST=https://SEU_DOMINIO/auth/confirm`,
-`GOTRUE_SMTP_{HOST,PORT,USER,PASS}` e
-`GOTRUE_MAILER_TEMPLATES_{CONFIRMATION,RECOVERY}` apontando para as **rotas do
-próprio app**:
+**Self-hosted GoTrue:** the equivalent by env: `GOTRUE_DISABLE_SIGNUP=false` (`true` for "invitation only", for the same
+reason as step 1; in the official self-hosted Supabase the `.env` key is `DISABLE_SIGNUP`. In the single-server kit,
+`update.sh` writes this key from the installation's mode. A change made at `/admin/cadastro` only reaches Supabase at the
+next update, in both directions), `GOTRUE_MAILER_AUTOCONFIRM=false`, `GOTRUE_MAILER_OTP_LENGTH=10`,
+`GOTRUE_MAILER_OTP_EXP=3600`, `GOTRUE_SITE_URL=https://YOUR_DOMAIN`,
+`GOTRUE_URI_ALLOW_LIST=https://YOUR_DOMAIN/auth/confirm`, `GOTRUE_SMTP_{HOST,PORT,USER,PASS}` and
+`GOTRUE_MAILER_TEMPLATES_{CONFIRMATION,RECOVERY}` pointing to the **app's own routes**:
 
 ```bash
-GOTRUE_MAILER_TEMPLATES_CONFIRMATION=https://SEU_DOMINIO/email-templates/confirmation
-GOTRUE_MAILER_TEMPLATES_RECOVERY=https://SEU_DOMINIO/email-templates/recovery
-GOTRUE_MAILER_SUBJECTS_CONFIRMATION="Confirme seu e-mail · SUA MARCA"
-GOTRUE_MAILER_SUBJECTS_RECOVERY="Redefinir sua senha · SUA MARCA"
+GOTRUE_MAILER_TEMPLATES_CONFIRMATION=https://YOUR_DOMAIN/email-templates/confirmation
+GOTRUE_MAILER_TEMPLATES_RECOVERY=https://YOUR_DOMAIN/email-templates/recovery
+GOTRUE_MAILER_SUBJECTS_CONFIRMATION="Confirm your email · YOUR BRAND"
+GOTRUE_MAILER_SUBJECTS_RECOVERY="Reset your password · YOUR BRAND"
 ```
 
-O limite de tentativas de senha e de verificação em duas etapas usa a função
-`fn_limite_de_tentativas_do_auth`, que vem no `baseline.sql`. Ligue os ganchos só
-depois de aplicar o baseline neste banco: com o gancho ligado e a função ausente,
-o login responde erro. No kit de servidor único, o `update.sh` cuida disso.
+The limit on password and two-step verification attempts uses the function `fn_limite_de_tentativas_do_auth`, which comes
+in `baseline.sql`. Turn the hooks on only after applying the baseline to this database: with the hook on and the function
+missing, login returns an error. In the single-server kit, `update.sh` takes care of it.
 
 ```bash
 GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED=true
@@ -293,84 +243,67 @@ GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_ENABLED=true
 GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_URI=pg-functions://postgres/public/fn_limite_de_tentativas_do_auth
 ```
 
-O assunto acompanha o idioma da instalação (`APP_LOCALE`): numa instalação em
-espanhol o kit grava `Confirma tu correo` e `Restablecer tu contraseña`, para o
-cabeçalho não destoar do corpo — que o app serve no mesmo idioma. No servidor
-único o assunto sai sem marca (a marca do revendedor mora no banco); na nuvem, o
-`marca-emails.sh` acrescenta ` — <APP_NAME>`. Assunto já escrito à mão no `.env`
-fica como está.
+The subject follows the installation's language (`APP_LOCALE`), so the header matches the body the app serves. On
+single-server the subject has no brand (the reseller's brand is in the database); in the cloud, `marca-emails.sh` adds
+` — <APP_NAME>`. A subject already written by hand in `.env` stays as it is.
 
-O app serve o modelo já com a marca resolvida **do banco** — então trocar nome,
-cor ou logo em **Configurações › Marca** chega ao e-mail sozinho, em até 10
-minutos (`GOTRUE_MAILER_TEMPLATE_MAX_AGE`), sem reiniciar nada e sem rodar
-script.
+The app serves the template with the brand resolved **from the database**, so changing the name, color or logo in
+**Settings › Brand** reaches the email by itself within 10 minutes (`GOTRUE_MAILER_TEMPLATE_MAX_AGE`), without restarting
+anything.
 
-> ⚠️ **Tem de ser URL `http(s)`. Caminho de arquivo NÃO funciona — e falha
-> calado.** O GoTrue cola o que não começa com `http` no fim do `SITE_URL` e faz
-> um GET (`supabase/auth` v2.196.0,
-> `internal/mailer/templatemailer/template.go:456`). Apontar para
-> `/opt/.../confirmation.html` faz ele buscar
-> `https://SEU_DOMINIO/opt/.../confirmation.html`, receber o HTML da tela de
-> login e **mandar isso para a caixa de entrada do cliente**. Medido em
-> 2026-09-09 numa instalação real: o Gmail marcou como phishing.
->
-> Esta seção mandava exatamente isso até 2026-09-10. Se você seguiu a versão
-> antiga, troque as duas variáveis pelas URLs acima.
+> ⚠️ **It must be an `http(s)` URL. A file path does NOT work, and fails silently.** GoTrue appends anything that doesn't
+> start with `http` to `SITE_URL` and does a GET (`supabase/auth` v2.196.0,
+> `internal/mailer/templatemailer/template.go:456`). Pointing to `/opt/.../confirmation.html` makes it fetch
+> `https://YOUR_DOMAIN/opt/.../confirmation.html`, get the login screen's HTML and **send that to the client's inbox**.
+> Measured on 2026-09-09 in a real installation: Gmail marked it as phishing.
 
-`bash hostgator-setup-kit/marca-emails.sh --render-em <dir>` continua existindo
-para **inspecionar** o HTML antes, ou para quem prefere servir os moldes por
-conta própria — num caminho HTTP seu, nunca como caminho de arquivo.
+`bash hostgator-setup-kit/marca-emails.sh --render-em <dir>` still exists to **inspect** the HTML first, or for those who
+prefer to serve the templates themselves, at an HTTP address of theirs, never as a file path.
 
-**Conta nova entrou sem empresa** (menu lateral vazio, Configurações só com o
-título)? Abra `https://SEU_DOMINIO/get-started`: ali a pessoa informa o nome da
-empresa e segue para o onboarding. A causa costuma ser o template de e-mail: a
-empresa nasce em `/auth/confirm`, e com o template padrão do Supabase o link não
-passa por lá (volte ao passo 3 acima).
+**A new account logged in without a company** (empty side menu, Settings with only the title)? Open
+`https://YOUR_DOMAIN/get-started`: there the person enters the company's name and goes on to onboarding. The cause is
+usually the email template: the company is created at `/auth/confirm`, and with Supabase's default template the link
+doesn't pass through it (go back to step 3 above).
 
-## 4. Conectar o WhatsApp
+## 4. Connect WhatsApp
 
-1. Acesse `https://SEU_DOMINIO/app` e crie sua conta/organização.
-2. Vá em **Conexões** → adicionar número → escaneie o QR com o WhatsApp do
-   número do agente (Aparelhos conectados → Conectar aparelho).
-3. O status vira **WORKING**. (Se travar em SCAN_QR_CODE, gere novo QR — o
-   watchdog do worker mantém o status sincronizado sozinho.)
+1. Open `https://YOUR_DOMAIN/app` and create your account/organization.
+2. Go to the connections/channels screen → add a number → scan the QR with the agent number's WhatsApp (Linked devices →
+   Link a device).
+3. The status becomes **WORKING**. (If it is stuck at SCAN_QR_CODE, generate a new QR; the worker's watchdog keeps the
+   status in sync by itself.)
 
-## 5. Criar o agente (tudo pela tela)
+## 5. Create the agent (all on the screen)
 
-1. **Agentes IA → Novo agent**: nome, persona (system prompt), modelo,
-   credencial, o número conectado, ferramentas (leitura de leads/pipelines
-   etc.) e palavras-chave de handoff.
-2. **Publicar**. A partir do próximo turno o agente responde com essa config.
-   Editar cria versão nova; publicar troca por ponteiro; reverter é um clique.
-3. Mande um WhatsApp de outro número para o número conectado — a resposta
-   aparece no **Inbox** com o badge IA.
+1. **AI agents → New agent**: name, persona (system prompt), model, credential, the connected number, tools (reading
+   leads/pipelines and so on) and handoff keywords.
+2. **Publish**. From the next turn, the agent replies with that configuration. Editing creates a new version; publishing
+   switches a pointer; going back is one click.
+3. Send a WhatsApp message from another number to the connected number. The reply appears in the **Inbox** with the AI
+   badge.
 
-## 6. Operação
+## 6. Operation
 
-- **Backup diário** (do seu crontab na VPS):
-  `0 3 * * * /caminho/repo/scripts/backup-db.sh /var/backups/deskcomm`
-  (restaure com
-  `pg_restore --clean --no-owner -d "${SUPABASE_DB_ADMIN_URL:-$SUPABASE_DB_URL}" arquivo.dump`
-  — `--clean` derruba e recria objetos, o que é trabalho de dono do banco)
-- **Flywheel** (auto-melhoria): o worker julga conversas reais a cada 6h
-  (`FLYWHEEL_INTERVAL_MS`) e grava PROPOSTAS de melhoria de prompt em
-  `flywheel_distiller_proposals`. Nada é aplicado sozinho: revise e cole o
-  bullet no prompt do agente na tela, publicando uma versão nova.
-- **Atualizar**: `bash hostgator-setup-kit/update.sh` — ele puxa a tag publicada,
-  re-aplica o `baseline.sql` (idempotente), sobe e faz backup antes. Não use
-  `up -d --build`: isso reconstrói na sua máquina em vez de puxar a imagem
-  testada, e **numa VPS com proxy reverso próprio o `up -d` precisa dos dois
-  arquivos de compose** — omitir `-f docker-compose.traefik.yml` recria o
-  contêiner sem as labels de roteamento e o domínio inteiro passa a responder
-  404, com o contêiner `healthy`. Atrás de NAT (ou CGNAT, ou rede sem entrada),
-  declare `REVERSE_PROXY=cloudflared` no `.env` e use o Cloudflare Tunnel — ver
+- **Daily backup** (from your crontab on the VPS):
+  `0 3 * * * /path/repo/scripts/backup-db.sh /var/backups/deskcomm`
+  (restore with
+  `pg_restore --clean --no-owner -d "${SUPABASE_DB_ADMIN_URL:-$SUPABASE_DB_URL}" file.dump`;
+  `--clean` drops and recreates objects, which is the database owner's job)
+- **Flywheel** (self-improvement): the worker judges real conversations every 6h (`FLYWHEEL_INTERVAL_MS`) and records
+  PROPOSALS for improving the prompt in `flywheel_distiller_proposals`. Nothing is applied by itself: review it and paste
+  the point into the agent's prompt on the screen, publishing a new version.
+- **Updating**: `bash hostgator-setup-kit/update.sh`. It pulls the published tag, re-applies `baseline.sql` (idempotent),
+  starts it and makes a backup first. Don't use `up -d --build` for this: **on a VPS
+  with its own reverse proxy, `up -d` needs both compose files**. Leaving out `-f docker-compose.traefik.yml` recreates the
+  container without the routing labels and the whole domain answers 404, with a `healthy` container. Behind NAT (or CGNAT,
+  or a network with no incoming traffic), declare `REVERSE_PROXY=cloudflared` in `.env` and use Cloudflare Tunnel. See
   `docs/runbooks/deploy.md` §5.
 
-## Solução de problemas
+## Troubleshooting
 
-| Sintoma | Causa provável | Conserto |
+| Symptom | Likely cause | Fix |
 |---|---|---|
-| Resposta do agente fica `queued` | espelho de sessão divergiu do WAHA | o watchdog reconcilia e reenvia sozinho em ≤2 min; veja `docker compose logs worker | grep watchdog` |
-| Publish falha com `channel_session_offline` | sessão não está WORKING | reconecte o número em Conexões |
-| Turno duplicado | dois consumidores de dispatch | garanta `AGENT_DISPATCH_CONSUMER=engine` (default) — o cron nativo vira no-op |
-| Worker não sobe: "schema do harness ausente" | baseline não aplicado | rode o passo 2 |
+| The agent's reply stays `queued` | the session's mirror differs from WAHA | the watchdog reconciles and resends by itself in ≤2 min; see `docker compose logs worker | grep watchdog` |
+| Publishing fails with `channel_session_offline` | the session isn't WORKING | reconnect the number |
+| Duplicated turn | two dispatch consumers | make sure `AGENT_DISPATCH_CONSUMER=engine` (default): the native cron becomes a no-op |
+| The worker doesn't start: "schema do harness ausente" (harness schema missing) | baseline not applied | run step 2 |

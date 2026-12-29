@@ -80,7 +80,7 @@ export function EditarVinculo({
           <CamposDoVinculo valor={valor} onChange={setValor} />
           {erro ? (
             <p className="text-sm text-destructive" role="alert">
-              {erro}
+              {t(erro)}
             </p>
           ) : null}
         </div>

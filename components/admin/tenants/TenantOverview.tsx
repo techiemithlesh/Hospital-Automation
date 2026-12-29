@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { Badge } from "@/components/ui/badge";
 import { Warning } from "@/lib/ui/icons";
@@ -70,7 +71,7 @@ function StatCard({ label, value, warning }: { label: string; value: number; war
       "rounded-lg border p-4 flex flex-col gap-1",
       warning && value > 0 ? "border-amber-300 bg-amber-50/50 dark:border-amber-700 dark:bg-amber-950/20" : "bg-card",
     ].join(" ")}>
-      <span className="text-2xl font-bold tabular-nums">{value.toLocaleString("pt-BR")}</span>
+      <span className="text-2xl font-bold tabular-nums">{value.toLocaleString(TAG_PADRAO)}</span>
       <span className="text-xs text-muted-foreground leading-tight">{label}</span>
       {warning && value > 0 && (
         <Warning size={14} weight="fill" className="text-amber-500 mt-0.5" aria-label={t("Atenção")} />
@@ -187,7 +188,7 @@ export function TenantOverview({ organization, counts, integrations, cobrancaLig
                 </span>
               }
             />
-            <InfoRow label={t("Invocações IA (30d)")} value={counts.ai_invocations_30d.toLocaleString("pt-BR")} />
+            <InfoRow label={t("Invocações IA (30d)")} value={counts.ai_invocations_30d.toLocaleString(TAG_PADRAO)} />
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@
  * Nunca 5xx por causa do canal fora do ar: o compositor trata `canal_indisponivel`
  * como "sem lista" e a mensagem continua saindo como texto.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
@@ -60,7 +61,7 @@ export async function GET(_req: NextRequest, ctx: Context): Promise<Response> {
   const authz = await requireRole("agent", { requestId, resource: "conversations" });
   if (!authz.ok) return authz.response;
   const organizationId = authz.org.orgId;
-  const t = (texto: string) => traduzir(texto, authz.user.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.user.idioma ?? IDIOMA_PADRAO);
 
   if (!UUID_RE.test(id)) {
     return fail("not_found", t("Conversa não encontrada."), 404, { requestId });

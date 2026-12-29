@@ -536,7 +536,7 @@ export function NewLeadDialog({
               <EcoDoValor control={form.control} moeda={moedaDoValor} />
               {form.formState.errors.valueReais && (
                 <p className="text-xs text-error-fg">
-                  {form.formState.errors.valueReais.message}
+                  {t(form.formState.errors.valueReais.message ?? "")}
                 </p>
               )}
             </div>
@@ -576,7 +576,7 @@ export function NewLeadDialog({
               />
               {form.formState.errors.valorRecorrenteReais && (
                 <p className="text-xs text-error-fg">
-                  {form.formState.errors.valorRecorrenteReais.message}
+                  {t(form.formState.errors.valorRecorrenteReais.message ?? "")}
                 </p>
               )}
             </div>
@@ -590,7 +590,7 @@ export function NewLeadDialog({
               />
               {form.formState.errors.recorrenciaMeses && (
                 <p className="text-xs text-error-fg">
-                  {form.formState.errors.recorrenciaMeses.message}
+                  {t(form.formState.errors.recorrenciaMeses.message ?? "")}
                 </p>
               )}
             </div>

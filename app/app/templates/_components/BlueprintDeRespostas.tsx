@@ -85,7 +85,7 @@ export function ExportarRespostasButton() {
       }
     },
     // A frase já vem traduzida do servidor.
-    onError: (erro: Error) => toast.error(erro.message),
+    onError: (erro: Error) => toast.error(t(erro.message)),
   });
 
   return (
@@ -245,7 +245,7 @@ export function ImportarRespostasDialog() {
                   data-testid="importar-respostas-erro"
                   className="text-sm text-error-fg"
                 >
-                  {erro}
+                  {t(erro)}
                 </p>
               )}
               <DialogFooter>

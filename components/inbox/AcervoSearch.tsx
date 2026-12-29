@@ -126,7 +126,7 @@ export function AcervoSearch({ podeAbrirFonte = false }: { podeAbrirFonte?: bool
 
       {erro && (
         <p className="text-xs text-destructive" data-testid="acervo-erro">
-          {erro}
+          {t(erro)}
         </p>
       )}
 

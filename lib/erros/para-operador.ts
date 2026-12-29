@@ -33,6 +33,7 @@
  * (`tests/unit/erros-para-operador.test.ts`) cobra `es` para toda frase daqui,
  * então frase nova sem tradução reprova.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { logger } from "@/lib/logger";
@@ -192,5 +193,5 @@ export function respostaParaOperador(
     detail: erro?.message ?? null,
     hint: erro?.hint ?? null,
   });
-  return { ok: false, error: mensagemParaOperador(erro, opcoes.idioma ?? "pt-BR") };
+  return { ok: false, error: mensagemParaOperador(erro, opcoes.idioma ?? IDIOMA_PADRAO) };
 }

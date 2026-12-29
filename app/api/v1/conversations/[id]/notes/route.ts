@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * GET  /api/v1/conversations/[id]/notes — lista notas internas da conversa (nunca vai ao WhatsApp).
@@ -50,7 +51,7 @@ export async function GET(req: NextRequest, { params }: RouteParams): Promise<Re
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "conversation_notes", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
   const { organizationId } = authz;
   const { id } = await params;
 
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<R
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "conversation_notes", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
   const { organizationId } = authz;
   const { id } = await params;
 

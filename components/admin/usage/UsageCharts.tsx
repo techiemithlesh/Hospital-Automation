@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import {
   ResponsiveContainer,
@@ -27,7 +28,7 @@ function formatDateTick(date: string, idioma: string): string {
 const formatCurrency = formatCentsUSD;
 
 function formatNumber(n: number): string {
-  return n.toLocaleString("pt-BR");
+  return n.toLocaleString(TAG_PADRAO);
 }
 
 function EmptyChart() {

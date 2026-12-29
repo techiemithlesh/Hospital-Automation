@@ -270,7 +270,7 @@ export function ServidoresMcpDoAgente({ agentId, toolIds, onChangeToolIds, disab
 
       {erro ? (
         <p role="alert" data-testid="erro-servidor-mcp" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-          {erro}
+          {t(erro)}
         </p>
       ) : null}
 
@@ -623,7 +623,7 @@ function ServidorNaLista({
               </p>
             </>
           ) : null}
-          {erro ? <p role="alert" className="text-xs text-destructive">{erro}</p> : null}
+          {erro ? <p role="alert" className="text-xs text-destructive">{t(erro)}</p> : null}
           {lista !== null && nomes.size === 0 ? (
             <p className="text-xs text-muted-foreground">
               {origem === "vistas_em_turnos" ? t("Nenhuma ferramenta vista ainda.") : t("O servidor não anunciou nenhuma ferramenta.")}

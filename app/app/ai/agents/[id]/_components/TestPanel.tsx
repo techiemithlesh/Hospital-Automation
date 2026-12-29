@@ -628,7 +628,7 @@ function TurnoDoTesteCard({ turno, indice }: { turno: TurnoDoTeste; indice: numb
               {ferramentas.map((f, i) =>
                 f.erro ? (
                   <li key={`erro-${i}`} className="font-mono text-destructive">
-                    {f.nome}: {f.erro}
+                    {f.nome}: {t(f.erro)}
                   </li>
                 ) : null,
               )}

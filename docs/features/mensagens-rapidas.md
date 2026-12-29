@@ -1,39 +1,38 @@
-# Mensagens rápidas
+# Quick messages
 
-O botão **Mensagens** no canto inferior direito acompanha a navegação autenticada.
-Abra a lista, busque um contato e selecione uma conversa para ler e responder sem
-sair da tela. O ícone de ampliar abre a mesma conversa no Inbox completo; o lápis
-leva aos Contatos para iniciar um atendimento pelo fluxo existente.
+The **Messages** button in the bottom right corner stays with you on every screen after login.
+Open the list, look for a contact and select a conversation to read and reply without leaving the
+screen. The expand icon opens the same conversation in the full Inbox; the pencil takes you to
+Contacts to start a conversation the usual way.
 
-Minimizar mantém a conversa, anexos e texto em edição. Voltar à lista mantém um
-rascunho de texto por conversa durante esta navegação. Recarregar a página ou trocar
-de organização limpa esses rascunhos locais. Não há persistência adicional de
-conteúdo no navegador. O contador mostra conversas não lidas em todo o escopo de
-acesso, inclusive fora da primeira página de resultados.
+Minimizing keeps the conversation, attachments and text you are writing. Going back to the list
+keeps one text draft per conversation while you stay in the app. Reloading the page or switching
+organization clears these local drafts. Nothing else is stored in the browser. The counter shows
+unread conversations across everything you can access, including beyond the first page of results.
 
-## Limites e recuperação
+## Limits and recovery
 
-- As APIs, RLS, envio, anexos, notas e histórico são os mesmos do Inbox.
-- Suporte somente leitura, contato bloqueado/anonimizado e conversa encerrada
-  continuam impedindo envio. Janela fechada orienta a abrir o Inbox completo.
-- Conversa minimizada não é marcada como lida. As duas conversas visíveis (Inbox
-  e painel) são reconhecidas pelo controle de notificações.
-- Falhas de leitura mostram **Tentar novamente**; falhas de envio usam o tratamento
-  e a restauração de texto do Composer existente.
-- Uma chamada ativa desloca o botão para cima para preservar os controles da chamada.
+- The APIs, RLS, sending, attachments, notes and history are the same as in the Inbox.
+- Read-only support, a blocked/anonymized contact and a closed conversation still prevent sending.
+  When the messaging window is closed, it tells you to open the full Inbox.
+- A minimized conversation isn't marked as read. Both visible conversations (Inbox and panel) are
+  recognized by the notification control.
+- Read failures show **Try again**; send failures use the existing Composer's handling and text
+  recovery.
+- An active call moves the button up so it doesn't cover the call controls.
 
 ## Living System Checklist
 
-1. Entrada: `useConversationsRealtime`, `useConversationCounts` e `useConversation`.
-2. Saída: `ChatThread`, `Composer` e link `/app/inbox/[id]`.
-3. Registro: envio/nota passam por `useSendMessage`/`useCreateNote` e APIs existentes.
-4. Visibilidade: histórico compartilhado no painel e no Inbox.
-5. Porta: `AppShell` monta `FloatingInbox` em todas as telas autenticadas.
-6. Anti-morte: contador global, atualização realtime e retry explícito; nenhuma
-   nova campanha ou resposta automática é criada por abrir o painel.
-7. Configuração: permissões e canais existentes; sem nova credencial ou env.
-8. Continuidade: o mesmo atendimento IA/humano e histórico; controles completos de
-   responsabilidade e retorno à IA permanecem disponíveis pelo botão de ampliar.
-9. Retorno: erros de envio chegam ao Composer; operador corrige/reenvia ou amplia
-   para resolver bloqueios. Abrir/minimizar não toma decisões automáticas.
-10. Mapa: `docs/architecture/mensagens-rapidas.architecture.json`.
+1. Input: `useConversationsRealtime`, `useConversationCounts` and `useConversation`.
+2. Output: `ChatThread`, `Composer` and the link `/app/inbox/[id]`.
+3. Record: sending/notes go through `useSendMessage`/`useCreateNote` and the existing APIs.
+4. Visibility: history shared between the panel and the Inbox.
+5. Entry: `AppShell` mounts `FloatingInbox` on every authenticated screen.
+6. Staying alive: global counter, realtime updates and explicit retry; opening the panel creates no
+   new campaign or automatic reply.
+7. Configuration: existing permissions and channels; no new credential or env.
+8. Continuity: the same AI/human conversation and history; full controls for ownership and return
+   to the AI are still available through the expand button.
+9. Return: sending errors reach the Composer; the operator fixes/resends or expands to resolve
+   blocks. Opening/minimizing makes no automatic decision.
+10. Map: `docs/architecture/mensagens-rapidas.architecture.json`.

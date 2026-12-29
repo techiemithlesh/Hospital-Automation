@@ -245,7 +245,7 @@ export function ProxyDoNumero({ channelId, status }: { channelId: string; status
           {t("O proxy vale para as mensagens do WhatsApp. As ligações saem por outro caminho e não mudam.")}
         </p>
       </div>
-      {erro && <p role="alert" className="mt-2 text-[11px] text-destructive">{erro}</p>}
+      {erro && <p role="alert" className="mt-2 text-[11px] text-destructive">{t(erro)}</p>}
     </details>
   );
 }

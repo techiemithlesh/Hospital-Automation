@@ -22,6 +22,7 @@
  * de outra organização continua dando 404, como em `notes`: o 404 honesto evita
  * vazar existência entre tenants.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest, { params }: RouteParams): Promise<Re
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
   const { organizationId } = authz;
   const { id } = await params;
 

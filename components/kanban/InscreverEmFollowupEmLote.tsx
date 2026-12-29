@@ -352,7 +352,7 @@ export function InscreverEmFollowupEmLote({
 
               {erro && (
                 <p className="text-sm text-destructive" data-testid="followup-lote-erro">
-                  {erro}
+                  {t(erro)}
                 </p>
               )}
             </div>

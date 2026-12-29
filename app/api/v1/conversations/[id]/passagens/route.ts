@@ -36,6 +36,7 @@
  * do gate de i18n inclui `api`, então ninguém as cobra; elas são frase de
  * produto do mesmo jeito.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -98,7 +99,7 @@ export async function GET(req: NextRequest, { params }: RouteParams): Promise<Re
     if (!authz.ok) return authz.response;
     const teto = await tetoDeEscritaDoToken(authz, "passagens_de_atendimento", requestId);
     if (teto) return teto;
-    const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+    const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
     const { organizationId } = authz;
     return responderPassagens(authz.supabase, organizationId, authz.actor, id, requestId, t);
   }

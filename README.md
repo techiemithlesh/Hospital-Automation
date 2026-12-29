@@ -107,7 +107,7 @@ That is not a freeze: the terminal is hiding your password. Type (or paste) it a
 Once inside the VPS:
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/techiemithlesh/Hospital-Automation.git DeskcommCRM
 cd DeskcommCRM
 bash hostgator-setup-kit/install.sh
 ```
@@ -275,7 +275,7 @@ backup back over the database in use: it only restores into an empty database (s
 > can return HTTP 500 even when `/api/v1/health` returns 200. Before starting the new image,
 > back up the database, stop the CRM services, and reapply `supabase/baseline.sql` from
 > **the same release as the image**. Follow the
-> [manual update steps and verification commands (in Portuguese)](docs/ATUALIZANDO.md#se-você-troca-a-imagem-por-conta-própria).
+> [manual update steps and verification commands](docs/ATUALIZANDO.md#if-you-change-the-image-yourself).
 
 ### Other kit commands
 
@@ -386,7 +386,7 @@ Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > This section is for people who will change the code.
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/techiemithlesh/Hospital-Automation.git DeskcommCRM
 cd DeskcommCRM
 
 nvm use                     # Node 22

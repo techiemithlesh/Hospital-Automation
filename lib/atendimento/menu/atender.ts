@@ -66,6 +66,7 @@
  * configuração é escrita em `settings.menu_de_atendimento` e validada por
  * `validarMenu`, que é a régua que a tela vai usar.
  */
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ehContatoDaEquipe } from "@/lib/contacts/tags-da-equipe";
@@ -192,12 +193,18 @@ export interface AtendimentoDoMenu {
 /** Os status em que a conversa não aceita mais menu nenhum. */
 const STATUS_ENCERRADOS = ["closed", "archived", "resolved"] as const;
 
-const TEXTO_DE_REPETICAO = "Não entendi. Responda só com o número da opção:";
-const TEXTO_DE_ENCAMINHAMENTO = "Certo! Já estou te passando para um atendente.";
-const TEXTO_DE_OPCAO_INVALIDA =
-  "Desculpe, não consegui entender sua escolha. Vou te passar para um atendente.";
-const TEXTO_DE_FALHA =
-  "Recebi sua escolha, mas não consegui te encaminhar agora. Tente de novo em instantes.";
+const TEXTO_DE_REPETICAO = naLinguaDaInstalacao(
+  "Não entendi. Responda só com o número da opção:",
+);
+const TEXTO_DE_ENCAMINHAMENTO = naLinguaDaInstalacao(
+  "Certo! Já estou te passando para um atendente.",
+);
+const TEXTO_DE_OPCAO_INVALIDA = naLinguaDaInstalacao(
+  "Desculpe, não consegui entender sua escolha. Vou te passar para um atendente.",
+);
+const TEXTO_DE_FALHA = naLinguaDaInstalacao(
+  "Recebi sua escolha, mas não consegui te encaminhar agora. Tente de novo em instantes.",
+);
 
 function erroCurto(erro: unknown): string {
   return (erro instanceof Error ? erro.message : String(erro)).slice(0, 160);

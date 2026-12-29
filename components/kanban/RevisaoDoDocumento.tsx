@@ -190,7 +190,7 @@ export function RevisaoDoDocumento({ leadId, podeDecidir, aoDecidir }: Props) {
         {t("Nada foi gravado no card ainda. Confira o trecho do documento e decida campo a campo.")}
       </p>
 
-      {erro && <p className="mb-3 text-sm text-error-fg">{erro}</p>}
+      {erro && <p className="mb-3 text-sm text-error-fg">{t(erro)}</p>}
 
       <ul className="space-y-3">
         {(itens ?? []).map((p) => (

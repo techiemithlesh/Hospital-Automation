@@ -38,6 +38,7 @@
  * mensagem, cliente ou conteúdo de conversa — a mesma régua de não-PII do
  * `canal-mudo-watcher`.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { canalDesativado } from "@/lib/channels/desativado";
 import { nomeDoCanal } from "@/lib/channels/estado";
 import { tagDeIdioma } from "@/lib/i18n/datas";
@@ -132,7 +133,7 @@ export const AUTOR_DA_JANELA_AGENDADA = "a janela de manutenção agendada";
  * seria a mesma tela meio traduzida que aquele guarda existe para impedir.
  */
 export function momentoDaPausa(agora: Date, idioma?: Idioma): string {
-  return new Intl.DateTimeFormat(tagDeIdioma(idioma ?? "pt-BR"), {
+  return new Intl.DateTimeFormat(tagDeIdioma(idioma ?? IDIOMA_PADRAO), {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: FUSO_PADRAO,
@@ -149,7 +150,7 @@ export function corpoDoAvisoDePausa(
   contexto: ContextoDaPausa,
 ): string {
   const rotulo = nomeDoCanal(canal);
-  const idioma = contexto.idioma ?? "pt-BR";
+  const idioma = contexto.idioma ?? IDIOMA_PADRAO;
   const autor =
     contexto.autor === AUTOR_DA_JANELA_AGENDADA
       ? traduzir("a janela de manutenção agendada", idioma)
@@ -187,7 +188,7 @@ export function avaliarAvisoDePausa(
   if (!canalDesativado(canal.metadata)) {
     return item ? resolver(item, "reativado", contexto.idioma) : { acao: "nada" };
   }
-  const titulo = traduzir("Este canal está pausado — não recebe nem envia mensagens", contexto.idioma ?? "pt-BR");
+  const titulo = traduzir("Este canal está pausado — não recebe nem envia mensagens", contexto.idioma ?? IDIOMA_PADRAO);
   const corpo = corpoDoAvisoDePausa(canal, contexto);
   if (item) return { acao: "atualizar", item, titulo, corpo };
   return { acao: "abrir", titulo, corpo };

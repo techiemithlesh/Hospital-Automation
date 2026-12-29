@@ -34,7 +34,7 @@ export function SincronizacaoDoOutlook({ sync }: { sync: SincronizacaoNoOutlook 
       )}
       {sync.error && (
         <p role="alert" className="text-sm text-destructive">
-          {sync.error}
+          {t(sync.error)}
         </p>
       )}
       <Link href="/app/settings/tenant/agenda" className="block text-xs underline">

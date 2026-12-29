@@ -792,7 +792,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     pipelineId,
     req,
     requestId,
-    authUser?.idioma ?? "pt-BR",
+    authUser?.idioma ?? IDIOMA_PADRAO,
     supportWriteError(authUser?.support) === null,
   );
 }

@@ -175,7 +175,7 @@ export function FormularioDeAgendamento({
       </p>
       {erro && (
         <p id={idDoErro} className="mt-3 text-sm text-error-fg" role="alert">
-          {erro}
+          {t(erro)}
         </p>
       )}
     </div>
@@ -260,7 +260,7 @@ export function AgendamentoMarcado({ agendamento }: { agendamento: AgendamentoDa
       )}
       {erro && (
         <p className="mt-3 text-sm text-error-fg" role="alert">
-          {erro}
+          {t(erro)}
         </p>
       )}
     </div>

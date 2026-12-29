@@ -174,7 +174,7 @@ export function LeadFieldsForm({ lead, pipelineId, fieldDefs = [], onSaved, onCa
             />
             {form.formState.errors.valorRecorrenteReais && (
               <p className="text-xs text-error-fg">
-                {form.formState.errors.valorRecorrenteReais.message}
+                {t(form.formState.errors.valorRecorrenteReais.message ?? "")}
               </p>
             )}
           </div>
@@ -188,7 +188,7 @@ export function LeadFieldsForm({ lead, pipelineId, fieldDefs = [], onSaved, onCa
             />
             {form.formState.errors.recorrenciaMeses && (
               <p className="text-xs text-error-fg">
-                {form.formState.errors.recorrenciaMeses.message}
+                {t(form.formState.errors.recorrenciaMeses.message ?? "")}
               </p>
             )}
           </div>

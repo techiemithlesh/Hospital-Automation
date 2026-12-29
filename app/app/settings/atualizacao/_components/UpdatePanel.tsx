@@ -80,7 +80,7 @@ function BotaoVoltar({
           "Os seus dados seguem intactos: a cópia de segurança feita antes da tentativa continua guardada no servidor.",
         )}
       </p>
-      {erro && <p className="mt-3 text-sm text-error-fg">{erro}</p>}
+      {erro && <p className="mt-3 text-sm text-error-fg">{t(erro)}</p>}
     </>
   );
 }
@@ -1056,7 +1056,7 @@ function BotaoAtualizar({
           )}
         </span>
       </div>
-      {erro && <p className="mt-3 text-sm text-error-fg">{erro}</p>}
+      {erro && <p className="mt-3 text-sm text-error-fg">{t(erro)}</p>}
     </>
   );
 }
@@ -1164,7 +1164,7 @@ function BotaoForcar({
           )}
         </span>
       </div>
-      {erro && <p className="mt-3 text-sm text-error-fg">{erro}</p>}
+      {erro && <p className="mt-3 text-sm text-error-fg">{t(erro)}</p>}
     </>
   );
 }

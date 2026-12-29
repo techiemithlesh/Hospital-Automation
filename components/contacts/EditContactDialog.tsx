@@ -423,7 +423,7 @@ export function EditContactDialog({
             />
             {cpfError ? (
               <p id="ec-cpf-erro" role="alert" className="text-sm text-error-fg">
-                {cpfError.message}
+                {t(cpfError.message ?? "")}
               </p>
             ) : (
               <p id="ec-cpf-dica" className="text-xs text-muted-foreground">

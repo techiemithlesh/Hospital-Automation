@@ -10,6 +10,7 @@
  * O audit leva ids, tipo e WhatsApp; o NÚMERO não entra no metadata (a trilha é
  * append-only e a cascata de LGPD não a alcança).
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -68,7 +69,7 @@ interface LinhaDeTelefone {
 const COLUNAS_DO_EXTRA = "id, phone_number, tipo, whatsapp, rotulo, origem, created_at";
 
 function idioma(ctx: TelefoneCtx): Idioma {
-  return ctx.idioma ?? "pt-BR";
+  return ctx.idioma ?? IDIOMA_PADRAO;
 }
 
 function mapaDoExtra(linha: LinhaDeTelefone): TelefoneExtraApi {

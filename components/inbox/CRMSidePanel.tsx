@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { BotaoMarcarSemInteresse } from "@/components/contacts/BotaoMarcarSemInteresse";
 import { CartaoDaCarteira } from "@/components/contacts/CartaoDaCarteira";
 import { RoteirosDoContato } from "@/components/contacts/RoteirosDoContato";
@@ -337,7 +338,7 @@ function formatMoney(cents: number | null, currency: string | null): string {
   if (cents == null) return "—";
   const cur = currency ?? MOEDA_PADRAO;
   try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(
+    return new Intl.NumberFormat(TAG_PADRAO, { style: "currency", currency: cur }).format(
       cents / 100,
     );
   } catch {
@@ -816,7 +817,7 @@ function ValorDoNegocio({
       {entendido !== null && (
         <p className="text-xs text-muted-foreground">= {formatValorDoNegocio(entendido, moeda)}</p>
       )}
-      {erro && <p className="text-xs text-error-fg">{erro}</p>}
+      {erro && <p className="text-xs text-error-fg">{t(erro)}</p>}
     </div>
   ) : (
     <div className="space-y-0.5">

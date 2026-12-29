@@ -40,6 +40,7 @@
  * fuso torto degrada para o padrão e o turno segue.
  */
 
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import { partesNoFuso, diaDaSemanaLocal, offsetEmMinutos } from "@/lib/agenda/fuso";
 import { FUSO_PADRAO, fusoValido } from "@/lib/tempo/fusos";
 
@@ -181,9 +182,13 @@ export function instanteDoBanco(valor: unknown): string | null {
   return null;
 }
 
+const DAYS_OF_THE_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
 export function rotuloLocal(instante: Date, fuso: string): string {
   const fusoEmVigor = fusoValido(fuso) ? fuso : FUSO_PADRAO;
   const p = partesNoFuso(instante, fusoEmVigor);
-  const diaDaSemana = DIAS_DA_SEMANA[new Date(Date.UTC(p.ano, p.mes - 1, p.dia)).getUTCDay()] ?? "";
-  return `${diaDaSemana} ${doisDigitos(p.dia)}/${doisDigitos(p.mes)} às ${doisDigitos(p.hora)}:${doisDigitos(p.minuto)}`;
+  const noBrasil = paisDaInstalacao() === "BR";
+  const dias = noBrasil ? DIAS_DA_SEMANA : DAYS_OF_THE_WEEK;
+  const diaDaSemana = dias[new Date(Date.UTC(p.ano, p.mes - 1, p.dia)).getUTCDay()] ?? "";
+  return `${diaDaSemana} ${doisDigitos(p.dia)}/${doisDigitos(p.mes)} ${noBrasil ? "às" : "at"} ${doisDigitos(p.hora)}:${doisDigitos(p.minuto)}`;
 }

@@ -137,7 +137,7 @@ export function AssistantPanel({
         </Button>
       </div>
       {semOrcamento && <p className="text-sm text-gray-500">{t(orcamento?.motivo ?? "")}</p>}
-      {erro && <p className="text-red-600">{erro}</p>}
+      {erro && <p className="text-red-600">{t(erro)}</p>}
       {preview && !preview.disponivel && <p className="text-gray-500">{preview.motivo}</p>}
       {preview && preview.disponivel && preview.mudancas.length === 0 && (
         <p className="text-gray-500">

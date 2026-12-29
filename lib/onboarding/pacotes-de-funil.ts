@@ -18,6 +18,7 @@
  * quadro errado por um quadro certo e igualmente parado — ver o cabeçalho de
  * `proposta-de-funil.ts` para a medição.
  */
+import { camposNaLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import type { PropostaDeFunil } from "@/lib/onboarding/proposta-de-funil";
 
 export interface PacoteDeFunil {
@@ -31,7 +32,7 @@ export interface PacoteDeFunil {
   proposta: PropostaDeFunil;
 }
 
-export const PACOTES: readonly PacoteDeFunil[] = [
+const PACOTES_DE_FABRICA: readonly PacoteDeFunil[] = [
   {
     id: "clinica",
     comoSeApresenta: "Clínica, consultório ou salão",
@@ -131,6 +132,8 @@ export const PACOTES: readonly PacoteDeFunil[] = [
     },
   },
 ] as const;
+
+export const PACOTES: readonly PacoteDeFunil[] = camposNaLinguaDaInstalacao(PACOTES_DE_FABRICA, new Set(["nome"]));
 
 /**
  * O pacote de último recurso.

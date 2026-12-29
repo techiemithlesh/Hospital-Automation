@@ -1,8 +1,9 @@
 // lib/propostas/documento/pdf-do-documento.tsx
+import { naLinguaDaInstalacao as L } from "@/lib/i18n/da-instalacao";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
-import { formatarMoeda } from "../moeda";
+import { moedaNoPdf } from "../moeda";
 import { calcularSubtotal } from "../total";
 import { linhasDoTexto } from "./markdown-simples";
 import type { SecaoRenderizada } from "./renderer";
@@ -126,13 +127,13 @@ function Itens({ d, accent }: { d: DocumentoPdfInput; accent: string | undefined
           <Text>
             {it.precoUnitarioCents === null
               ? PRECO_A_DEFINIR
-              : formatarMoeda(calcularSubtotal(it.quantidade, it.precoUnitarioCents, it.descontoCents), d.moeda)}
+              : moedaNoPdf(calcularSubtotal(it.quantidade, it.precoUnitarioCents, it.descontoCents), d.moeda)}
           </Text>
         </View>
       ))}
       {/* Com um item sem preço, `totalCents` soma só os outros: imprimi-lo seria um total falso. */}
       <Text style={[styles.total, accent ? { color: accent } : {}]}>
-        Total: {d.itens.some((it) => it.precoUnitarioCents === null) ? PRECO_A_DEFINIR : formatarMoeda(d.totalCents, d.moeda)}
+        Total: {d.itens.some((it) => it.precoUnitarioCents === null) ? PRECO_A_DEFINIR : moedaNoPdf(d.totalCents, d.moeda)}
       </Text>
     </View>
   );
@@ -147,7 +148,7 @@ function DocumentoPdfDoc({ d }: { d: DocumentoPdfInput }): React.ReactElement {
           <View>
             <Text style={[styles.titulo, accent ? { color: accent } : {}]}>{d.titulo}</Text>
             {d.previa ? (
-              <Text>Prévia — sem número</Text>
+              <Text>{L("Prévia — sem número")}</Text>
             ) : d.numero !== null && d.ano !== null ? (
               <Text>
                 Proposta {String(d.numero).padStart(4, "0")}/{d.ano}
@@ -162,7 +163,7 @@ function DocumentoPdfDoc({ d }: { d: DocumentoPdfInput }): React.ReactElement {
           ) : null}
         </View>
 
-        <Text>Para: {d.destinatario.nome}</Text>
+        <Text>{L("Para:")}{" "}{d.destinatario.nome}</Text>
 
         {blocosDoDocumento(d.secoes).map((bloco, i) =>
           bloco.tipo === "itens" ? (
@@ -175,7 +176,7 @@ function DocumentoPdfDoc({ d }: { d: DocumentoPdfInput }): React.ReactElement {
           ),
         )}
 
-        {d.validUntil ? <Text style={{ marginTop: 12 }}>Válida até {d.validUntil}</Text> : null}
+        {d.validUntil ? <Text style={{ marginTop: 12 }}>{L("Válida até")}{" "}{d.validUntil}</Text> : null}
         {d.condicoes ? (
           <View style={{ marginTop: 8 }}>
             <TextoDoDocumento texto={d.condicoes} />
@@ -186,7 +187,7 @@ function DocumentoPdfDoc({ d }: { d: DocumentoPdfInput }): React.ReactElement {
           style={styles.footer}
           fixed
           render={({ pageNumber, totalPages }) =>
-            `${d.marca.app_name ?? "Proposta comercial"} — página ${pageNumber} de ${totalPages}`
+            `${d.marca.app_name ?? L("Proposta comercial")} — ${L("página")} ${pageNumber}/${totalPages}`
           }
         />
       </Page>

@@ -117,7 +117,7 @@ export function ReactivateDialog({
           />
           {error && (
             <p id="reactivate-reason-error" className="text-xs text-destructive" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
         </div>

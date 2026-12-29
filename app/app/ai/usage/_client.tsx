@@ -1,4 +1,5 @@
 "use client";
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,7 +22,7 @@ interface Props {
 
 /** Custo por turno costuma ficar abaixo de um centavo: duas casas mostrariam US$ 0,00. */
 function formatCentsUSDFino(cents: number): string {
-  return (cents / 100).toLocaleString("pt-BR", {
+  return (cents / 100).toLocaleString(TAG_PADRAO, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 4,

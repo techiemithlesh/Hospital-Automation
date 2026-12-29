@@ -459,7 +459,7 @@ export function ConditionForm({
       >
         <Plus size={14} aria-hidden className="mr-1" /> {t("Condição")}
       </Button>
-      {error && <p className="text-xs text-error-fg">{error}</p>}
+      {error && <p className="text-xs text-error-fg">{t(error)}</p>}
     </div>
   );
 }

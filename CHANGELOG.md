@@ -8,6 +8,24 @@ Se você roda o DeskcommCRM numa VPS, **leia a seção da versão para a qual es
 
 ## [Não lançado]
 
+## [1.177.1] — 2026-12-29
+
+First Medbandhu version, made from DeskcommCRM 1.177.0.
+
+### Mudado
+
+- **App, emails, installer and guides in English**, with Indian phone numbers, ₹ and the Asia/Kolkata time zone.
+- **A new clinic starts ready**: "Patient enquiries" pipeline, Consultation / Follow-up / Treatment appointment
+  types, and the AI's two playbooks in English, with English, Hinglish and Hindi trigger words.
+- **The installer and the updater download the Medbandhu images** (`ghcr.io/techiemithlesh`).
+
+### Corrigido
+
+- **Meta and form leads keep the phone** when the field is called "WhatsApp number", "Mobile number" and similar,
+  and answers written in Hindi are not lost.
+- **Pressing Enter at the installer's language question** now installs in English, not in Portuguese.
+- **The installer could miss the latest version** and fall back to a moving channel.
+
 ## [1.177.0] — 2026-12-24
 
 ### ⚠️ Requer atenção

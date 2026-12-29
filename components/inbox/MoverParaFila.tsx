@@ -213,7 +213,7 @@ export function DialogoMoverParaFila({
 
         {erro !== null && (
           <p role="alert" className="text-xs text-destructive" data-testid="erro-ao-mover-de-fila">
-            {erro}
+            {t(erro)}
           </p>
         )}
 

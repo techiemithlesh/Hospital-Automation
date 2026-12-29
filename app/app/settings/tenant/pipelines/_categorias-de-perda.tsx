@@ -183,7 +183,7 @@ export function CategoriasDePerda({
           {t("Acrescentar")}
         </Button>
       </div>
-      {erro ? <p className="text-xs text-destructive">{erro}</p> : null}
+      {erro ? <p className="text-xs text-destructive">{t(erro)}</p> : null}
     </div>
   );
 }

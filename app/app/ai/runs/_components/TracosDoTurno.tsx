@@ -280,7 +280,7 @@ function Rastro({ traco }: { traco: ReciboDoTraco }) {
                     {t(ROTULO_DO_ESTADO[passo.estado ?? ""] ?? "desconhecido")}
                   </Badge>
                   {passo.erro !== null && (
-                    <span className="font-mono text-xs text-destructive">{passo.erro}</span>
+                    <span className="font-mono text-xs text-destructive">{t(passo.erro)}</span>
                   )}
                   {passo.duracao_ms !== null && (
                     <span className="text-xs text-muted-foreground">{passo.duracao_ms} ms</span>

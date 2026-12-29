@@ -28,6 +28,7 @@
  * morto; só vigia demora até a próxima rodada. Os dois chamam esta mesma
  * função, então a regra de quando avisar existe uma vez só.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -201,10 +202,10 @@ export async function anotarDefeitoDoEnvio(
     { reachable: true, status: STATUS_SAUDAVEL, detail: input.detalhe },
     rotuloDoContato(
       { display_name: linha.display_name, phone_number: linha.phone_number },
-      (texto) => traduzir(texto, input.idioma ?? "pt-BR"),
+      (texto) => traduzir(texto, input.idioma ?? IDIOMA_PADRAO),
     ),
     "varredura",
-    input.idioma ?? "pt-BR",
+    input.idioma ?? IDIOMA_PADRAO,
   );
 }
 

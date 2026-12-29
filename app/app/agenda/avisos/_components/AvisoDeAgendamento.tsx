@@ -494,7 +494,7 @@ function EntregasDoAviso({ estado }: { estado: EstadoDaTelaDoAvisoDeAgendamento 
                   {status}
                   {e.destino_mascarado ? ` · ${e.destino_mascarado}` : ""}
                 </span>
-                {erro ? <span className="text-xs text-destructive">{erro}</span> : null}
+                {erro ? <span className="text-xs text-destructive">{t(erro)}</span> : null}
               </li>
             );
           })}

@@ -35,7 +35,7 @@ export function Notice({ error, loading }: { error?: string; loading?: boolean }
           role="alert"
           className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
         >
-          {error}
+          {t(error)}
         </p>
       )}
     </>

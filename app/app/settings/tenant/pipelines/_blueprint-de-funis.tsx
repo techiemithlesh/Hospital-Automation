@@ -69,7 +69,7 @@ function ExportarFunisButton() {
       toast.success(t("Funis exportados."));
     },
     // A frase já vem traduzida do servidor.
-    onError: (erro: Error) => toast.error(erro.message),
+    onError: (erro: Error) => toast.error(t(erro.message)),
   });
 
   return (
@@ -229,7 +229,7 @@ function ImportarFunisDialog() {
               </p>
               {erro && (
                 <p role="alert" data-testid="importar-funis-erro" className="text-sm text-error-fg">
-                  {erro}
+                  {t(erro)}
                 </p>
               )}
               <DialogFooter>

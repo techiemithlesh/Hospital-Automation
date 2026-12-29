@@ -1,3 +1,4 @@
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { paisDaInstalacao } from "@/lib/pais/instalacao";
 
 /**
@@ -133,7 +134,7 @@ export function formatCentsBRL(cents: number): string {
  * mas ali ela não pode importar daqui (o módulo é do engine e roda no worker).
  */
 export function formatCentsUSD(cents: number): string {
-  return ((cents ?? 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "USD" });
+  return ((cents ?? 0) / 100).toLocaleString(TAG_PADRAO, { style: "currency", currency: "USD" });
 }
 
 /**

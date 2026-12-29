@@ -37,6 +37,7 @@
  * Cobertura vigiada por `vocabulario.test.ts`, que deriva a lista de valores do
  * próprio schema (Zod) e dos tipos de `node-handlers.ts` — nenhuma cópia à mão.
  */
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import type { EnviarComo } from "@/lib/messaging/media/enviar-como";
 import type { z } from "zod";
 import type { PrioridadeDaTarefa } from "@/lib/tarefas/tipos";
@@ -824,9 +825,9 @@ export const SE_INFORMACAO_JA_EXISTIR = {
 export function fraseDeConfirmacao(valor: string, destino: "contact_name" | "lead_custom"): string {
   const v = valor.trim();
   if (destino === "contact_name") {
-    return `O nome que temos é ${v}. Responda SIM para confirmar ou envie o nome correto.`;
+    return naLinguaDaInstalacao(`O nome que temos é ${v}. Responda SIM para confirmar ou envie o nome correto.`);
   }
-  return `Temos "${v}" neste campo. Responda SIM para confirmar ou envie o valor correto.`;
+  return naLinguaDaInstalacao(`Temos "${v}" neste campo. Responda SIM para confirmar ou envie o valor correto.`);
 }
 
 export const ALVOS_DA_CLASSIFICACAO: Record<AlvoDaClassificacao, string> = {

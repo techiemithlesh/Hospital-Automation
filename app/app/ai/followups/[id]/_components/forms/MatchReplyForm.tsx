@@ -228,7 +228,7 @@ export function MatchReplyForm({
           {t("Crie os campos em Configurações → Funis. A resposta só grava quando o contato responde (não no timeout).")}
         </p>
       </div>
-      {error && <p className="text-xs text-error-fg">{error}</p>}
+      {error && <p className="text-xs text-error-fg">{t(error)}</p>}
     </div>
   );
 }

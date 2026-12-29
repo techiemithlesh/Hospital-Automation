@@ -59,7 +59,7 @@ export function ImpersonateButton({
         const rawMsg = (json as { error?: { message?: string } })?.error?.message;
         const errorMsg = rawMsg ? t(rawMsg) : t("Não foi possível iniciar impersonate");
         transition.cancel();
-        toast.error(errorMsg);
+        toast.error(t(errorMsg));
         return;
       }
       const redirectUrl =

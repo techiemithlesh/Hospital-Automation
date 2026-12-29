@@ -130,7 +130,7 @@ export function ProxyPadraoDaEmpresa() {
           )}
         </div>
       </div>
-      {erro && <p role="alert" className="mt-2 text-[11px] text-destructive">{erro}</p>}
+      {erro && <p role="alert" className="mt-2 text-[11px] text-destructive">{t(erro)}</p>}
     </details>
   );
 }

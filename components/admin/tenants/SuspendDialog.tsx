@@ -119,7 +119,7 @@ export function SuspendDialog({
           />
           {error && (
             <p id="suspend-reason-error" className="text-xs text-destructive" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
         </div>

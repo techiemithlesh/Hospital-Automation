@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/api/types";
@@ -22,5 +23,5 @@ export async function exigirControleDaConversa(
   });
   if (error) throw new ApiError(500, "internal_error", undefined, ctx.requestId, error.message);
   if (data !== true) throw new ApiError(403, "forbidden", undefined, ctx.requestId,
-    traduzir("O convite permite responder, sem mudar o responsável ou encerrar o atendimento.", ctx.idioma ?? "pt-BR"));
+    traduzir("O convite permite responder, sem mudar o responsável ou encerrar o atendimento.", ctx.idioma ?? IDIOMA_PADRAO));
 }

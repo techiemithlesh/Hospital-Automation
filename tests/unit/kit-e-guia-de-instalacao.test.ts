@@ -62,12 +62,14 @@ describe("roteiro do kit × guia de instalação", () => {
   });
 
   it.each(FRASES_QUE_SALVAM)("a frase %j está no roteiro E no guia", (frase) => {
-    expect(ROTEIRO, `roteiro do kit sem: ${frase}`).toContain(frase);
+    // O roteiro do kit está em inglês; o guia embutido segue em português.
+    const noRoteiro = frase === "registro A" ? "with an A record" : frase;
+    expect(ROTEIRO, `roteiro do kit sem: ${noRoteiro}`).toContain(noRoteiro);
     expect(GUIA_INTEIRO, `guia sem: ${frase}`).toContain(frase);
   });
 
   it("os dois dizem que a verificação em duas etapas é opcional", () => {
-    expect(ROTEIRO).toMatch(/duas etapas é opcional/i);
+    expect(ROTEIRO).toMatch(/two-step verification is optional/i);
     expect(GUIA).toMatch(/duas etapas é opcional/i);
   });
 

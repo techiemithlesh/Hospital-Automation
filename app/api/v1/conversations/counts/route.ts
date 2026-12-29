@@ -8,6 +8,7 @@
  * `head: true`), que não devolve linha; as pastas de histórico contam LINHAS até
  * `TETO_DAS_PASTAS` (#4451) — nunca estimativa.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
@@ -164,7 +165,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (!activeOrg) {
     return fail(
       "no_active_org",
-      traduzir("No active organization.", authUser?.idioma ?? "pt-BR"),
+      traduzir("No active organization.", authUser?.idioma ?? IDIOMA_PADRAO),
       403,
       { requestId },
     );

@@ -108,7 +108,7 @@ export function FormularioDeDestinosInternos({ listaInicial, vemDoPiso }: Props)
 
         {erro ? (
           <p className="text-sm text-destructive" role="alert">
-            {erro}
+            {t(erro)}
           </p>
         ) : null}
 

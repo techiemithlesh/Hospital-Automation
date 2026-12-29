@@ -425,7 +425,7 @@ export function TelefonesDaFicha({
 
         {erro && (
           <p role="alert" className="mt-2 text-sm text-destructive">
-            {erro}
+            {t(erro)}
           </p>
         )}
       </dd>

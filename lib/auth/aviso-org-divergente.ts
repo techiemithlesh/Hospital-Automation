@@ -10,6 +10,7 @@
  * 30 s o reexibe com o mesmo `id`, sem empilhar) até a decisão — e a recarga
  * acontece só no clique.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { toast } from "sonner";
 
 import { ID_DO_AVISO_ORG_DIVERGENTE } from "@/lib/auth/org-da-aba";
@@ -29,7 +30,7 @@ export interface AvisoOrgDivergente {
 }
 
 export function mostrarAvisoOrgDivergente(info: AvisoOrgDivergente = {}): void {
-  const idioma = info.idioma ?? "pt-BR";
+  const idioma = info.idioma ?? IDIOMA_PADRAO;
   // Literal em cada ramo, sem `traduzir(frase)` com parâmetro livre: o guarda
   // `i18n-espanhol-cobre-a-tela` reprova traduzir dado do operador — e um
   // texto que muda quando traduzido não é o mesmo aviso nas duas portas.

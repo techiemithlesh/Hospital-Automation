@@ -1,72 +1,72 @@
 # Contributing — DeskcommCRM
 
-🇧🇷 Português · [🇺🇸 English](CONTRIBUTING.en.md)
+🇺🇸 English · the original Portuguese version is in the first commit of this repository
 
-## Antes de começar
+## Before you start
 
-0. Abra o repositório no seu assistente de código (Claude Code, Codex, Cursor, OpenCode ou
-   Antigravity): o guia `deskcomm-contribuir` (`.agents/skills/deskcomm-contribuir/SKILL.md`) mede
-   antes do PR o que a triagem mede depois — branch atrasada, tripla de migration, marca do fork no
-   diff, fragmento de release — e arma os hooks de git com `bash .agents/skills/deskcomm-contribuir/scripts/armar-hooks.sh`.
-   Para ter os guias em qualquer pasta: `bash scripts/instalar-guias.sh`. Vai **editar** um guia?
-   Rode `bash scripts/instalar-guias.sh --fonte .` no seu clone — no Claude Code a skill global
-   vence a do projeto, e sem isso você testaria a versão da `main`, não a sua.
-1. Leia [`CLAUDE.md`](CLAUDE.md) — convenções não-negociáveis.
-2. Leia [`ARCHITECTURE.md`](ARCHITECTURE.md) — visão de 1 página.
-3. Identifique o epic de origem em [`docs/stories/epics/MASTER.md`](docs/stories/epics/MASTER.md).
+0. Open the repository in your code assistant (Claude Code, Codex, Cursor, OpenCode or
+   Antigravity): the `deskcomm-contribuir` guide (`.agents/skills/deskcomm-contribuir/SKILL.md`) measures,
+   before the PR, what triage measures after — stale branch, migration triple, fork mark in the
+   diff, release fragment — and arms the git hooks with `bash .agents/skills/deskcomm-contribuir/scripts/armar-hooks.sh`.
+   To have the guides in any folder: `bash scripts/instalar-guias.sh`. Going to **edit** a guide?
+   Run `bash scripts/instalar-guias.sh --fonte .` in your clone — in Claude Code the global skill
+   beats the project one, and without it you would be testing the `main` version, not yours.
+1. Read [`CLAUDE.md`](CLAUDE.md) — non-negotiable conventions.
+2. Read [`ARCHITECTURE.md`](ARCHITECTURE.md) — the 1-page view.
+3. Identify the source epic in [`docs/stories/epics/MASTER.md`](docs/stories/epics/MASTER.md).
 
-## Fluxo
+## Flow
 
 ### Branches
 
 ```
-feat/EPIC-XX-short-slug         # nova feature
+feat/EPIC-XX-short-slug         # new feature
 fix/EPIC-XX-short-slug          # bug fix
 chore/short-slug                # chore (deps, configs)
-docs/short-slug                 # apenas docs
+docs/short-slug                 # docs only
 ```
 
 ### Commits
 
-Conventional commits + escopo `EPIC-XX`:
+Conventional commits + `EPIC-XX` scope:
 
 ```
-feat(EPIC-04): kanban drag-and-drop com fractional indexing
-fix(EPIC-03): cron recover-stuck-messages marcando sending stuck >5min como failed
+feat(EPIC-04): kanban drag-and-drop with fractional indexing
+fix(EPIC-03): cron recover-stuck-messages marks sending stuck >5min as failed
 docs(EPIC-12): mark complete + wave log
 ```
 
-Mensagens em PT-BR são aceitas. O assunto deve ser imperativo e ≤72 chars.
+PT-BR messages are accepted. The subject must be imperative and ≤72 chars.
 
 ### epic-executor
 
-Mudanças grandes seguem [`docs/stories/epics/`](docs/stories/epics/). O `epic-executor` consome o frontmatter (`epic_id`, `priority`, `depends_on`, `status`) e executa wave-by-wave com validação E2E continuous.
+Large changes follow [`docs/stories/epics/`](docs/stories/epics/). The `epic-executor` consumes the frontmatter (`epic_id`, `priority`, `depends_on`, `status`) and executes wave-by-wave with continuous E2E validation.
 
-Ao finalizar um epic:
+When finishing an epic:
 
-1. Atualizar frontmatter `status: pending → completed (partial: ...)` ou `status: completed`.
-2. Append "Wave Completion Log" no final do arquivo.
-3. Atualizar a row correspondente em `docs/stories/epics/MASTER.md`.
+1. Update frontmatter `status: pending → completed (partial: ...)` or `status: completed`.
+2. Append "Wave Completion Log" at the end of the file.
+3. Update the corresponding row in `docs/stories/epics/MASTER.md`.
 
 ### PR process
 
-1. Branch a partir de `main`.
-2. Implementar. Adicionar testes (E2E pra fluxos, unit pra lógica pura).
-3. **Definition of Done.** A lista está separada em duas por um motivo: até hoje ela misturava
-   o que uma máquina reprova com o que só uma pessoa percebe, e contribuidor marcava o checklist
-   inteiro de boa-fé para ser barrado por um gate que ninguém tinha contado a ele.
+1. Branch from `main`.
+2. Implement. Add tests (E2E for flows, unit for pure logic).
+3. **Definition of Done.** The list is split in two for a reason: until today it mixed
+   what a machine rejects with what only a person notices, and a contributor ticked the whole
+   checklist in good faith only to be stopped by a gate nobody had told him about.
 
-   **O que o CI reprova sozinho** — rode antes de abrir o PR e não terá surpresa:
+   **What CI rejects by itself** — run it before opening the PR and there will be no surprise:
 
    ```bash
-   pnpm cercas    # ~30 s: as guardas estruturais (baseline, MANIFEST, docs, workflows, espanhol do i18n, fragmentos de .changes/) — o que mais reprova PR
+   pnpm cercas    # ~30 s: the structural guards (baseline, MANIFEST, docs, workflows, Spanish i18n, .changes/ fragments) — what rejects the most PRs
    pnpm typecheck && pnpm lint && pnpm lint:channels && pnpm test:unit && pnpm test:shell && pnpm build
-   pnpm test:db   # precisa de Docker; sobe um Postgres limpo e aplica o baseline
+   pnpm test:db   # needs Docker; brings up a clean Postgres and applies the baseline
    ```
 
-   #### Preflight no macOS
+   #### Preflight on macOS
 
-   Em macOS o `sort`/`comm` usa a colação da libc do sistema e, em muitos hosts, nenhum locale instalado reproduz o controle de colação exigido por `tests/unit/atualizacao-confere-regras-de-isolamento.test.ts`. Sem um locale hostil a sonda sintética falha de propósito (guarda de vacuidade da #5734), e nada disso afeta o CI, que roda em Linux. Para rodar esse arquivo num contêiner Linux verificado — Ubuntu 26.04, com `locales` instalado e `en_US.UTF-8` gerado —, execute o comando abaixo a partir da raiz do repositório; ele monta os três arquivos de entrada como somente leitura (`:ro`) e roda os 24 testes:
+   On macOS, `sort`/`comm` uses the system libc collation and, on many hosts, no installed locale reproduces the collation control required by `tests/unit/atualizacao-confere-regras-de-isolamento.test.ts`. Without a hostile locale the synthetic probe fails on purpose (the #5734 vacuity guard), and none of this affects CI, which runs on Linux. To run that file in a verified Linux container — Ubuntu 26.04, with `locales` installed and `en_US.UTF-8` generated — run the command below from the repository root; it mounts the three input files read-only (`:ro`) and runs all 24 tests:
 
    ```bash
    docker run --rm -e DEBIAN_FRONTEND=noninteractive \
@@ -84,191 +84,191 @@ Ao finalizar um epic:
      '
    ```
 
-   O comando cobre só este arquivo de teste; o restante do preflight continua sendo rodado no host. Se a sonda falhar com "nenhum locale deste host embaralhou a sonda sintética", a mensagem aponta para esta seção.
+   The command covers only this test file; the rest of the preflight still runs on the host. If the probe fails with "nenhum locale deste host embaralhou a sonda sintética", the message points to this section.
 
-   **O que o CI NÃO vê** — fica com você e com a revisão, e é onde moram os defeitos caros:
+   **What CI does NOT see** — it stays with you and with review, and it is where the expensive defects live:
 
-   - RLS habilitada e policy `tenant_isolation_<tabela>_all` se você criou tabela tenant-aware
-     (o teste de isolamento cobre uma lista fixa de tabelas; a sua nova não entra sozinha)
-   - Audit log emitido se há mutação relevante
-   - Rate limit aplicado se a rota é pública
-   - Zod validando todo input externo
-   - Sem `console.log` esquecido (use `lib/logger.ts`). **O `pnpm lint` não reprova isso** — a regra
-     está como aviso, então ele passa verde; a conferência é humana
-   - Env vars novas em `.env.example` **e** `lib/env.ts`, com default que não quebre instalação nova
-   - Mudança de schema saiu como **tripla**: arquivo em `supabase/migrations/`, apêndice idempotente
-     no `supabase/baseline.sql` e uma linha `-- manifest: <o quê e por quê>` no cabeçalho do próprio `.sql` (não no `MANIFEST.md`, que é histórico). O kit self-host aplica **só o baseline** —
-     migration que não chega lá não chega em quem instalou numa VPS. Nenhum job de CI confere isso
-   - **Se você tocou `Dockerfile*`, `docker-compose*.yml` ou `hostgator-setup-kit/`:** a mudança
-     alcança quem **já** instalou. Lei em [`docs/doctrine/packaging.md`](docs/doctrine/packaging.md).
-     O CI reprova serviço `build:`-only, instalação em tag móvel e imagem quebrada (`imagens-ok`);
-     o que fica com você é o resto: variável nova com default que não quebre `.env` antigo, e a
-     atualização não pedindo edição manual de arquivo. **Nenhum bump pode exigir que o operador
-     da VPS edite alguma coisa na mão** — se exigir, abra issue com plano de migração em vez de PR
-   - Docs atualizadas se mudou contrato (PRD/spec)
-   - `pnpm test:e2e` (subset relevante) — **opcional se você contribui de fora**, ver abaixo
-4. Abrir PR contra `main`. Description deve referenciar o epic e listar evidências (logs/screenshots dos testes).
-5. **Tocou um documento de autoridade?** Corrija as afirmações de estado **daquele** documento —
-   as que dizem o que está ativo, o que falta, o que aponta para onde. Não saia caçando nos
-   outros: a dívida decai sozinha se ninguém a alimentar. Achados medidos, com o comando de cada
-   um, em [`docs/audits/2026-08-14-afirmacoes-de-estado.md`](docs/audits/2026-08-14-afirmacoes-de-estado.md).
+   - RLS enabled and policy `tenant_isolation_<tabela>_all` if you created a tenant-aware table
+     (the isolation test covers a fixed list of tables; your new one does not get in by itself)
+   - Audit log emitted if there is a relevant mutation
+   - Rate limit applied if the route is public
+   - Zod validating every external input
+   - No forgotten `console.log` (use `lib/logger.ts`). **`pnpm lint` does not reject this** — the rule
+     is a warning, so it passes green; the check is human
+   - New env vars in `.env.example` **and** `lib/env.ts`, with a default that does not break a fresh install
+   - Schema change shipped as a **triple**: file in `supabase/migrations/`, idempotent appendix
+     in `supabase/baseline.sql` and a `-- manifest: <what and why>` line in the `.sql` header (not in `MANIFEST.md`, which is history). The self-host kit applies **only the baseline** —
+     a migration that never gets there never reaches whoever installed on a VPS. No CI job checks this
+   - **If you touched `Dockerfile*`, `docker-compose*.yml` or `hostgator-setup-kit/`:** the change
+     reaches people who **already** installed. Law in [`docs/doctrine/packaging.md`](docs/doctrine/packaging.md).
+     CI rejects `build:`-only service, install on a moving tag and broken image (`imagens-ok`);
+     what stays with you is the rest: new variable with a default that does not break an old `.env`, and the
+     update not asking for manual file editing. **No bump may require the VPS
+     operator to edit anything by hand** — if it does, open an issue with a migration plan instead of a PR
+   - Docs updated if the contract changed (PRD/spec)
+   - For behavior changes, write the title and body of the `.changes/` fragment in Brazilian
+     Portuguese. Operators read these notes on the update screen. See the
+     [fragment format and example](docs/doctrine/versionamento.md#o-fragmento).
+   - `pnpm test:e2e` (relevant subset) — **optional if you contribute from outside**, see below
+4. Open a PR against `main`. The description must reference the epic and list evidence (logs/screenshots of the tests).
+5. **Touched an authority document?** Fix the state claims **of that** document —
+   the ones saying what is active, what is missing, what points where. Do not go hunting in the
+   others: the debt decays by itself if nobody feeds it. Measured findings, with the command for each,
+   in [`docs/audits/2026-08-14-afirmacoes-de-estado.md`](docs/audits/2026-08-14-afirmacoes-de-estado.md).
 
-6. CI deve passar antes de merge. Obrigatórios: `verify`, `invariants` (isolamento RLS),
-   `build-and-size`, `e2e` e `imagens-ok`.
+6. CI must pass before merge. Required: `verify`, `invariants` (RLS isolation),
+   `build-and-size`, `e2e` and `imagens-ok`.
 
-   O `imagens-ok` (em `.github/workflows/publish-image.yml`) constrói as três imagens que o
-   self-hoster instala, roda em PR e **bloqueia** desde 2026-08-13.
+   `imagens-ok` (in `.github/workflows/publish-image.yml`) builds the three images that the
+   self-hoster installs, runs on PRs and **blocks** since 2026-08-13.
 
-   Verde no `e2e` **não** é "jornada provada": ele mesmo imprime, no resumo, quais specs não
-   cobriu. Quais são, leia do próprio workflow em vez de desta linha — ela já disse que a de
-   fora era `vps-fresh-onboarding`, a instalação do zero, e desde o PR #983 essa roda no CI:
+   Green on `e2e` is **not** "journey proved": it prints, in its own summary, which specs it did not
+   cover. Which ones, read from the workflow itself rather than from this line — it already said the
+   one left out was `vps-fresh-onboarding`, the install from scratch, and since PR #983 that one runs in CI:
 
    ```bash
    git show origin/main:.github/workflows/e2e.yml | grep -A4 'FORA_DO_CI:'
    ```
 
-   E mesmo a jornada que TEM gate continua devendo a prova pela tela quando você mexe nela
-   (DoD 12): gate prova que não regrediu, não que a experiência ficou boa.
+   And even a journey that HAS a gate still owes the proof on screen when you change it
+   (DoD 12): the gate proves it did not regress, not that the experience got good.
 
-   > Esta lista dizia "três obrigatórios" e chamava o `e2e` de não-bloqueante. Estava
-   > desatualizada nos dois pontos, e quem a usasse como régua mediria contra a régua errada.
-   > Confira na fonte antes de confiar em qualquer lista escrita:
+   > This list used to say "three required" and called `e2e` non-blocking. It was
+   > out of date on both points, and whoever used it as a ruler would measure against the wrong ruler.
+   > Check the source before trusting any written list:
    > `gh api repos/melgarafael/DeskcommCRM/branches/main/protection --jq '.required_status_checks.contexts'`
 
-### Pegando uma issue — o protocolo
+### Claiming an issue — the protocol
 
-Existe porque já falhamos nisto: em 2026-07-30 abrimos uma issue, um contribuidor
-começou a resolvê-la, e um mantenedor entregou a mesma correção **21 segundos antes**
-sem que nenhum dos dois pudesse ver o outro. O trabalho dele foi para o lixo. As regras
-abaixo são para que isso não se repita.
+It exists because we already failed at this: on 2026-07-30 we opened an issue, a contributor
+started solving it, and a maintainer shipped the same fix **21 seconds before**
+without either of them being able to see the other. Their work went to the trash. The rules
+below exist so that this does not repeat.
 
-1. **Comente "pego esta" antes de codar.** Uma linha basta. Um mantenedor te atribui a
-   issue — a partir daí ela é sua e ninguém mais mexe.
-2. **Issue com pessoa atribuída não se duplica.** Se você quer ajudar mesmo assim,
-   comente oferecendo; não abra PR concorrente.
-3. **Mantenedor não implementa issue marcada `good first issue` ou `help wanted`** sem
-   antes se atribuir a ela publicamente. Se você vir uma dessas sem dono, ela é sua para
-   pegar — essa é a garantia que damos em troca do passo 1.
-4. **Sem resposta em 48h depois do "pego esta"?** Comece assim mesmo e diga no PR. A
-   demora é nossa, o custo não pode ser seu.
-5. **Fatia só de backend, sem chamador, não entra.** Toda rota ou server action nova precisa
-   de ao menos um chamador fora do próprio arquivo e dos testes — a tela, um hook, um worker,
-   o agendador de crons. Sem isso, quem opera a instalação não alcança a capacidade, e o
-   fragmento em `.changes/` que a anuncia fica falso. Se a issue foi fatiada, o PR que traz a
-   rota traz também quem a chama. A sonda é
-   `git grep -nF '<rota ou nome da action>' -- app components hooks lib workers docker/scheduler`:
-   para rota, busque o caminho (`/api/v1/...`); para server action, que não tem caminho, busque
-   o nome exportado. Descarte os resultados do próprio arquivo — o chamador é o que sobra.
-   (Regra escrita no item 65 de [`triagem/TRIAGEM.md`](triagem/TRIAGEM.md).)
+1. **Comment "pego esta" before coding.** One line is enough. A maintainer assigns the
+   issue to you — from that point on it is yours and nobody else touches it.
+2. **An issue with an assigned person is not duplicated.** If you still want to help,
+   comment offering; do not open a competing PR.
+3. **A maintainer does not implement an issue labeled `good first issue` or `help wanted`**
+   without first assigning it to themselves publicly. If you see one without an owner, it is yours to
+   take — that is the guarantee we give in exchange for step 1.
+4. **No answer within 48h after "pego esta"?** Start anyway and say so in the PR. The
+   delay is ours, the cost cannot be yours.
+5. **A backend-only slice, without a caller, does not get in.** Every new route or server
+   action needs at least one caller outside its own file and the tests — the screen, a hook, a
+   worker, the cron scheduler. Without one, whoever runs the installation cannot reach the
+   capability, and the `.changes/` fragment that announces it becomes false. If the issue was
+   sliced, the PR that brings the route also brings what calls it. The probe is
+   `git grep -nF '<route or action name>' -- app components hooks lib workers docker/scheduler`:
+   for a route, search the path (`/api/v1/...`); for a server action, which has no path, search
+   the exported name. Discard the hits in the file itself — the caller is what remains.
+   (Rule written in item 65 of [`triagem/TRIAGEM.md`](triagem/TRIAGEM.md).)
 
-### Se você está contribuindo de fora (fork) — leia isto
+### If you are contributing from outside (fork) — read this
 
-Uma coisa vai parecer erro seu e não é:
+One thing will look like your mistake and it is not:
 
-- **Os workflows ficam parados esperando aprovação** no seu primeiro PR. É política do
-  GitHub para quem nunca contribuiu antes. Um mantenedor libera; do segundo PR em diante
-  roda sozinho. Se demorar, comente no PR.
+- **The workflows sit waiting for approval** on your first PR. It is GitHub policy
+  for anyone who has never contributed before. A maintainer releases it; from the second PR on it runs
+  by itself. If it takes long, comment on the PR.
 
-**Abra o PR de um ramo com nome, nunca do `main` do seu fork.** Se o `main` do fork já tem
-personalizações suas — e ele quase sempre tem, porque é dele que a sua VPS puxa —, o PR propõe
-essas personalizações ao produto inteiro. Isso não gera conflito e não acende gate nenhum: elas
-entram em silêncio para todas as instalações. Foi medido (PR #465): sete arquivos com a marca de um
-cliente, seis deles mergeando sem um único conflito. O caminho é `git checkout -b fix/o-que-voce-conserta`
-a partir da `main` **deste** repositório, com só o seu conserto dentro.
+**Open the PR from a named branch, never from your fork's `main`.** If the fork's
+`main` already has your customizations — and it almost always does, because that is where your VPS pulls from —, the PR proposes
+those customizations to the whole product. It causes no conflict and lights up no gate: they
+enter silently into every installation. It was measured (PR #465): seven files with the mark of a
+client, six of them merging without a single conflict. The path is `git checkout -b fix/o-que-voce-conserta`
+from **this** repository's `main`, with only your fix inside.
 
-**Com "Allow edits by maintainers" ligado no seu PR, o projeto pode empurrar um conserto direto na
-branch do PR** — um ajuste mecânico, ou a `main` trazida para dentro quando há conflito. Sempre como
-commit novo: nunca `--force`, nunca rebase, e os seus commits ficam como estão. Avisamos no PR antes
-de empurrar. Quando isso acontecer, traga a branch antes de continuar (`git pull --no-rebase`) e só
-então empurre de novo; um `--force` do seu lado apagaria o que foi empurrado do lado de cá. Com a
-opção desligada, o conserto vai numa branch nossa. Nos dois caminhos, o trabalho que é seu entra com
-você como autor.
+**With "Allow edits by maintainers" on in your PR, the project can push a fix straight onto the
+PR branch** — a mechanical adjustment, or `main` brought in when there is a conflict. Always as a
+new commit: never `--force`, never rebase, and your commits stay as they are. We announce it in the PR before
+pushing. When that happens, bring the branch in before continuing (`git pull --no-rebase`) and only
+then push again; a `--force` on your side would erase what was pushed from our side. With the
+option off, the fix goes to a branch of ours. In both paths, the work that is yours lands with
+you as its author.
 
-**A marca da sua instalação não se troca editando código.** Não altere `DEFAULT_APP_NAME` em
-`lib/branding.ts`, nem os títulos em `app/`. O banco manda (`platform_branding`,
-`organizations.settings.branding`), `APP_NAME` no `.env` é a semente que o `install.sh` pergunta, e
-o resto é a tela **Configurações › Marca**. Receita inteira em [`docs/white-label.md`](docs/white-label.md).
-Editar a constante troca o padrão do PRODUTO — e a sua marca some no próximo `git pull`, o que é a
-razão prática de o caminho suportado ser melhor para você também.
+**Your installation's brand is not changed by editing code.** Do not change `DEFAULT_APP_NAME` in
+`lib/branding.ts`, nor the titles in `app/`. The database rules (`platform_branding`,
+`organizations.settings.branding`), `APP_NAME` in `.env` is the seed that `install.sh` asks for,
+and the rest is the **Settings › Brand** screen. Full recipe in [`docs/white-label.md`](docs/white-label.md).
+Editing the constant changes the PRODUCT's default — and your brand disappears on the next `git pull`, which is the
+practical reason the supported path is better for you too.
 
-E sobre o `pnpm test:e2e` do DoD: rodar a suíte completa exige Docker, banco semeado e WAHA
-local. **Não travamos PR externo nisso** — mande o que conseguiu provar (unit + descrição do
-que testou na mão), que a prova de tela fica com o mantenedor. Exigir prova sem entregar a
-ferramenta de produzi-la seria pedágio, não rigor.
+And about the `pnpm test:e2e` in the DoD: running the full suite requires Docker, a seeded database and local
+WAHA. **We do not hold external PRs on it** — send what you managed to prove (unit + description of
+what you tested by hand), and the proof on screen stays with the maintainer. Requiring proof without delivering the
+tool to produce it would be a toll, not rigor.
 
-### `tests/invariants/` é congelado — e isso vale para o COMPORTAMENTO, não só para o arquivo
+### `tests/invariants/` is frozen — and this covers BEHAVIOR, not just the file
 
-Os arquivos de `tests/invariants/` guardam leis do produto, e mexer neles pede justificativa
-escrita. Duas coisas que não estão óbvias e já custaram tempo a quem contribui:
+The files in `tests/invariants/` hold laws of the product, and touching them asks for written
+justification. Two things that are not obvious and have already cost contributors time:
 
-1. **O guarda é um hook local do mantenedor** (`core.hooksPath=loop/hooks`), não um check do CI.
-   Você não vai vê-lo reprovar no seu fork — o que você vê é a integração travar depois.
-2. **Um PR pode reprovar um invariante sem tocar no arquivo dele.** Se o seu conserto muda o
-   comportamento que a lei afirma, o vermelho aparece lá. Isso **não é um descuido seu** — é o
-   sinal de que existem duas regras concorrentes, a que está escrita e a que você propõe.
+1. **The guard is a local hook of the maintainer** (`core.hooksPath=loop/hooks`), not a CI check.
+   You will not see it reject in your fork — what you see is the integration breaking later.
+2. **A PR can reject an invariant without touching its file.** If your fix changes the
+   behavior the law asserts, the red shows up there. This is **not your oversight** — it is the
+   sign that two concurrent rules exist: the one written and the one you propose.
 
-Quando acontecer, **não apague nem afrouxe a asserção**: diga no PR qual é a sua razão e deixe a
-escolha explícita. Quem tria escreve a mudança do invariante com a justificativa exigida, ou ajusta
-o conserto para preservar a lei antiga — e a decisão fica registrada no PR, que é onde ela serve
-para a próxima pessoa.
+When it happens, **do not delete or loosen the assertion**: say in the PR what your reason is and leave the
+choice explicit. Whoever triages writes the change to the invariant with the required justification, or adjusts the
+fix to preserve the old law — and the decision is recorded in the PR, which is where it serves
+the next person.
 
-### Texto de tela: toda frase nova precisa do espanhol
+### On-screen text: every new sentence needs Spanish
 
-O produto fala português e espanhol, e o CI reprova **frase nova sem tradução**. A regra não
-estava escrita aqui até 16/09/2026, e um PR de primeira contribuição foi reprovado por ela — a
-falha era nossa, não de quem contribuiu.
+The product speaks Portuguese and Spanish, and CI rejects **a new sentence without a translation**. The rule was not
+written here until 09/16/2026, and a first-contribution PR was rejected because of it — the
+failure was ours, not the contributor's.
 
-Se você acrescentou uma frase que aparece na tela, ela passa por `t("...")` **e** ganha uma linha
-em `lib/i18n/dicionario.ts`:
+If you added a sentence that appears on screen, it goes through `t("...")` **and** gets a line
+in `lib/i18n/dicionario.ts`:
 
 ```ts
 "Digite o identificador do modelo": { es: "Escribe el identificador del modelo" },
 ```
 
-A chave é o texto em português (não um código). Só o espanhol precisa de linha; o resto degrada
-para o português de propósito.
+The key is the Portuguese text (not a code). Only Spanish needs a line; the rest degrades
+to Portuguese on purpose.
 
-Para conferir antes de abrir o PR, sem rodar a suíte inteira:
+To check before opening the PR, without running the whole suite:
 
 ```bash
 pnpm test:unit tests/unit/i18n-espanhol-cobre-a-tela.test.ts
 ```
 
-Ele reprova nas duas direções: chave usada na tela sem espanhol, e prosa em português que não
-passou por `t()`. **Se você não fala espanhol, mande assim mesmo** e diga no PR — a tradução é
-trabalho de dez segundos para quem tria, e não é motivo para segurar um conserto.
+It rejects in both directions: a key used on screen without Spanish, and Portuguese prose that did not
+go through `t()`. **If you don't speak Spanish, send it anyway** and say so in the PR — the translation is
+ten seconds of work for whoever triages, and no reason to hold back a fix.
 
-### Anti-patterns proibidos
+### Prohibited anti-patterns
 
-Lista completa em `CLAUDE.md`. Os mais letais:
+Full list in `CLAUDE.md`. The most lethal:
 
-- Trigger Postgres fazendo HTTP
-- Service role usado em handler sem filtrar `organization_id` manualmente
-- `getSession()` no backend (use `getUser()`)
-- API key em query string
-- Bearer plaintext no DB
-- `console.log` em código merged
+- Postgres trigger doing HTTP
+- Service role used in a handler without filtering `organization_id` manually
+- `getSession()` on the backend (use `getUser()`)
+- API key in query string
+- Bearer plaintext in the DB
+- `console.log` in merged code
 
-## Sem código: grave ou escreva
+## Without code: record or write
 
-Ensina o DeskcommCRM em vídeo ou texto? A página [`docs/criadores.md`](docs/criadores.md) tem o roteiro, a descrição pronta, as regras de publicidade e de uso do nome, e a vitrine onde o seu conteúdo pode entrar.
+Do you teach DeskcommCRM in video or text? The page [`docs/criadores.md`](docs/criadores.md) (in Portuguese) has the script, the ready-made description, the advertising and name-use rules, and the showcase where your content can be listed.
 
-## Setup local
+## Local setup
 
-Nunca programou ou nunca montou este ambiente? Siga a
-[`docs/apostila-contribuidor.md`](docs/apostila-contribuidor.md): do que baixar até o primeiro PR,
-passo a passo, com textos prontos para usar com um assistente de IA. O resumo para quem já tem
-prática está no [`README.md`](README.md) §Desenvolvimento.
+See [`README.en.md`](README.en.md) §Development — how to run locally.
 
-## Suporte
+## Support
 
-**[GitHub Discussions](https://github.com/melgarafael/DeskcommCRM/discussions)** — é o canal público,
-funciona para qualquer pessoa e é onde a resposta fica registrada para quem vier depois. Para bug,
-[abra uma issue](https://github.com/melgarafael/DeskcommCRM/issues/new/choose).
+**[GitHub Discussions](https://github.com/melgarafael/DeskcommCRM/discussions)** — it is the public
+channel, works for anyone and is where the answer stays recorded for whoever comes after. For bugs,
+[open an issue](https://github.com/melgarafael/DeskcommCRM/issues/new/choose).
 
-Se for algo que não cabe em público (segurança, por exemplo): `rafael@maudibrasil.com.br` — o mesmo
-endereço do [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+If it is something that does not fit in public (security, for example): `rafael@maudibrasil.com.br` — the same
+address as in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
-> Esta seção apontava para um Discord interno cujo convite mora num Notion privado — inalcançável
-> justamente para quem mais precisava dela, que é quem vem de fora. Ficou aqui como lembrete de que
-> canal de suporte se testa pelo lado de fora.
+> This section used to point to an internal Discord whose invite lives in a private Notion — unreachable
+> precisely for whoever needed it most, who is the one coming from outside. It stays here as a reminder that
+> a support channel is tested from the outside.

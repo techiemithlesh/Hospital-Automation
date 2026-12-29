@@ -72,6 +72,7 @@
  *    operador — a lista de pessoas relacionadas é do negócio —, e filtrar por
  *    baixo deixaria a tela mentindo sobre um vínculo que a própria tela mostra.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -303,7 +304,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("unauthenticated", "Auth required.", 401, { requestId });
   }
   const authUser = await loadAuthUser();
-  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? IDIOMA_PADRAO);
 
   const limite = limiteDaQuery(new URL(req.url).searchParams.get("limit"));
   const cursorLido = lerCursor(new URL(req.url).searchParams.get("cursor"));

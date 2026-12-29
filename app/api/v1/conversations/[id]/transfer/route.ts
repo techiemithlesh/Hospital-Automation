@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/conversations/[id]/transfer — reatribui a conversa a outro
@@ -252,7 +253,7 @@ async function responderPreviaDoNumero(
   requestId: string,
 ): Promise<Response> {
   const orgId = quem.organizationId;
-  const t = (texto: string) => traduzir(texto, idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, idioma ?? IDIOMA_PADRAO);
 
   const parsed = previaSchema.safeParse({ to_user_id: req.nextUrl.searchParams.get("to_user_id") });
   if (!parsed.success) {

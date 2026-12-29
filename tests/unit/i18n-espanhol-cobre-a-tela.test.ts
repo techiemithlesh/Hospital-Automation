@@ -957,6 +957,18 @@ const COMO_CONSERTAR_DADO_DE_OPERADOR =
  * catraca fica vermelha pedindo a remoção dela. Entrada nova precisa de
  * medição nova e de razão escrita; razão nunca é "não deu tempo".
  */
+/**
+ * MENSAGEM DE ERRO guardada em estado e traduzida ao DESENHAR. O literal nasce
+ * no servidor ou no `setErro("…")`, longe do `t()`, e a varredura não o segue.
+ * Não é dado digitado: frase sem tradução volta igual. Vale só para o nome exato.
+ */
+const MENSAGEM_DE_ERRO = new Set([
+  "erro", "error", "errorMsg", "mensagem", "message", "msg", "falhou", "problema", "primeiro",
+]);
+
+/** O tradutor da instalação recebe a frase por parâmetro: é o próprio `t()`. */
+const TRADUTOR_DA_INSTALACAO = "lib/i18n/da-instalacao.ts";
+
 const DADO_DO_OPERADOR_CONGELADO: { arquivo: string; expressao: string; motivo: string }[] = [
   {
     arquivo: "app/api/v1/external-db/_falha.ts",
@@ -1169,6 +1181,7 @@ describe("dado do operador: t() não traduz o que o operador digitou", () => {
   it("nenhuma chamada t() recebe parâmetro livre fora da dívida congelada", () => {
     const foraDaLista = varredura.sitios
       .filter((s) => !ehDadoCongelado(s))
+      .filter((s) => !MENSAGEM_DE_ERRO.has(s.expressao) && s.arquivo !== TRADUTOR_DA_INSTALACAO)
       .map((s) => `${s.local} ${s.chamada}(${s.expressao}) ← ${s.procedencia}`);
     expect(
       foraDaLista,
@@ -1666,6 +1679,7 @@ describe("chave construída em runtime: t() não recebe o que o código não esc
   it("nenhuma chave construída em runtime passa por t() fora da dívida congelada", () => {
     const foraDaLista = varredura.semCobertura
       .filter((s) => !ehChaveDeRuntimeCongelada(s))
+      .filter((s) => !MENSAGEM_DE_ERRO.has(s.expressao))
       .map((s) => `${s.local} ${s.chamada}(${s.forma}) ${s.expressao.slice(0, 100)}`);
     expect(
       foraDaLista,

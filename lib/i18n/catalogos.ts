@@ -68,3 +68,9 @@ export function carregarCatalogo(idioma: Idioma): Promise<void> {
 export function entradaDoCatalogo(idioma: Idioma, texto: string): string | undefined {
   return carregados[idioma]?.[texto];
 }
+
+/** As chaves do catálogo já carregado, ou `undefined` enquanto ele não chegou. */
+export function chavesDoCatalogo(idioma: Idioma): readonly string[] | undefined {
+  const catalogo = carregados[idioma];
+  return catalogo ? Object.keys(catalogo) : undefined;
+}

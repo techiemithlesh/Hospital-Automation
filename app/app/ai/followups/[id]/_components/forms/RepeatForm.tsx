@@ -46,7 +46,7 @@ export function RepeatForm({
       <p className="text-xs text-text-muted">
         {t("A última resposta vira o número de voltas (ex.: 4 filhos). O teto evita um loop sem fim.")}
       </p>
-      {error && <p className="text-xs text-error-fg">{error}</p>}
+      {error && <p className="text-xs text-error-fg">{t(error)}</p>}
     </div>
   );
 }

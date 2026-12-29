@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * PUT /api/v1/conversations/[id]/sector — a FILA de uma conversa (migration 9062).
@@ -85,7 +86,7 @@ export async function PUT(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     if (!authz.ok) return authz.response;
     const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
     if (teto) return teto;
-    const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+    const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
     const orgId = authz.organizationId;
     const supabase = authz.supabase;
     const actorUserId = authz.actor.type === "user" ? authz.actor.id : null;
@@ -214,7 +215,7 @@ export async function GET(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
       supabase,
       { organizationId: orgId, actor: authz.actor },
       id,
-      { requestId, t: (texto) => traduzir(texto, authz.idioma ?? "pt-BR") },
+      { requestId, t: (texto) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO) },
     );
     if (foraDoAlcance) return foraDoAlcance;
     return responderSetorGet(supabase, orgId, id, requestId);

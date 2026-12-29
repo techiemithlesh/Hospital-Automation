@@ -68,7 +68,7 @@ export function Construtor({ id }: { id: string }) {
     const gerais = problemasParaAtivar(cadencia, t);
     if (gerais.length > 0 || erros.size > 0) {
       const primeiro = gerais[0] ?? t("Há passos com problema — eles estão marcados em vermelho.");
-      toast.error(primeiro);
+      toast.error(t(primeiro));
       if (gerais.length === 0) setAba("fluxo");
       return;
     }

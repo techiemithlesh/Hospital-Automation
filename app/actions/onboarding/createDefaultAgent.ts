@@ -4,6 +4,7 @@
  * Server Action: create the tenant's first ai_agent (default) and stamp the
  * onboarding state. Uses canonical Spec 05 defaults baked into ai_agents.
  */
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -34,7 +35,7 @@ import {
  * quem não respondeu recebe a versão sem ele, e não uma inventada.
  */
 function ondeTrabalha(negocio: string, oQueFaz: string | undefined): string {
-  return oQueFaz ? `${negocio}, que é: ${oQueFaz}` : negocio;
+  return oQueFaz ? naLinguaDaInstalacao(`${negocio}, que é: ${oQueFaz}`) : negocio;
 }
 
 const PROMPT_BODIES: Record<PromptTemplate, (onde: string) => string> = {
@@ -114,7 +115,7 @@ export async function createDefaultAgent(formData: FormData): Promise<CreateAgen
   }
 
   const raw = {
-    name: String(formData.get("name") ?? "Atendente IA").trim(),
+    name: String(formData.get("name") ?? naLinguaDaInstalacao("Atendente IA")).trim(),
     prompt_template: String(formData.get("prompt_template") ?? "ecommerce_friendly"),
     regras_da_casa: String(formData.get("regras_da_casa") ?? "").trim() || undefined,
   };
@@ -142,7 +143,7 @@ export async function createDefaultAgent(formData: FormData): Promise<CreateAgen
     oQueFaz = undefined;
   }
 
-  const systemPrompt = PROMPT_BODIES[input.prompt_template](ondeTrabalha(ctx.orgName, oQueFaz));
+  const systemPrompt = naLinguaDaInstalacao(PROMPT_BODIES[input.prompt_template](ondeTrabalha(ctx.orgName, oQueFaz)));
 
   // O agente padrão do onboarding é UM por organização, e o banco já garante
   // isso: `ai_agents_one_default_per_org` é índice único parcial em

@@ -21,6 +21,7 @@
  * `fn_can_view_conversation` que a policy da nota aplica, e é ele quem o
  * `.eq("conversation_id")` + o filtro de org reproduzem aqui.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -58,7 +59,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "conversation_notes", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
   const org = { orgId: authz.organizationId };
   const { id: conversationId, noteId } = await ctx.params;
 

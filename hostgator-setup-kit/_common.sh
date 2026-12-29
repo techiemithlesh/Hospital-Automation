@@ -720,7 +720,9 @@ idioma_da_instalacao() {  # idioma_da_instalacao [.env do app]
     3)       printf 'en' ;;
     fr|fr-*) printf 'fr' ;;
     4)       printf 'fr' ;;
-    *)       printf 'pt-BR' ;;
+    1|pt|pt-*) printf 'pt-BR' ;;
+    # No answer recorded: this edition's language (BR restores the original).
+    *) if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then printf 'pt-BR'; else printf 'en'; fi ;;
   esac
 }
 
@@ -3363,7 +3365,7 @@ relatar_modulos_suspensos() {
 # `publish-image.yml` digam o mesmo. Se você é um fork, é lá que está a lista do
 # que trocar junto — e, desde 18/09/2026, o CI do SEU fork não cobra este valor:
 # a asserção só vale quando o dono do runner é o dono deste repositório.
-IMG_NS="ghcr.io/melgarafael"
+IMG_NS="ghcr.io/techiemithlesh"
 IMG_APP="${IMG_NS}/deskcommcrm"
 IMG_WORKER="${IMG_NS}/deskcomm-worker"
 IMG_SCHEDULER="${IMG_NS}/deskcomm-scheduler"
@@ -3383,14 +3385,17 @@ IMG_VOICE_AGENT="${IMG_NS}/deskcomm-voice-agent"
 # alguém porque não deu para resolver um número de versão seria trocar um
 # problema de previsibilidade por um de disponibilidade.
 ultima_versao_publicada() {
-  local url="${1:-https://github.com/melgarafael/DeskcommCRM.git}" ref
+  local url="${1:-https://github.com/techiemithlesh/Hospital-Automation.git}" ref
   command -v git >/dev/null 2>&1 || return 0
-  # `grep -v -- -` descarta PRERELEASE (v1.11.0-rc1, v1.1.1-jmpo.1 — esta última
+  # One awk that reads to the end: `| head -1` closed the pipe early and, under
+  # `pipefail`, SIGPIPE made this return empty (seen on Alpine): the installer then
+  # fell back to `latest`.
+  # `$2 !~ /-/` descarta PRERELEASE (v1.11.0-rc1, v1.1.1-jmpo.1 — esta última
   # existe de verdade neste repo). O `--sort=-v:refname` do git põe o prerelease
   # ACIMA do release final quando `versionsort.suffix` não está configurado, e
   # uma instalação nova nasceria num release candidate sem ninguém pedir.
   ref="$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' 2>/dev/null \
-        | awk '{print $2}' | grep -v -- '-' | head -1)" || return 0
+        | awk '!achou && $2 !~ /-/ { print $2; achou = 1 }')" || return 0
   [ -n "$ref" ] || return 0
   printf '%s' "${ref#refs/tags/v}"
 }
@@ -4315,12 +4320,12 @@ trocar_segredo_do_cron_vazado() {
 # exatamente o que corrigir.
 #
 # O relógio da janela é o de parede do fuso `SYSTEM_UPDATE_WINDOW_TZ` (IANA),
-# `America/Sao_Paulo` quando ausente — nunca o fuso do sistema, que numa VPS
-# nova costuma ser UTC e deslocaria a janela em 3 horas sem ninguém ver. Quem
-# confere: `TZ=America/Sao_Paulo date`. Fuso desconhecido pelo `date` vira UTC
+# `Asia/Kolkata` quando ausente — nunca o fuso do sistema, que numa VPS
+# nova costuma ser UTC e deslocaria a janela em 5h30 sem ninguém ver. Quem
+# confere: `TZ=Asia/Kolkata date`. Fuso desconhecido pelo `date` vira UTC
 # (é o `date`, não esta função, quem decide), então escreva o nome IANA exato.
 SYSTEM_UPDATE_WINDOW_PADRAO=''
-SYSTEM_UPDATE_WINDOW_TZ_PADRAO='America/Sao_Paulo'
+SYSTEM_UPDATE_WINDOW_TZ_PADRAO='Asia/Kolkata'
 
 # O `date` no fuso da janela, numa chamada só (o formato vem de quem chama).
 _date_da_janela() { TZ="${SYSTEM_UPDATE_WINDOW_TZ:-$SYSTEM_UPDATE_WINDOW_TZ_PADRAO}" date "$@"; }

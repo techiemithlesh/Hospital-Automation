@@ -222,29 +222,29 @@ describe("o playbook da agenda ensina os DOIS passos da cadeia (#1019)", () => {
   it("nomeia o primeiro passo e o `slug` que liga um ao outro", () => {
     expect(corpo).toContain("crm_list_event_types");
     expect(corpo).toContain("event_type_slug");
-    expect(corpo).toContain("no MESMO TURNO");
+    expect(corpo).toContain("both in the SAME\nTURN");
     // o primeiro passo entra CONDICIONADO — ver a régua no docblock acima
-    expect(corpo).toContain("Se `crm_list_event_types` também estiver na sua mão");
+    expect(corpo).toContain("If `crm_list_event_types` is also available");
     // o passo 1 também: a condição é TER a ferramenta, não só faltar o `slug`
-    expect(corpo).toContain("e `crm_list_event_types` está na sua mão");
+    expect(corpo).toContain("and `crm_list_event_types` is available");
   });
 
   it("manda chamar a consulta de horários ANTES de responder, não depois da lista", () => {
-    expect(corpo).toContain("chame\n  `crm_find_free_slots` com o `event_type_slug` dele ANTES de responder");
+    expect(corpo).toContain("call `crm_find_free_slots` with its\n  `event_type_slug` BEFORE answering");
   });
 
   it("a cadeia continua até a marcação, com o `starts_at` que a consulta devolveu", () => {
     expect(corpo).toContain("crm_book_appointment");
-    expect(corpo).toContain("`starts_at` que `crm_find_free_slots` devolveu");
+    expect(corpo).toContain("`starts_at` that `crm_find_free_slots` returned");
     // agente só de consulta não tem a marcação: a ordem de gravar vem condicionada
-    expect(corpo).toContain("e `crm_book_appointment` está na sua mão");
+    expect(corpo).toContain("and `crm_book_appointment` is available");
   });
 
   it("o desfecho do handoff continua CONDICIONADO a não ter a ferramenta", () => {
     // Critério (c): nada aqui ativa ferramenta sem permissão. "Vou confirmar e te
     // retorno" + handoff continua sendo o caminho de quem NÃO tem a ferramenta — o
     // que mudou foi ele deixar de ser o caminho de quem tem.
-    expect(corpo).toContain("- SE você não tem a ferramenta → não invente");
-    expect(corpo).toContain("- Você não tem essa ferramenta → aí sim:");
+    expect(corpo).toContain("- IF you don't have the tool → don't invent");
+    expect(corpo).toContain("- You don't have this tool → don't offer any time.");
   });
 });

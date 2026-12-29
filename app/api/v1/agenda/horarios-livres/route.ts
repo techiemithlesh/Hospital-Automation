@@ -32,6 +32,7 @@
  * Piso `viewer`: consultar horário livre é o menor privilégio que existe nesta
  * feature — quem só olha a agenda precisa ver o que está livre.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 
 import { type NextRequest } from "next/server";
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const authz = await resolveAuthDual(req, { requestId, resource: "agenda", role: "viewer", scope: "mcp:read", tokenRole: "agent" });
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "agenda_horarios_livres", requestId); if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
 
   const url = new URL(req.url);
   const parsed = querySchema.safeParse({

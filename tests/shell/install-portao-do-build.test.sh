@@ -135,7 +135,7 @@ OWNER_EMAIL='eu@exemplo.com.br'
 OWNER_PASSWORD='senha12345'
 ENV
   OUT="$raiz/saida.txt"; DOCKERLOG="$raiz/docker.log"; RC=0
-  ( cd "$proj" && env PATH="$WORK/bin:$PATH" \
+  ( cd "$proj" && env PATH="$WORK/bin:$PATH" NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR \
       DOCKER_LOG="$raiz/docker.log" FAKE_CRONTAB="$raiz/crontab.txt" \
       SUPABASE_ACCESS_TOKEN= "$@" \
       bash hostgator-setup-kit/install.sh --yes

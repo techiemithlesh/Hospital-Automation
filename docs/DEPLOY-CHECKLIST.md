@@ -1,97 +1,93 @@
-# Checklist de deploy
+# Deploy checklist
 
-Este projeto já teve **dois destinos de deploy com bancos diferentes**, e confundi-los custou um
-incidente — é por isso que a distinção segue escrita aqui. Hoje há **um** procedimento vivo: a
-seção A. A seção B é registro, e não tem caixa a marcar.
+This project has had **two deploy destinations with different databases**, and mixing them up caused
+an incident, which is why the distinction is still written here. Today there is **one** live
+procedure: section A. Section B is a record and has no boxes to tick.
 
-| Destino | O que é | Banco |
+| Destination | What it is | Database |
 |---|---|---|
-| **A. VPS self-host** | **o produto** — o que o cliente compra e o que a doutrina rege | Supabase cloud provisionado pelo `install.sh` |
-| **B. Vercel** | ambiente do mantenedor, **congelado em 2026-09-17**: o projeto foi desvinculado do GitHub e nenhum push publica código novo lá | outro projeto Supabase |
+| **A. Self-hosted VPS** | **the product**: what the client gets | Supabase cloud provisioned by `install.sh` |
+| **B. Vercel** | the original maintainer's environment, **frozen on 2026-09-17**: the project was unlinked from GitHub and no push publishes new code there | another Supabase project |
 
-> Este arquivo ficou sem revisão de 2026-04-28 a 2026-08-13 — escrito **dois meses antes de o
-> Dockerfile existir**. Ele cobria só a Vercel e mandava aplicar `supabase/migrations/`, que
-> não é o caminho de nenhum self-hoster (o kit aplica **só** `supabase/baseline.sql`). Quem o
-> seguisse para um deploy de VPS não fazia nada do que o produto exige.
+> This file went without review from 2026-04-28 to 2026-08-13. It was written **two months before the
+> Dockerfile existed**, covered only Vercel and said to apply `supabase/migrations/`, which isn't the
+> path of any self-hoster (the kit applies **only** `supabase/baseline.sql`).
 
 ---
 
-## A. VPS self-host — release de versão
+## A. Self-hosted VPS — releasing a version
 
-O procedimento completo está em [`doctrine/packaging.md`](doctrine/packaging.md)
-§Checklist de release. O resumo verificável:
+The full procedure is in [`doctrine/packaging.md`](doctrine/packaging.md), in its release checklist
+section. The checkable summary:
 
-**Antes de taguear**
+**Before tagging**
 
-- [ ] `CHANGELOG.md` tem a seção da versão, dizendo o que muda **para quem já instalou**
-- [ ] Nenhuma variável nova é obrigatória sem default (`git diff` em `.env.example` e `lib/env.ts`)
-- [ ] Mudança de schema saiu como **tripla**: `supabase/migrations/` + apêndice idempotente no
-      `supabase/baseline.sql` + linha `-- manifest:` no cabeçalho do `.sql`. **O kit aplica só o baseline** — o que
-      não chegar lá não chega a ninguém
+- [ ] `CHANGELOG.md` has the version's section, saying what changes **for those who already installed**
+- [ ] No new variable is required without a default (`git diff` on `.env.example` and `lib/env.ts`)
+- [ ] A schema change went out as a **triple**: `supabase/migrations/` + an idempotent appendix in
+      `supabase/baseline.sql` + a `-- manifest:` line in the header of the `.sql`. **The kit applies
+      only the baseline**; what doesn't get there reaches no one
 
-      Schema antes de código, e não o contrário: em 2026-08-04 o ambiente do mantenedor
-      subiu código à frente do banco e o inbox devolveu 500 (`42703`). O build passa — quem
-      descobre é o usuário, na tela.
-- [ ] `pnpm test:db` verde localmente (aplica o baseline em install **e** update num Postgres limpo)
-- [ ] `pnpm test:shell` verde (é o único gate que exercita o kit)
-- [ ] O número da versão nunca foi publicado: `git tag --list 'vX.Y.Z'` vazio **e**
+      Schema before code, not the other way round: on 2026-08-04 the maintainer's environment got code
+      ahead of the database and the inbox returned 500 (`42703`). The build passes; it is the user who
+      finds out, on the screen.
+- [ ] `pnpm test:db` green locally (applies the baseline as install **and** update on a clean Postgres)
+- [ ] `pnpm test:shell` green (the only gate that exercises the kit)
+- [ ] The version number was never published: `git tag --list 'vX.Y.Z'` empty **and**
       `ghcr_status deskcommcrm X.Y.Z` → **404**
 
-      Use a função `ghcr_status` de [`doctrine/packaging.md`](doctrine/packaging.md)
-      §Checklist de release. **Não use `curl` cru no GHCR**: ele responde `401`, e um corpo de
-      erro não contém a versão procurada — o que faria este item aprovar qualquer coisa,
-      inclusive uma versão já publicada.
+      Use the `ghcr_status` function from [`doctrine/packaging.md`](doctrine/packaging.md). **Don't use
+      plain `curl` on GHCR**: it answers `401`, and an error body doesn't contain the version you are
+      looking for, so this item would approve anything, including a version already published.
 
-**Publicar**
+**Publish**
 
-- [ ] `git tag vX.Y.Z && git push origin vX.Y.Z` a partir de um commit da `main`
-- [ ] `gh run list --workflow=publish-image.yml --limit 3` → verde
-- [ ] As **três** imagens existem na versão: `deskcommcrm`, `deskcomm-worker`, `deskcomm-scheduler`
-- [ ] `gh release create vX.Y.Z` com as notas do CHANGELOG
-- [ ] **Depois da release**, `stable` e `X.Y.Z` são o mesmo digest nas três imagens.
-      Nesta ordem, e não antes: na v1.3.0 a conferência rodou antes do
-      `gh release create`, passou, e o próprio `release` republicou a versão em
-      cima — verde às 19:53, divergente às 19:58.
+- [ ] `git tag vX.Y.Z && git push origin vX.Y.Z` from a commit on `main`
+- [ ] `gh run list --workflow=publish-image.yml --limit 3` → green
+- [ ] The **three** images exist in the version: `deskcommcrm`, `deskcomm-worker`, `deskcomm-scheduler`
+- [ ] `gh release create vX.Y.Z` with the CHANGELOG notes
+- [ ] **After the release**, `stable` and `X.Y.Z` are the same digest in the three images. In this
+      order and not before: in v1.3.0 the check ran before `gh release create`, passed, and the
+      release itself republished the version on top of it: green at 19:53, different at 19:58.
 
-**Provar (o item que exige VPS, e não é opcional)**
+**Prove it (needs a VPS, and isn't optional)**
 
-- [ ] Ensaio de atualização numa instalação **real e não-fresca**: `update.sh` a partir da
-      versão anterior, sem editar arquivo nenhum na mão
-- [ ] `GET /api/v1/health` responde `version: "X.Y.Z"` depois do update
-- [ ] `/` responde **200** (a página inicial pública) e `/app` responde **307** (redireciona pro login), não 404 — 404 com contêiner
-      `healthy` significa labels de roteamento perdidas (ver `runbooks/deploy.md`)
-- [ ] Smoke manual pela tela: login com MFA, criar lead, receber e enviar mensagem no WhatsApp,
-      ver a entrada no audit log, abrir o kanban
+- [ ] Rehearse the update on a **real installation that isn't fresh**: `update.sh` from the previous
+      version, without editing any file by hand
+- [ ] `GET /api/v1/health` answers `version: "X.Y.Z"` after the update
+- [ ] `/` answers **200** (the public home page) and `/app` answers **307** (redirects to login), not
+      404. A 404 with a `healthy` container means lost routing labels (see `runbooks/deploy.md`)
+- [ ] Manual smoke test on the screen: login with MFA, create a lead, receive and send a WhatsApp
+      message, see the entry in the audit log, open the kanban
 
 **Rollback**
 
-- [ ] A versão anterior está anotada (é uma linha do `.env`: `APP_IMAGE`)
-- [ ] Existe backup do banco anterior à atualização (`backup.sh` roda sozinho no `update.sh`)
-- [ ] Migração é forward-only com caminho de hot-fix documentado
+- [ ] The previous version is written down (it is one line in `.env`: `APP_IMAGE`)
+- [ ] There is a database backup from before the update (`backup.sh` runs by itself in `update.sh`)
+- [ ] The migration is forward-only, with a documented hot-fix path
 
 ---
 
-## B. Vercel — ambiente do mantenedor, congelado em 2026-09-17
+## B. Vercel — the original maintainer's environment, frozen on 2026-09-17
 
-> O projeto do CRM na Vercel foi desvinculado do GitHub: push e PR neste repositório não geram
-> mais deploy, e o que estava no ar não recebe mais código. **Nada abaixo é acionável**: fica
-> como registro do que aquele ambiente exigia enquanto recebia código. O destino vivo é a
-> seção A.
+> The CRM project on Vercel was unlinked from GitHub: pushes and PRs no longer create deploys.
+> **Nothing below is actionable**: it is a record of what that environment needed. The live
+> destination is section A.
 
-- Envs do projeto na Vercel espelham o `.env.local`
-- `SENTRY_DSN` definido; `SENTRY_AUTH_TOKEN` configurado para upload de sourcemap
+- The Vercel project's envs mirror `.env.local`
+- `SENTRY_DSN` set; `SENTRY_AUTH_TOKEN` configured for sourcemap upload
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- `WAHA_*` (URL, api key em plaintext no cliente, hash SHA512 no servidor)
+- `WAHA_*` (URL, api key in plaintext on the client, SHA512 hash on the server)
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
-- `INTERNAL_SECRET` (rotacionado ao menos uma vez)
-- Migrations aplicadas naquele banco, porque o deploy de lá nunca aplicou nenhuma — **não
-  aplique**: o código que as leria não avança mais. A lição que sobrou disso está na seção A,
-  no item da tripla de schema, e vale igual na VPS
-- RLS verificada nas tabelas tenant-aware (smoke cross-tenant)
-- Evento de teste do Sentry capturado no ambiente de produção
-- `pnpm typecheck`, `pnpm lint`, `pnpm test:unit` limpos no commit da release
-- LCP/CLS/INP dentro do orçamento (Vercel Analytics RUM)
+- `INTERNAL_SECRET` (rotated at least once)
+- Migrations applied to that database, because that deploy never applied any. **Don't apply them**:
+  the code that would read them no longer moves. The lesson is in section A, in the schema triple
+  item, and is just as true on the VPS
+- RLS checked on tenant-aware tables (cross-tenant smoke test)
+- A Sentry test event captured in production
+- `pnpm typecheck`, `pnpm lint`, `pnpm test:unit` clean on the release commit
+- LCP/CLS/INP within budget (Vercel Analytics RUM)
 
 ---
 
-Referência: [`stories/epics/EPIC-12-hardening.md`](stories/epics/EPIC-12-hardening.md) §S-12.10.
+Reference: [`stories/epics/EPIC-12-hardening.md`](stories/epics/EPIC-12-hardening.md) §S-12.10.

@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * Core handlers para /api/v1/conversations.
@@ -622,7 +623,7 @@ export async function listConversationsHandler(
         "invalid_cursor",
         undefined,
         ctx.requestId,
-        traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
+        traduzir("Cursor inválido.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
     const op = asc ? "gt" : "lt";
@@ -688,7 +689,7 @@ export async function getConversationHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   // Pessoal some até por link direto para QUEM NÃO É DONO (spec 21, D10 —
@@ -708,7 +709,7 @@ export async function getConversationHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   return data as unknown as Conversation;
@@ -772,7 +773,7 @@ export async function patchConversationHandler(
     const conflito = statusError?.code === "PT409" || statusError?.code === "40001";
     if (statusError) throw new ApiError(conflito ? 409 : statusError.code === "P0002" ? 404 : 500,
       conflito ? "conflict" : statusError.code === "P0002" ? "not_found" : "internal_error", undefined, ctx.requestId,
-      conflito ? traduzir("O atendimento mudou. Atualize e tente novamente.", ctx.idioma ?? "pt-BR") : statusError.message);
+      conflito ? traduzir("O atendimento mudou. Atualize e tente novamente.", ctx.idioma ?? IDIOMA_PADRAO) : statusError.message);
   }
   if (input.tags !== undefined) {
     update.tags = input.tags;
@@ -795,7 +796,7 @@ export async function patchConversationHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -863,7 +864,7 @@ export async function markConversationReadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   return data as unknown as Conversation;
@@ -914,7 +915,7 @@ export async function markConversationUnreadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   return data as unknown as Conversation;

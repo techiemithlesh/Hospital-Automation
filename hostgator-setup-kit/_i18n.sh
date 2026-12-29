@@ -862,7 +862,7 @@ and, if it really is a Traefik, set REVERSE_PROXY=traefik in .env and run again.
   ["E-mail do primeiro admin (dono)"]="Email of the first admin (owner)"
   ["Senha do primeiro admin (mínimo 8 caracteres)"]="Password of the first admin (at least 8 characters)"
   ["Nome que aparece na interface (Enter para o padrão)"]="Name shown in the interface (Enter for the default)"
-  ["Idioma do sistema — 1) Português  2) Español  3) English  4) Français (Enter = Português)"]="System language: 1) Português  2) Español  3) English  4) Français (Enter = default)"
+  ["Idioma do sistema — 1) Português  2) Español  3) English  4) Français (Enter = Português)"]="System language: 1) Português  2) Español  3) English  4) Français (Enter = English)"
   ["Cor da sua marca em hex, ex.: #7a5cd6 (Enter usa a cor do sistema)"]="Your brand color in hex, e.g. #7a5cd6 (Enter uses the system color)"
   ["E-mail de suporte que SEUS clientes veem (Enter pula)"]="Support email that YOUR customers see (Enter skips)"
   ["Chave da Resend — envia convite e e-mail de LGPD (resend.com/api-keys; Enter pula: dá para configurar depois, em Admin → E-mail)"]="Resend key: sends invites and privacy emails (resend.com/api-keys; Enter skips: you can set it later, in Admin → Email)"

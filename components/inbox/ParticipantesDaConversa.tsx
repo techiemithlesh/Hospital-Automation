@@ -194,7 +194,7 @@ export function DialogoDeConvite({ conversationId, aberto, onAbertoChange }: Pro
           )}
           {erro !== null && (
             <p className="text-xs text-destructive" role="alert">
-              {erro}
+              {t(erro)}
             </p>
           )}
         </div>

@@ -1,21 +1,21 @@
-# Roteamento por remetente
+# Routing by sender
 
-Destino: núcleo. Identificação e seleção de agente são infraestrutura comum; com zero regras o comportamento anterior permanece inteiro.
+Where it belongs: core. Identifying the sender and selecting the agent are shared infrastructure; with zero rules, the previous behavior is unchanged.
 
-CONFIRMADO pelo código: `ai_routers.config.sender_routes` aceita até 100 pares de `phone` (DDI, normalizado para E.164) e `agent_id`. O editor do roteador permite adicionar, remover e trocar a associação. O PATCH exige admin e valida agentes da mesma organização. Não há mudança de schema.
+CONFIRMED in the code: `ai_routers.config.sender_routes` accepts up to 100 pairs of `phone` (country code, normalized to E.164) and `agent_id`. The router editor lets you add, remove and change the pairing. The PATCH requires admin and validates that the agents belong to the same organization. There is no schema change.
 
-Com uma ou mais regras, o roteador opera exclusivamente por identidade: resolve o número do chat que o canal gravou na última mensagem recebida da conversa (o id da mensagem do WAHA), filtrando organização, canal e sessão. O telefone da ficha do contato não participa: ele é editável na tela e por proposta de dado. Chat sem número (`@lid`) usa o fallback público. Uma mensagem que afirma ser secretária não participa da escolha. Um número sem regra usa o fallback público obrigatório, diferente dos agentes reservados. Intenções, campanhas e sticky não alteram essa escolha. Regras são relidas a cada turno, inclusive follow-up. Identificação pelo número não substitui autenticação adicional para ações sensíveis. Se o roteador não puder ser lido, o turno é interrompido em vez de seguir pelo agente da sessão.
+With one or more rules, the router works only by identity: it resolves the chat number the channel recorded on the last message received in the conversation (the WAHA message id), filtering by organization, channel and session. The phone on the contact's record isn't used, because it can be edited on the screen and by a data proposal. A chat without a number (`@lid`) uses the public fallback. A message claiming to be the secretary doesn't affect the choice. A number without a rule uses the required public fallback, which is different from the reserved agents. Intents, campaigns and sticky don't change this choice. Rules are read again on every turn, including follow-ups. Identifying by number doesn't replace additional authentication for sensitive actions. If the router can't be read, the turn is stopped instead of continuing with the session's agent.
 
-O teste de classificação de texto não simula a origem. Para validar, enviar mensagens a partir dos números de teste autorizados e examinar o agente efetivo da execução. Não liberar ao público sem testar também um remetente sem regra. Antes de desativar o roteador ou remover todas as regras, revisar as publicações do canal: volta o comportamento normal.
+The text classification test doesn't simulate the source. To validate, send messages from the authorized test numbers and look at the agent that actually ran. Don't open it to the public without also testing a sender with no rule. Before turning the router off or removing all the rules, review the channel's publications: the normal behavior returns.
 
 Living System Checklist:
-1. Entrada: `loadActiveRouter` e a última mensagem recebida da conversa (`messages.external_id` gravado pela ingestão do WAHA), tenant-aware.
-2. Saída: `resolveTurnAgent` escolhe a configuração publicada por ID e empresa.
-3. Auditoria: PATCH existente `ai.router_updated`; decisão real em `ai_router_decisions` pelo inbound-turn, intenção `remetente_autorizado`.
-4. Tela: editor Roteadores e execuções do agente. Falhas mantêm o mecanismo do worker.
-5. Porta: Agente de IA → Roteadores, existente.
-6. Anti-morte: retry/falha do job do turno, sem fallback genérico em erro de identidade.
-7. Configuração: lista no editor e fallback público.
-8. Continuidade: política operacional/handoff existente após seleção; nenhuma permissão de ferramenta é ampliada.
-9. Retorno: operador revisa o agente escolhido e corrige a associação no editor para os próximos turnos.
-10. Mapa: `docs/architecture/roteamento-remetente.architecture.json`.
+1. Input: `loadActiveRouter` and the last message received in the conversation (`messages.external_id` recorded by WAHA ingestion), tenant-aware.
+2. Output: `resolveTurnAgent` chooses the published configuration by ID and company.
+3. Audit: existing PATCH `ai.router_updated`; the real decision in `ai_router_decisions` by inbound-turn, intent `remetente_autorizado`.
+4. Screen: the Routers editor and the agent's runs. Failures keep the worker's mechanism.
+5. Entry: AI agent → Routers, existing.
+6. Staying alive: retry/failure of the turn's job, with no generic fallback on an identity error.
+7. Configuration: list in the editor and public fallback.
+8. Continuity: existing operating policy/handoff after selection; no tool permission is widened.
+9. Return: the operator reviews the chosen agent and fixes the pairing in the editor for the next turns.
+10. Map: `docs/architecture/roteamento-remetente.architecture.json`.

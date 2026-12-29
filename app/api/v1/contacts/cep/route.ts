@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
   const authz = await requireRole("agent", { requestId, resource: "contacts" });
   if (!authz.ok) return authz.response;
-  const t = (texto: string) => traduzir(texto, authz.user.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.user.idioma ?? IDIOMA_PADRAO);
 
   const cep = normalizarCep(req.nextUrl.searchParams.get("cep"));
   if (!cep) {

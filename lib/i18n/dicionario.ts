@@ -35,6 +35,7 @@ import { TEXTOS_CADENCIAS } from "./cadencias";
 import { TEXTOS_CADENCIAS_ORIGINAIS } from "./cadencias-originais";
 import { TEXTOS_HOTELARIA } from "./hotelaria";
 import { entradaDoCatalogo } from "./catalogos";
+import { traduzirComValores } from "./mensagens-com-valores";
 import type { Idioma } from "./idiomas";
 import { TEXTOS_AGENDA_CONFIGURACAO } from "./agenda-configuracao";
 import { TEXTOS_AGENDA_SERVICOS } from "./agenda-servicos";
@@ -26478,5 +26479,10 @@ export const DICIONARIO: Traducoes = {
  */
 export function traduzir(texto: string, idioma: Idioma): string {
   if (idioma === "pt-BR") return texto;
-  return DICIONARIO[texto]?.[idioma] ?? entradaDoCatalogo(idioma, texto) ?? texto;
+  return (
+    DICIONARIO[texto]?.[idioma] ??
+    entradaDoCatalogo(idioma, texto) ??
+    traduzirComValores(texto, idioma) ??
+    texto
+  );
 }

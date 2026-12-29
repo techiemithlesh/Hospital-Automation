@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import * as React from "react";
 import Link from "next/link";
@@ -35,7 +36,7 @@ import { useT } from "@/hooks/i18n/useT";
  */
 
 // DÓLAR: `outcome.cost_cents` vem de `llm_calls`, que `pricing.ts` grava em centavo de USD.
-const usd = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat(TAG_PADRAO, { style: "currency", currency: "USD" });
 
 /**
  * O bloco se chama "o que MUDOU", mas o payload traz um período só — não há

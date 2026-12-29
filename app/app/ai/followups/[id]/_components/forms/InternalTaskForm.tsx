@@ -136,7 +136,7 @@ export function InternalTaskForm({
       </div>
       {erro && (
         <p className="text-xs text-error-fg sm:col-span-2" role="alert">
-          {erro}
+          {t(erro)}
         </p>
       )}
     </div>

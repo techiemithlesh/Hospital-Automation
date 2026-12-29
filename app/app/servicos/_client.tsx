@@ -270,7 +270,7 @@ function FormularioDoServico({
       servico ? { revision: servico.revision ?? 0, precoOriginal: inicial.preco } : undefined,
     );
     if ("erro" in saida) {
-      toast.error(saida.erro);
+      toast.error(t(saida.erro));
       return;
     }
     salvar.mutate(saida.corpo);

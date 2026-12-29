@@ -289,7 +289,7 @@ export function PlanosDeTarefa() {
 
       {erro ? (
         <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
-          {erro}
+          {t(erro)}
         </p>
       ) : null}
 

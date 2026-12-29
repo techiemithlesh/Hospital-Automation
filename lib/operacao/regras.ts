@@ -16,6 +16,7 @@ import { z } from "zod";
 
 import { instanteDe, partesNoFuso } from "@/lib/agenda/fuso";
 import { silencioVigente, STATUS_ENCERRADOS } from "@/lib/inbox/comando-da-conversa";
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import { conversationTagSchema } from "@/lib/schemas/messaging";
 import { fusoUtilizavel } from "@/lib/tempo/fusos";
 
@@ -93,15 +94,17 @@ export function horaCurtaNoFuso(instante: Date | string, fuso: string): string {
 
 // ─── A CONFIGURAÇÃO (organizations.settings.operacao_do_dia) ────────────────
 
+const NO_BRASIL = paisDaInstalacao() === "BR";
+
 export const TAGS_PADRAO = {
-  produto: "produto",
-  projeto: "projeto",
+  produto: NO_BRASIL ? "produto" : "product",
+  projeto: NO_BRASIL ? "projeto" : "project",
   // Com acento: é a etiqueta canônica que as organizações já usam
   // (`settings.canonical_conversation_tags`), e a comparação é a do produto —
   // `conversationTagSchema`: trim + minúscula, sem tirar acento.
-  reclamacao: "reclamação",
-  urgente: "urgente",
-} as const;
+  reclamacao: NO_BRASIL ? "reclamação" : "complaint",
+  urgente: NO_BRASIL ? "urgente" : "urgent",
+};
 
 /**
  * Pedaços de nome de etapa que a organização trata como "proposta". Comparados

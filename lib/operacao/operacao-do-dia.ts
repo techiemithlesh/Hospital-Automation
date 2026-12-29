@@ -26,6 +26,7 @@ import { lerAvisosEmJanelas } from "@/lib/ai/avisos-em-janelas";
 import { STATUS_ENCERRADOS_LISTA } from "@/lib/inbox/comando-da-conversa";
 import { nomeDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { nomeDoCanal } from "@/lib/channels/estado";
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { logger } from "@/lib/logger";
 import { lerPaginado } from "@/lib/supabase/pagina";
 
@@ -194,7 +195,7 @@ function rotuloDoNumero(s: SessaoLida | undefined): string | null {
   if (!s) return null;
   // O nome do número, nunca o identificador de transporte da sessão — a mesma
   // regra de `nomeDoCanal` (lib/channels/estado.ts), que é quem decide.
-  return nomeDoCanal(s);
+  return nomeDoCanal(s, naLinguaDaInstalacao);
 }
 
 function contatoDaLinha(id: string | null, c: ContatoLido | undefined): ContatoDaLinha {

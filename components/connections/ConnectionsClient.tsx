@@ -529,7 +529,7 @@ export function ConnectionsClient({
         // ordem abaixo não é otimização, é a garantia de que não há caminho que
         // avise "Feito" com um id em `falharam`.
         const frases = frasesDoLoteDePausa(res.data, t);
-        if (frases.erro) toast.error(frases.erro);
+        if (frases.erro) toast.error(t(frases.erro));
         else if (frases.sucesso) toast.success(frases.sucesso);
       } catch (err) {
         toast.error(errMsg(err, "Não foi possível mudar o estado dos canais.", t));

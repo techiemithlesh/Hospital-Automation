@@ -41,6 +41,7 @@
  * limitação do motor de horários livres, e está escrita para ser encontrada
  * antes de alguém vender atendimento noturno — não depois.
  */
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { z } from "zod";
 
 import { minutoDoFimDaJanela } from "@/lib/routing/eligibility";
@@ -299,9 +300,9 @@ export function textoDaOferta(
   const quando = rotuloLocal(vaga.startsAt, vaga.timeZone);
   const limite = rotuloLocal(expiraEm, vaga.timeZone);
   const ate = limite.slice(-5);
-  return (
+  return naLinguaDaInstalacao(
     `Abriu ${quando} para ${servico.nome} (${servico.duracaoMinutos} min). ` +
     `Quer esse horário? Me responde SIM até ${ate} — se eu não tiver resposta até lá, ` +
-    `ele vai para a próxima pessoa da lista.`
+    `ele vai para a próxima pessoa da lista.`,
   );
 }

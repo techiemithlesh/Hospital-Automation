@@ -123,7 +123,7 @@ DOCKER_LOG="$TMP/docker-log" \
 test ! -e "$TMP/instalador/.runtime" || { echo '✗ criou .runtime antes da recusa'; exit 1; }
 test ! -e "$TMP/instalador/.env" || { echo '✗ criou credenciais antes da recusa'; exit 1; }
 ! grep -Eq 'network create| compose .*up|setup.sh' "$TMP/docker-log" || { echo '✗ alterou Docker antes da recusa'; exit 1; }
-grep -q 'Imagens do Supabase incompletas' "$TMP/instalador-out" || { echo '✗ recusa não explicou Supabase'; exit 1; }
+grep -q 'Supabase images incomplete' "$TMP/instalador-out" || { echo '✗ recusa não explicou Supabase'; exit 1; }
 echo '✓ instalador recusa em árvore limpa sem criar estado'
 
 # A ref do Supabase é conferida quando ela MUDA (a pinagem exata está em

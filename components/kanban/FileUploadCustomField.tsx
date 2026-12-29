@@ -129,7 +129,7 @@ export function FileUploadCustomField({
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : t("Erro desconhecido");
-      toast.error(msg);
+      toast.error(t(msg));
     } finally {
       setIsUploading(false);
     }

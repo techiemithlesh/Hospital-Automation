@@ -1,4 +1,5 @@
 "use client";
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -1463,7 +1464,7 @@ export function ProspectingClient() {
                           setCentro(ponto);
                           const nome = await nomeDoPonto(
                             ponto,
-                            data?.organization_locale ?? "pt-BR",
+                            data?.organization_locale ?? IDIOMA_PADRAO,
                           ).catch(() => null);
                           if (nome) setLocation(nome.slice(0, 160));
                         }}
@@ -1493,7 +1494,7 @@ export function ProspectingClient() {
                             setAchandoNoMapa(true);
                             const ponto = await geocodificar(
                               location.trim(),
-                              data?.organization_locale ?? "pt-BR",
+                              data?.organization_locale ?? IDIOMA_PADRAO,
                             ).catch(() => null);
                             setAchandoNoMapa(false);
                             if (ponto) setCentro(ponto);

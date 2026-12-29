@@ -64,6 +64,9 @@ export const IDIOMAS: readonly Idioma[] = IDIOMAS_VISIVEIS.map((idioma) => idiom
  */
 export const IDIOMA_PADRAO: Idioma = paisDaInstalacao() === "BR" ? "pt-BR" : "en";
 
+/** The BCP-47 tag for numbers and dates when the reader's language is not at hand. */
+export const TAG_PADRAO: string = paisDaInstalacao() === "BR" ? "pt-BR" : "en-IN";
+
 /**
  * O que veio do perfil é um idioma que sabemos servir?
  *

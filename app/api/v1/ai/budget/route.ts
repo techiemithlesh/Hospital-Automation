@@ -36,7 +36,7 @@ import { audit } from "@/lib/audit";
 import { resolveAuthDual, tetoDeEscritaDoToken } from "@/lib/api/auth-dual";
 import { requireRole } from "@/lib/auth/require-role";
 import { extractBearer } from "@/lib/mcp/auth";
-import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { TAG_PADRAO, IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { getBudgetStatus, type BudgetStatus } from "@/lib/ai/budget/check";
 import {
   PISO_DE_TETO_CENTS,
@@ -59,7 +59,7 @@ const CARENCIA_HORAS = 72;
  * em `run-model-call.ts`: dólar porque `cost_cents` é USD, vírgula porque a
  * frase é pt-BR.
  */
-const PISO_LEGIVEL = `US$ ${(PISO_DE_TETO_CENTS / 100).toLocaleString("pt-BR", {
+const PISO_LEGIVEL = `US$ ${(PISO_DE_TETO_CENTS / 100).toLocaleString(TAG_PADRAO, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })}`;

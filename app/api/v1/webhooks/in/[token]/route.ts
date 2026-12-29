@@ -6,6 +6,7 @@
  * ação síncrona além de criar o lead (motor de regras consome lead.created
  * via event_log). Aceita JSON e form-urlencoded na mesma URL.
  */
+import { TELEFONES_NA_INDIA } from "@/lib/leads/campos-de-identidade";
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -26,7 +27,7 @@ import {
 } from "@/lib/leads/atribuicao-de-anuncio";
 import { classificarLeadInicial, type ResultadoClassificacaoInicial } from "@/lib/leads/classificacao-inicial";
 import type { CreateLeadInput } from "@/lib/schemas";
-import { mapInboundPayload, extrairAtribuicaoDoInbound, verifyInboundSignature, type FieldMap } from "@/lib/webhooks/inbound";
+import { firstMatch, mapInboundPayload, extrairAtribuicaoDoInbound, verifyInboundSignature, type FieldMap } from "@/lib/webhooks/inbound";
 import { HEADER_ASSINATURA_DE_ENTRADA } from "@/lib/webhooks/assinatura";
 import { encontrarContatoPorTelefoneComNome } from "@/lib/channels/contato-por-telefone";
 import {
@@ -79,19 +80,11 @@ const TETO_DO_ENVIO = 1_048_576;
 // duplicated (not exported there) only so the route can flag a phone-looking
 // field that failed normalizePhoneBR, for observability. Keep in sync if that
 // list changes.
-const PHONE_ALIASES_FOR_LOGGING = ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel"];
+const PHONE_ALIASES_FOR_LOGGING = ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel", ...TELEFONES_NA_INDIA];
 
 function findRawPhoneIfUnnormalized(payload: Record<string, unknown>, fieldMap: FieldMap): string | null {
   const aliases = [...(fieldMap.phone ?? []), ...PHONE_ALIASES_FOR_LOGGING];
-  const lowered = new Map(Object.keys(payload).map((k) => [k.toLowerCase(), k]));
-  for (const alias of aliases) {
-    const key = lowered.get(alias.toLowerCase());
-    if (key !== undefined) {
-      const v = payload[key];
-      if (typeof v === "string" && v.trim()) return v.trim();
-    }
-  }
-  return null;
+  return firstMatch(payload, aliases)?.value ?? null;
 }
 
 /**

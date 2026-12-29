@@ -60,7 +60,7 @@ export function EdicaoDoProduto({
   async function salvar() {
     const { corpo, erro } = corpoDaEdicao(rascunho, initialProduct, t);
     if (erro) {
-      toast.error(erro);
+      toast.error(t(erro));
       return;
     }
     if (Object.keys(corpo).length === 0) {

@@ -1,82 +1,71 @@
-# Provedor personalizado (compatível com OpenAI)
+# Custom provider (OpenAI compatible)
 
-Quem roteia a própria IA — **OmniRouter**, **9Router**, **FreellmAPI**, um
-LiteLLM hospedado, um proxy corporativo — pode apontar o CRM para o seu
-endpoint sem abrir mão de nada: a opção **"Provedor personalizado
-(compatível com OpenAI)"** aparece em **IA › Credenciais**, ao lado de
-Anthropic, OpenAI, Google, OpenRouter, DeepSeek e Requesty.
+If you route your own AI (**OmniRouter**, **9Router**, **FreellmAPI**, a hosted LiteLLM, a
+corporate proxy), you can point the CRM to your endpoint: the option **"Custom provider (OpenAI
+compatible)"** appears in **AI › Credentials**, next to Anthropic, OpenAI, Google, OpenRouter,
+DeepSeek and Requesty.
 
-## O que preencher
+## What to fill in
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| **Endereço (base URL)** | A raiz da API compatível com a OpenAI, por exemplo `https://seu-gateway.example/v1`. Em produção precisa começar com `https://`. |
-| **Chave** | A chave que aquele endpoint aceita. Guardada cifrada (AES-256-GCM), igual às dos outros provedores: na tela só aparecem os quatro últimos caracteres. |
+| **Address (base URL)** | The root of the OpenAI-compatible API, for example `https://your-gateway.example/v1`. In production it must start with `https://`. |
+| **Key** | The key that endpoint accepts. Stored encrypted (AES-256-GCM), like the other providers' keys: the screen shows only the last four characters. |
 
-O endereço mora **na própria credencial**, não em variável de ambiente nem no
-painel de provedores — cadastro, teste, validação e o turno do agente leem a
-mesma escolha, e duas telas mandando na mesma coisa é como nasce a
-configuração que mente.
+The address is kept **in the credential itself**, not in an environment variable or in the
+providers panel. Registration, test, validation and the agent's turn all read the same choice.
 
-## O endereço precisa ser público
+## The address must be public
 
-O endereço é cadastrado por uma **empresa**, e quem chama é o **servidor**.
-Por isso ele passa pela mesma régua das outras saídas escolhidas por uma
-empresa (webhooks, endereço da visão): não pode apontar para a rede interna
-do servidor — `localhost`, `127.0.0.1`, IPs privados (`10.x`, `172.16–31.x`,
-`192.168.x`), `169.254.x` (metadados de nuvem) ou um nome que resolve para um
-desses, como os serviços do próprio compose. Em produção, só `https://`. E
-redirecionamento não é seguido: informe o endereço final.
+The address is registered by a **company**, and the **server** is what calls it. So it follows the
+same rule as the other destinations a company can choose (webhooks, vision address): it can't point
+to the server's internal network, meaning `localhost`, `127.0.0.1`, private IPs (`10.x`,
+`172.16–31.x`, `192.168.x`), `169.254.x` (cloud metadata) or a name that resolves to one of them,
+such as the compose services. In production, only `https://`. Redirects aren't followed: enter the
+final address.
 
-A régua vale no teste antes de salvar, na validação em segundo plano e em
-**cada** chamada do agente, então um nome que passe a resolver para um IP
-interno depois de cadastrado é recusado na hora da chamada.
+The rule applies in the test before saving, in the background validation and in **every** call by the
+agent, so a name that starts resolving to an internal IP after being registered is refused at call
+time.
 
-Um LiteLLM ou vLLM rodando na mesma máquina que o CRM, portanto, não entra
-por aqui: numa instalação com várias empresas, abrir a rede interna para o
-endereço de uma delas deixaria essa empresa ler os serviços internos da
-instalação.
+So a LiteLLM or vLLM running on the same machine as the CRM can't be used this way: in an
+installation with several companies, opening the internal network to one company's address would let
+that company read the installation's internal services.
 
-## O teste antes de salvar
+## The test before saving
 
-Ao clicar em **Salvar e validar**, a tela primeiro chama
-`POST /api/v1/ai/credentials/test`, que faz `GET {base}/models` com timeout de
-10 segundos:
+When you click **Save and validate**, the screen first calls `POST /api/v1/ai/credentials/test`,
+which does `GET {base}/models` with a 10-second timeout:
 
-- **deu certo** → mostra a conexão confirmada e a quantidade de modelos que o
-  endpoint devolveu, e só então grava;
-- **deu errado** → nada é gravado, e a frase do erro aparece no campo, do lado
-  do endereço.
+- **it worked** → shows the confirmed connection and how many models the endpoint returned, and only
+  then saves;
+- **it failed** → nothing is saved, and the error appears in the field, next to the address.
 
-Depois de gravar, a validação em segundo plano roda a MESMA chamada sobre a
-linha salva e atualiza o cartão — se a chave for trocada depois, é ela de novo
-que prova.
+After saving, the background validation makes the SAME call on the saved row and updates the card. If
+the key is changed later, it is checked again the same way.
 
-O endpoint precisa responder `GET /models` autenticado. Se o seu gateway não
-tem essa rota, o teste dirá isso (`Este endereço não respondeu em /models`) —
-é o sinal de que a base URL aponta para um caminho que não existe.
+The endpoint must answer an authenticated `GET /models`. If your gateway doesn't have that route, the
+test says the address didn't answer at `/models`, which means the base URL points to a path that
+doesn't exist.
 
-## Usando no agente
+## Using it in the agent
 
-Escolha **Provedor personalizado** como empresa de IA na tela do assistente,
-selecione a credencial, digite o id do modelo (a lista vem do que o endpoint
-devolveu no teste) e publique. O ensaio e a mensagem de verdade vão para o
-mesmo endereço.
+Choose **Custom provider** as the AI company on the assistant's screen, select the credential, enter
+the model id (the list comes from what the endpoint returned in the test) and publish. The test and
+the real message go to the same address.
 
-## Usando no material (base de conhecimento)
+## Using it for the material (knowledge base)
 
-Em **IA › Provedores**, os pontos **Indexar o seu material** e **Buscar no seu
-material** oferecem **Serviço compatível com OpenAI**. Escolha a credencial nos
-dois. O endpoint precisa servir o modelo `text-embedding-3-small` com esse
-nome; no Azure OpenAI, é o nome do deployment. Como o modelo é o mesmo, o
-material já indexado continua valendo.
+In **AI › Providers**, the items for **indexing your material** and **searching your material** offer
+an **OpenAI-compatible service**. Choose the credential in both. The endpoint must serve the model
+`text-embedding-3-small` under that name; in Azure OpenAI, that is the deployment's name. As the
+model is the same, material already indexed is still valid.
 
-Sem essa escolha, a credencial personalizada não é usada no material: nem todo
-gateway serve embedding, e o CRM não adivinha.
+Without that choice, the custom credential isn't used for the material: not every gateway serves
+embeddings, and the CRM doesn't guess.
 
-Quem escolhe o serviço compatível nunca tem o material enviado a outro
-provedor. Se a chave escolhida for apagada, desativada ou deixar de passar na
-validação, o material espera, e o cartão do ponto e a Central dizem por quê.
+If you choose the compatible service, your material is never sent to another provider. If the chosen
+key is deleted, turned off or stops passing validation, the material waits, and the item's card and
+the Center say why.
 
-Os quatro provedores nativos não mudam nada: continua valendo para eles o que
-sempre valeu.
+Nothing changes for the four native providers.

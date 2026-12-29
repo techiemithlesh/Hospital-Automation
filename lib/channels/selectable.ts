@@ -20,6 +20,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { nomeDoCanal } from "@/lib/channels/estado";
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import {
   lerIdentidadesSociaisDeTeste,
   lerModoDeAcessoDaIa,
@@ -183,7 +184,7 @@ export async function listSelectableChannels(
     // identificador que NÓS geramos para o transporte, exposto como se fosse o
     // nome do número da pessoa. Um canal sem apelido e sem telefone é um canal
     // sem nome, e dizer isso é melhor do que inventar um.
-    display_name: nomeDoCanal(c),
+    display_name: nomeDoCanal(c, naLinguaDaInstalacao),
     status: c.status,
     phone_number: c.phone_number ?? null,
     aceitaMensagemLivre: aceitaMensagemLivre(c.provider),

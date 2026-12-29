@@ -51,7 +51,7 @@
 #       janela não segura a vigília, que é o motivo da reprovação do desenho
 #       anterior
 #   (i) a janela é lida no fuso `SYSTEM_UPDATE_WINDOW_TZ` (padrão
-#       America/Sao_Paulo), nunca no fuso do sistema
+#       Asia/Kolkata), nunca no fuso do sistema
 #   (j) a próxima abertura: quantos minutos até a rodada do agente (múltiplo
 #       de 5) dentro da janela — é o "agendada para" que o painel mostra
 set -uo pipefail
@@ -188,9 +188,9 @@ check "(i) com SYSTEM_UPDATE_WINDOW_TZ=UTC a janela '$JANELA_UTC' está aberta" 
   igual "$(rc_janela UTC "$JANELA_UTC")" 0
 check "(i) a MESMA janela no fuso Asia/Tokyo está fechada" \
   igual "$(rc_janela Asia/Tokyo "$JANELA_UTC")" 1
-H_SP="$(TZ=America/Sao_Paulo date +%H)"
+H_SP="$(TZ=Asia/Kolkata date +%H)"
 JANELA_SP="* $((10#$H_SP)),$(( (10#$H_SP + 1) % 24 )) * * *"
-check "(i) sem a variável, vale America/Sao_Paulo" \
+check "(i) sem a variável, vale Asia/Kolkata" \
   igual "$(rc_janela '' "$JANELA_SP")" 0
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -435,7 +435,7 @@ vigia_rodou() { [ ! -e "$AG/.update-vigia-falhas" ] && [ -e "$AG/.update-vigia" 
 # seguinte (para não quebrar se a rodada cruzar a virada da hora); `fora` é uma
 # hora três passos à frente, que uma rodada de teste não alcança.
 # No fuso que o agente usa sem `SYSTEM_UPDATE_WINDOW_TZ` no `.env` (i).
-H_AGORA="$(TZ=America/Sao_Paulo date +%H)"
+H_AGORA="$(TZ=Asia/Kolkata date +%H)"
 H_DENTRO=$(( (10#$H_AGORA + 1) % 24 ))
 H_FORA=$(( (10#$H_AGORA + 3) % 24 ))
 JANELA_DENTRO="* $((10#$H_AGORA)),${H_DENTRO} * * *"
@@ -451,7 +451,7 @@ rodar_agente
 
 check "(f) anuncia: o heartbeat foi ao painel" anunciou
 check "(f) anuncia o pedido esperando a janela no log do host" \
-  log_contem "janela de manutenção (${JANELA_FORA}, fuso America/Sao_Paulo) está fechada"
+  log_contem "janela de manutenção (${JANELA_FORA}, fuso Asia/Kolkata) está fechada"
 check "(f) vigia: a seção 3 rodou (a contagem foi zerada, a marca segue)" vigia_rodou
 check "(f) NÃO executa: o update.sh não foi chamado" [ "$(chamadas)" = 0 ]
 check "(f) e nenhum run_result de execução foi mandado ao painel" \

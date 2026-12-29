@@ -85,7 +85,7 @@ export function SincronizacaoDoCompromisso({
       )}
       {sync.error && (
         <p role="alert" className="text-sm text-destructive">
-          {sync.error}
+          {t(sync.error)}
         </p>
       )}
       {c && (

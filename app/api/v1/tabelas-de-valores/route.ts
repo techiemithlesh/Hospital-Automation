@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const teto = await tetoDeEscritaDoToken(authz, "tabela_de_valores", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
   // Como na importação de prospecção: criar tabela de valores é operação de
   // tela. O `proxy.ts` já recusa o Bearer antes daqui (a rota não está em
   // `PUBLIC_PATHS`); esta linha deixa a intenção escrita no handler e cobre o

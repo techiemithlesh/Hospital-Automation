@@ -73,7 +73,7 @@ describe("senha na conclusão da instalação", () => {
 
   it("mostra só o local da senha no resumo final do próprio single-server", () => {
     const saida = bash(
-      trecho(singleServer, "cat <<EOF\n\nCredenciais iniciais", "\nEOF\n"),
+      trecho(singleServer, "cat <<EOF\n\nFirst login", "\nEOF\n"),
       {
         CREDENTIALS_FILE: "/crm/.runtime/admin-credentials",
         owner_email: "admin@crm.exemplo.com",

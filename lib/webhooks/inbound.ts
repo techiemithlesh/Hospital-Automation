@@ -2,6 +2,7 @@
  * Parsing do inbound de captação: field_map → lead normalizado + HMAC.
  * Sem I/O — puro, testável. A rota (webhooks/in/[token]) faz o resto.
  */
+import { chaveDeFormulario, NOMES_NA_INDIA, TELEFONES_NA_INDIA } from "@/lib/leads/campos-de-identidade";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { normalizePhoneBR } from "@/lib/channels/phone-variants";
@@ -20,8 +21,8 @@ export interface FieldMap {
 }
 
 const DEFAULT_FIELD_MAP: Required<FieldMap> = {
-  name: ["name", "nome", "full_name", "fullname"],
-  phone: ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel"],
+  name: ["name", "nome", "full_name", "fullname", ...NOMES_NA_INDIA],
+  phone: ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel", ...TELEFONES_NA_INDIA],
   email: ["email", "e-mail", "mail"],
 };
 
@@ -152,10 +153,12 @@ export function ehChaveDeAnuncio(chave: string): boolean {
 // também importa (este módulo carrega `node:crypto`).
 export { normalizePhoneBR };
 
-function firstMatch(payload: Record<string, unknown>, aliases: string[]): { key: string; value: string } | null {
+export function firstMatch(payload: Record<string, unknown>, aliases: string[]): { key: string; value: string } | null {
   const lowered = new Map(Object.keys(payload).map((k) => [k.toLowerCase(), k]));
+  // "WhatsApp Number" and "whatsapp-number" are the same field as `whatsapp_number`.
+  const canonicas = new Map(Object.keys(payload).map((k) => [chaveDeFormulario(k), k]));
   for (const alias of aliases) {
-    const key = lowered.get(alias.toLowerCase());
+    const key = lowered.get(alias.toLowerCase()) ?? canonicas.get(alias.toLowerCase());
     if (key !== undefined) {
       const v = payload[key];
       if (typeof v === "string" && v.trim()) return { key, value: v.trim() };

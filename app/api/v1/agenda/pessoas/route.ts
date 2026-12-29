@@ -12,6 +12,7 @@
  * isso o client admin com filtro EXPLÍCITO de `organization_id` vindo do cookie
  * validado (`authz.org`), como manda a doutrina do repo.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
@@ -62,7 +63,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const identidades = await rotulosDosResponsaveisDaAgenda(
     membros.map((m) => m.user_id),
-    (texto) => traduzir(texto, authz.idioma ?? "pt-BR"),
+    (texto) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO),
   );
   const pessoas: PessoaDaAgenda[] = membros.map((m) => ({
     ...m,

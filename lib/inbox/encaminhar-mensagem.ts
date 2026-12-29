@@ -52,6 +52,7 @@
  * o MESMO helper que a rota de envio chama depois do handler — uma regra, dois
  * chamadores.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { sendMessageHandler } from "@/app/api/v1/messages/_handler";
@@ -228,7 +229,7 @@ async function lerOrigem(supabase: SB, ctx: HandlerCtx, messageId: string): Prom
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Mensagem não encontrada.", ctx.idioma ?? "pt-BR"),
+      traduzir("Mensagem não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   return data as unknown as MensagemDeOrigem;
@@ -250,7 +251,7 @@ async function validarDestino(
   ctx: HandlerCtx,
   conversationIdDestino: string,
 ): Promise<void> {
-  const t = (texto: string) => traduzir(texto, ctx.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, ctx.idioma ?? IDIOMA_PADRAO);
 
   const { data: destino, error: erroDestino } = await supabase
     .from("conversations")
@@ -323,7 +324,7 @@ export async function encaminharMensagem(
   ctx: HandlerCtx,
   params: EncaminharParams,
 ): Promise<Message> {
-  const t = (texto: string) => traduzir(texto, ctx.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, ctx.idioma ?? IDIOMA_PADRAO);
   const origem = await lerOrigem(supabase, ctx, params.messageId);
 
   const motivo = motivoParaNaoEncaminhar(origem);

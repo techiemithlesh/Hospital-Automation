@@ -2,6 +2,7 @@
  * EPIC-02 Tenant Onboarding — Zod schemas for the wizard's Server Actions and
  * the persistent `organizations.onboarding_state jsonb` blob.
  */
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { z } from "zod";
 
@@ -34,7 +35,7 @@ export const PROMPT_TEMPLATES = [
 export type PromptTemplate = (typeof PROMPT_TEMPLATES)[number];
 
 export const aiAgentDefaultSchema = z.object({
-  name: z.string().min(2).max(80).default("Atendente IA"),
+  name: z.string().min(2).max(80).default(naLinguaDaInstalacao("Atendente IA")),
   prompt_template: z.enum(PROMPT_TEMPLATES).default("ecommerce_friendly"),
   /**
    * As regras da casa — o que vale para QUALQUER agente desta organização

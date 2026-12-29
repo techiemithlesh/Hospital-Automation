@@ -1,6 +1,7 @@
 /**
  * GET /api/v1/conversations — list inbox (handler em ./_handler.ts).
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -62,7 +63,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
 
   const authUser = await loadAuthUser();
-  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? IDIOMA_PADRAO);
   const ativa = await orgAtivaDaApi(authUser, requestId);
   if (!ativa.ok) return ativa.response;
   const activeOrg = ativa.org;
@@ -90,7 +91,7 @@ async function responderLista(
   /** Só no caminho do token: diz se é módulo e se ele pode ver contato (Spec 33, F3). */
   quemChama?: { actor: { type: string }; contatoVisivel?: boolean },
 ): Promise<Response> {
-  const t = (texto: string) => traduzir(texto, idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, idioma ?? IDIOMA_PADRAO);
   const url = new URL(req.url);
   // Busca por texto casa com nome/telefone do contato: sem a área `contatos`, ela viraria um oráculo
   // ("tem alguém chamada Ana?"). O módulo sem contatos não filtra por contato nem por texto.

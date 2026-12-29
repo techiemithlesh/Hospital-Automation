@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const autorizado = await resolveAuthDual(req, { requestId, resource: "calendar_event_types", role: "manager", scope: "mcp:write" });
   if (!autorizado.ok) return autorizado.response;
   const teto = await tetoDeEscritaDoToken(autorizado, "agenda_tipos_reativar", requestId); if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, autorizado.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, autorizado.idioma ?? IDIOMA_PADRAO);
 
   const lido = corpo.safeParse(await req.json().catch(() => ({})));
   if (!lido.success) return fail("validation_failed", t("corpo inválido"), 422, { requestId });

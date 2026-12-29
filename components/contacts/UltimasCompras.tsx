@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { MOEDA_PADRAO } from "@/lib/money";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -147,7 +148,7 @@ function formatMoney(cents: number | null, currency: string | null): string {
   if (cents == null) return "—";
   const cur = currency ?? MOEDA_PADRAO;
   try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(cents / 100);
+    return new Intl.NumberFormat(TAG_PADRAO, { style: "currency", currency: cur }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${cur}`;
   }

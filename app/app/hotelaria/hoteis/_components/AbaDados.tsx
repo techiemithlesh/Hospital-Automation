@@ -79,7 +79,7 @@ export function AbaDados({ hotel, aoSalvar }: { hotel: HotelDetalhado; aoSalvar:
           <Label>{t("Número de WhatsApp do hotel")}</Label>
           <SeletorDeNumero valor={numero} onChange={setNumero} />
         </div>
-        {erro && <p className="text-sm text-destructive">{erro}</p>}
+        {erro && <p className="text-sm text-destructive">{t(erro)}</p>}
         <Button type="submit" disabled={salvando || !nome.trim()}>
           {salvando ? t("Salvando…") : t("Salvar")}
         </Button>

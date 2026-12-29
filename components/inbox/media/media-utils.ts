@@ -3,6 +3,7 @@
  * A mídia é SEMPRE servida por /api/v1/messages/{id}/media (Onda 0) —
  * o browser segue o 302 pra signed URL; nunca usar media_url do WAHA.
  */
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { extFromMime } from "@/lib/messaging/media/types";
 import { nomeOriginalDaMensagem } from "@/lib/messaging/media/nome-de-arquivo";
 
@@ -39,9 +40,9 @@ export function formatBytes(bytes: number | null | undefined): string {
   if (!bytes || bytes <= 0) return "—";
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} KB`;
+  if (kb < 1024) return `${kb.toLocaleString(TAG_PADRAO, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} KB`;
   const mb = kb / 1024;
-  return `${mb.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
+  return `${mb.toLocaleString(TAG_PADRAO, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
 }
 
 /**

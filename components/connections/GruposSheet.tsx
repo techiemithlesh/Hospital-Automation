@@ -492,7 +492,7 @@ export function GruposSheet({
 
           {erro && (
             <p role="alert" className="text-sm text-destructive">
-              {erro}
+              {t(erro)}
             </p>
           )}
 

@@ -254,8 +254,8 @@ check "update: sem SITE_URL, o molde interno é gravado (não depende do domíni
 #      do corpo em português. Gravado pelo mesmo caminho dos moldes — na
 #      instalação e na atualização —, sem a marca (a do revendedor mora no
 #      banco), e o que o operador escreveu fica.
-ASSUNTO_CONFIRMACAO="GOTRUE_MAILER_SUBJECTS_CONFIRMATION=Confirme seu e-mail"
-ASSUNTO_RECOVERY="GOTRUE_MAILER_SUBJECTS_RECOVERY=Redefinir sua senha"
+ASSUNTO_CONFIRMACAO="GOTRUE_MAILER_SUBJECTS_CONFIRMATION=Confirm your email"
+ASSUNTO_RECOVERY="GOTRUE_MAILER_SUBJECTS_RECOVERY=Reset your password"
 check "assunto: a instalação grava o da confirmação" grep -qxF "$ASSUNTO_CONFIRMACAO" "$ENV_SB"
 check "assunto: a instalação grava o da recuperação" grep -qxF "$ASSUNTO_RECOVERY" "$ENV_SB"
 check "assunto: uma linha por chave, também depois da segunda execução" \

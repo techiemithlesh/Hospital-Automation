@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 /**
  * O card de orçamento de IA — a peça que, até a 0159, mentia POR DEFAULT.
@@ -63,7 +64,7 @@ type Modo = BudgetStatus["enforcement_mode"];
  * provedor cobra. Formatar em BRL fazia o dono do negócio ler um teto ~5x maior
  * do que o que estava armando.
  */
-const usd = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat(TAG_PADRAO, { style: "currency", currency: "USD" });
 
 function fmtCents(cents: number): string {
   return usd.format((cents ?? 0) / 100);

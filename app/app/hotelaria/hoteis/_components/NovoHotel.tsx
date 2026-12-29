@@ -87,7 +87,7 @@ export function NovoHotel() {
             <SeletorDeNumero valor={numero} onChange={setNumero} />
             <p className="text-xs text-text-muted">{t("É por ele que saem as mensagens prontas da estadia. Dá para escolher depois.")}</p>
           </div>
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="text-sm text-destructive">{t(erro)}</p>}
           <Button type="submit" disabled={salvando || !nome.trim()}>
             {salvando ? t("Cadastrando…") : t("Cadastrar")}
           </Button>

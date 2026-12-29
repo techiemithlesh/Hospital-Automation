@@ -1,4 +1,5 @@
 "use client";
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { MOEDA_PADRAO } from "@/lib/money";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import {
@@ -29,7 +30,7 @@ function valoresIniciais(o: TenantOrganization): TenantInput {
     cnpj: o.cnpj,
     country: o.country ?? "BR",
     timezone: o.timezone ?? FUSO_PADRAO,
-    locale: (o.locale ?? "pt-BR") as TenantInput["locale"],
+    locale: (o.locale ?? IDIOMA_PADRAO) as TenantInput["locale"],
     currency: (o.currency ?? MOEDA_PADRAO) as TenantInput["currency"],
     media_retention_days: o.media_retention_days ?? 180,
     // `true` é o padrão do banco (0557): ligado salvo quem desligou.

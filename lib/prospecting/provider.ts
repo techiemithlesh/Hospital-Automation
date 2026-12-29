@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { z } from "zod";
 import { geolocalizacaoDaApify } from "./area-da-busca";
 import type { SearchInput } from "./schema";
@@ -116,7 +117,7 @@ export interface OpcoesDaBusca {
   idioma?: Idioma;
 }
 export async function startSearch(key: string, input: SearchInput, opcoes: OpcoesDaBusca = {}) {
-  const idioma = opcoes.idioma ?? "pt-BR";
+  const idioma = opcoes.idioma ?? IDIOMA_PADRAO;
   // No retries on POST: an ambiguous timeout must never start another paid run.
   return runSchema.parse(
     await providerRequest(

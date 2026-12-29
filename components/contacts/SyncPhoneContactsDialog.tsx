@@ -122,7 +122,7 @@ export function SyncPhoneContactsDialog({ open, onOpenChange }: Props) {
       // O código é o que diz se há CAMINHO a oferecer: só o acervo desligado se
       // resolve numa tela do próprio sistema (Conexões). Um timeout não.
       setFalha({ mensagem: msg, acervo: err instanceof ApiError && err.code === "channel_acervo_desligado" });
-      toast.error(msg);
+      toast.error(t(msg));
     }
   }
 

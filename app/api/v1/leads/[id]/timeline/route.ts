@@ -86,7 +86,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("unauthenticated", "Auth required.", 401, { requestId });
   }
   const authUser = await loadAuthUser();
-  return responder(supabase, null, authUser?.idioma ?? "pt-BR", leadId, req, requestId);
+  return responder(supabase, null, authUser?.idioma ?? IDIOMA_PADRAO, leadId, req, requestId);
 }
 
 async function responder(

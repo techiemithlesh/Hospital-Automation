@@ -81,7 +81,7 @@ export function CatalogosFeegow({ configurado }: { configurado: boolean }) {
           role="alert"
           className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
         >
-          {erro}
+          {t(erro)}
         </p>
       )}
       {itens?.length === 0 && <p>{t("Nenhum registro encontrado.")}</p>}

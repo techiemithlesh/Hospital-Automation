@@ -34,6 +34,7 @@
  * rótulo o admin pode trocar). `required` e `raw_value` não são dado do lead.
  * O Elementor não manda identificador único do envio, então não há `externalId`.
  */
+import { chaveDeFormulario, NOMES_NA_INDIA, TELEFONES_NA_INDIA } from "@/lib/leads/campos-de-identidade";
 import type { MappedLead } from "@/lib/webhooks/inbound";
 import { ehChaveDeAnuncio, normalizePhoneBR, valorDaChaveDeAnuncio } from "@/lib/webhooks/inbound";
 
@@ -124,8 +125,8 @@ export function isElementorPayload(payload: unknown): boolean {
 }
 
 // Mesmas chaves que o mapeador genérico reconhece (`DEFAULT_FIELD_MAP` em inbound.ts).
-const IDS_DE_NOME = ["name", "nome", "full_name", "fullname", "nome_completo"];
-const IDS_DE_TELEFONE = ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel"];
+const IDS_DE_NOME = ["name", "nome", "full_name", "fullname", "nome_completo", ...NOMES_NA_INDIA];
+const IDS_DE_TELEFONE = ["phone", "telefone", "whatsapp", "celular", "phone_number", "tel", ...TELEFONES_NA_INDIA];
 const IDS_DE_EMAIL = ["email", "e-mail", "mail"];
 const ROTULO_DE_NOME = /^\s*(seu\s+|your\s+)?(nome|name)\b/i;
 
@@ -145,13 +146,15 @@ export interface ElementorMapped extends MappedLead {
 export function mapElementorPayload(payload: unknown): ElementorMapped {
   const envio = lerEnvio(payload) ?? { campos: [], formId: null, formName: null };
   const { campos } = envio;
-  const idEm = (lista: string[]) => (c: CampoElementor) => lista.includes(c.id.toLowerCase());
+  const idEm = (lista: string[]) => (c: CampoElementor) => lista.includes(c.id.toLowerCase()) || lista.includes(chaveDeFormulario(c.id));
 
   const nome =
     primeiro(campos, idEm(IDS_DE_NOME)) ??
     primeiro(campos, (c) => c.type === "text" && c.title !== null && ROTULO_DE_NOME.test(c.title));
   const telefone =
-    primeiro(campos, (c) => c.type === "tel") ?? primeiro(campos, idEm(IDS_DE_TELEFONE));
+    primeiro(campos, (c) => c.type === "tel") ?? primeiro(campos, idEm(IDS_DE_TELEFONE)) ??
+    // A field left with the builder's id ("field_3f2a") is still named by its label.
+    primeiro(campos, (c) => c.title !== null && TELEFONES_NA_INDIA.includes(chaveDeFormulario(c.title)));
   const email = primeiro(campos, (c) => c.type === "email") ?? primeiro(campos, idEm(IDS_DE_EMAIL));
   const usados = new Set([nome?.id, telefone?.id, email?.id]);
 

@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * /api/v1/conversations/[id]/participants — o ATENDIMENTO CONJUNTO (issue #2542).
@@ -121,7 +122,7 @@ async function responderParticipantes(
   id: string,
   requestId: string,
 ): Promise<Response> {
-  const t = (texto: string) => traduzir(texto, idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, idioma ?? IDIOMA_PADRAO);
   if (!z.uuid().safeParse(id).success) return fail("not_found", t("Conversa não encontrada."), 404, { requestId });
 
   if (!isServiceRoleConfigured()) {

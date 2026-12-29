@@ -161,7 +161,7 @@ export function ClassificacaoComercial({ lead, podeEditar }: { lead: Estado; pod
       )}
       {erro && (
         <p role="alert" data-testid="classificacao-erro">
-          {erro}
+          {t(erro)}
         </p>
       )}
       {podeEditar && !anonimizado && (naoComercial || estado.status === "open") && (

@@ -1044,7 +1044,7 @@ function IntentRow({
       {duplicate ? (
         <p className="text-xs text-destructive">{t("Já existe outra intenção com este nome.")}</p>
       ) : error ? (
-        <p className="text-xs text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{t(error)}</p>
       ) : null}
     </div>
   );

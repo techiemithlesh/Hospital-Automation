@@ -123,7 +123,7 @@ export function FormularioDoAceiteDoRiscoNoQr({
           <div>
             {erro && (
               <p className="text-sm text-destructive" role="alert">
-                {erro}
+                {t(erro)}
               </p>
             )}
             {salvo && !erro && (

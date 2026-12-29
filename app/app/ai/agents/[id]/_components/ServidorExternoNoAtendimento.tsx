@@ -265,7 +265,7 @@ export function ServidorExternoNoAtendimento({
               data-testid="erro-do-servidor"
               className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              {erro}{" "}
+              {t(erro)}{" "}
               <span data-testid="erro-preserva-o-salvo">
                 {t("As ferramentas já marcadas nesta versão continuam como estão.")}
               </span>

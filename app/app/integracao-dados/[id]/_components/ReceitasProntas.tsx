@@ -559,7 +559,7 @@ export default function ReceitasProntas({ connectionId, motor, canWrite }: Props
             String((rascunho.fixos as { post_type?: string } | undefined)?.post_type ?? ""),
           );
       if (problema) {
-        toast.error(problema);
+        toast.error(t(problema));
         return;
       }
     }

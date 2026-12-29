@@ -215,7 +215,7 @@ export function BuscarEEscolher({
           {children}
           {erro ? (
             <p className="text-sm text-destructive" role="alert">
-              {erro}
+              {t(erro)}
             </p>
           ) : null}
         </div>

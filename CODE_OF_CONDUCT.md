@@ -1,41 +1,41 @@
-# Código de Conduta — Contributor Covenant
+# Code of Conduct — Contributor Covenant
 
-## Nosso compromisso
+## Our commitment
 
-Nós, como membros, contribuidores e líderes, nos comprometemos a fazer da participação em nossa comunidade uma experiência livre de assédio para todos, independentemente de idade, corpo, deficiência visível ou invisível, etnia, características sexuais, identidade e expressão de gênero, nível de experiência, educação, status socioeconômico, nacionalidade, aparência pessoal, raça, religião ou identidade e orientação sexual.
+As members, contributors and leaders, we commit to making participation in our community free of harassment for everyone, regardless of age, body, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socioeconomic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
-Comprometemo-nos a agir e interagir de maneiras que contribuam para uma comunidade aberta, acolhedora, diversa, inclusiva e saudável.
+We commit to acting and interacting in ways that contribute to an open, welcoming, diverse, inclusive and healthy community.
 
-## Nossos padrões
+## Our standards
 
-Exemplos de comportamento que contribuem para um ambiente positivo:
+Examples of behavior that helps create a positive environment:
 
-- Demonstrar empatia e bondade com outras pessoas
-- Respeitar opiniões, pontos de vista e experiências divergentes
-- Dar e receber feedback construtivo com elegância
-- Assumir responsabilidade, pedir desculpas a quem for afetado por nossos erros e aprender com a experiência
-- Focar no que é melhor não só para nós individualmente, mas para a comunidade como um todo
+- Showing empathy and kindness to other people
+- Respecting different opinions, points of view and experiences
+- Giving and receiving constructive feedback gracefully
+- Taking responsibility, apologizing to those affected by our mistakes and learning from the experience
+- Focusing on what is best not only for us as individuals but for the whole community
 
-Exemplos de comportamento inaceitável:
+Examples of unacceptable behavior:
 
-- Uso de linguagem ou imagens sexualizadas e atenção ou avanços sexuais de qualquer tipo
-- Trolling, comentários insultuosos ou depreciativos e ataques pessoais ou políticos
-- Assédio público ou privado
-- Publicar informações privadas de terceiros, como endereço físico ou de e-mail, sem permissão explícita
-- Outras condutas que poderiam razoavelmente ser consideradas inadequadas em ambiente profissional
+- Sexualized language or images, and sexual attention or advances of any kind
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing other people's private information, such as a physical or email address, without explicit permission
+- Other conduct that could reasonably be considered inappropriate in a professional setting
 
-## Responsabilidades de aplicação
+## Enforcement responsibilities
 
-Os mantenedores do projeto são responsáveis por esclarecer e aplicar nossos padrões de comportamento aceitável e tomarão ações corretivas apropriadas e justas em resposta a qualquer comportamento que considerem inadequado, ameaçador, ofensivo ou nocivo.
+The project's maintainers are responsible for clarifying and applying our standards of acceptable behavior, and will take appropriate and fair corrective action in response to any behavior they consider inappropriate, threatening, offensive or harmful.
 
-## Escopo
+## Scope
 
-Este Código de Conduta se aplica a todos os espaços da comunidade (issues, PRs, discussions) e também quando um indivíduo representa oficialmente a comunidade em espaços públicos.
+This Code of Conduct applies in all community spaces (issues, PRs, discussions) and also when someone officially represents the community in public spaces.
 
-## Aplicação
+## Enforcement
 
-Casos de comportamento abusivo, de assédio ou de outra forma inaceitável podem ser reportados aos mantenedores em **rafael@maudibrasil.com.br**. Todas as reclamações serão analisadas e investigadas de forma rápida e justa, respeitando a privacidade e a segurança de quem reportar.
+Abusive, harassing or otherwise unacceptable behavior in the original DeskcommCRM community can be reported to its maintainers at **rafael@maudibrasil.com.br**. All complaints will be reviewed and investigated promptly and fairly, respecting the privacy and safety of the person reporting.
 
-## Atribuição
+## Attribution
 
-Este Código de Conduta é adaptado do [Contributor Covenant](https://www.contributor-covenant.org), versão 2.1, disponível em <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>.
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>.

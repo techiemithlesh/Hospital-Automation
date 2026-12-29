@@ -17,6 +17,7 @@
  * (`app/api/v1/leads/[id]/move/route.ts`, `moveLeadHandler`, o lote e a rota
  * `/retomar`).
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { CAMPOS_COPIAVEIS_NA_RETOMADA, pipelineConfigPatchSchema } from "@/lib/schemas/settings";
 
@@ -125,6 +126,6 @@ export function recusaReabertura(p: {
   if (p.etapaDestino.is_won || p.etapaDestino.is_lost) return null;
   return {
     codigo: CODIGO_REABERTURA_CRIA_NOVO,
-    mensagem: traduzir(RECUSA_REABERTURA_CRIA_NOVO, p.idioma ?? "pt-BR"),
+    mensagem: traduzir(RECUSA_REABERTURA_CRIA_NOVO, p.idioma ?? IDIOMA_PADRAO),
   };
 }

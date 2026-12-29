@@ -62,6 +62,7 @@
  * a evidência do ato quando ela vai virar papel). Duas cópias da regra seriam
  * duas respostas possíveis para a mesma pergunta.
  */
+import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import { createHash, createHmac } from "node:crypto";
 
 import { tagDeIdioma } from "@/lib/i18n/datas";
@@ -227,6 +228,20 @@ export function codigoCurto(codigo: string): string {
  * frase diz isso em vez de deixar a leitura ambígua.
  */
 export function textoDaDeclaracao(d: DadosDoAtestado): string {
+  if (paisDaInstalacao() !== "BR") {
+    const quem = d.evidencia.executor
+      ? `${d.evidencia.executor.nome}${d.evidencia.executor.email ? ` (${d.evidencia.executor.email})` : ""}`
+      : "the system automatically";
+    return [
+      `We declare, as the data controller, that in response to the erasure request registered under number ${d.request_id},`,
+      d.escopo === "tenant" ? "the personal data of everyone in this organization's records" : "the personal data of the person who made this request",
+      "was ANONYMIZED in this organization's systems, with the identifying fields erased,",
+      `on ${dataHoraNoFuso(d.evidencia.em, d.fuso)}, by ${quem}${d.evidencia.ip ? `, from IP ${d.evidencia.ip}` : ", with no human action behind it (automatic run)"}.`,
+      "This document does not reproduce the person's name, document or contact details: the link to the request is the number above.",
+      "The record of this run is kept in an audit trail that cannot be changed, and this document is the proof the requester",
+      "can keep. The authenticity code below ties this information to the record.",
+    ].join(" ");
+  }
   const escopo =
     d.escopo === "tenant"
       ? "os dados pessoais de todos os titulares da base desta organização"

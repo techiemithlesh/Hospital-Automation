@@ -283,7 +283,7 @@ export function ArquivoDaCampanha({
 
       {erro && (
         <p role="alert" className="text-sm text-destructive">
-          {erro}
+          {t(erro)}
         </p>
       )}
     </div>

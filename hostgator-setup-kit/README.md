@@ -4,13 +4,9 @@ This kit installs the CRM on a VPS. It comes from the open-source project Deskco
 made for the HostGator hosting company, which is why the folder has that name. It runs on any
 **x86_64/amd64 or ARM64/aarch64** VPS with Docker.
 
-> ⚠️ **Read this before installing for a client.** The app image that `install.sh` and `update.sh`
-> download by default (`ghcr.io/melgarafael/...`) is the **original DeskcommCRM**, published by its
-> authors. It does **not** contain the Medbandhu changes: name, India phone numbers, ₹, Indian time
-> zone, or the English added here. Setting `DESKCOMM_BUILD_LOCAL=1` is not enough, because the kit
-> only builds when the download fails. Before the first client install, Medbandhu needs its own
-> published images (or a build step on the server). The same applies to the **Update now** button on
-> screen: do not use it until then.
+> ⚠️ **Read this before installing for a client.** `install.sh` and `update.sh` download the images from
+> `ghcr.io/techiemithlesh/...`, the Medbandhu ones. They must be **published and public** first: see step 0 of the
+> [client setup checklist](../docs/CLIENT-SETUP.md).
 
 > **No server yet?** `comecar.sh` runs **on your own computer** and explains what to buy. It was
 > written for HostGator Brazil and its messages are in Portuguese. In short: 2 vCPU and 4 GB of RAM,
@@ -105,7 +101,7 @@ You cannot host several clients in one free account.
 
 ## VPS requirements
 
-- **x86_64/amd64 or ARM64/aarch64.** The original project's images are published for `linux/amd64` and
+- **x86_64/amd64 or ARM64/aarch64.** The images are published for `linux/amd64` and
   `linux/arm64`; the installer picks WAHA's official ARM64 NOWEB variant. Self-hosted Supabase on the
   same VPS also works on ARM64: the upstream version pinned by the kit (`self-hosted/v0.8.1`) and the
   images of its 11 services have `linux/arm64` manifests. The pre-flight check finds and tests the
@@ -164,7 +160,7 @@ Tunnel only works with the database on Supabase Cloud.
 | Script | What it does |
 |---|---|
 | `install.sh` | Installs everything (safe to run again) |
-| `update.sh` | Updates to the new version (see the warning at the top) |
+| `update.sh` | Updates to the new version |
 | `backup.sh` | Backs up the database + WhatsApp sessions (`--podar` applies only the retention) |
 | `restore.sh` | Restores a backup |
 | `reset-password.sh` | Resets a user's password |
@@ -174,7 +170,7 @@ Tunnel only works with the database on Supabase Cloud.
 | `preflight-upgrade.sh` | Checks a numbered release of a new kit before using the old updater |
 
 `install.sh` speaks English. Parts of the other scripts (`update.sh`, `backup.sh`, `restore.sh`,
-`healthcheck.sh`, `install-single-server.sh`) still print Portuguese.
+`healthcheck.sh`) still print Portuguese.
 
 On ARM64, the installer and the updater refuse in advance a release whose four CRM images or WAHA have no
 native variant. On single-server they also check the pinned Supabase images. The pre-flight does not prove
@@ -393,4 +389,4 @@ default (`prefer`) applies, which does not verify the certificate.
 ## Support
 
 Common problems and how to fix them are in [`CLAUDE.md`](CLAUDE.md), section "Quando der problema" ("When something
-goes wrong", in Portuguese).
+goes wrong").

@@ -106,7 +106,7 @@ export function FormularioDeCadastro({ modoInicial }: { modoInicial: ModoDeCadas
 
         {erro && (
           <p className="text-sm text-destructive" role="alert">
-            {erro}
+            {t(erro)}
           </p>
         )}
 

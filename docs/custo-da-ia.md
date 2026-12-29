@@ -1,78 +1,70 @@
-# Quanto a IA custa — pelas telas
+# How much the AI costs — from the screens
 
-Para quem usa o painel e quer responder a pergunta que mais chega: **"quanto a
-IA custa por cliente?"** — sem abrir SQL. As telas da seção **Acompanhar o
-agente** respondem quase tudo; este guia mostra onde clicar.
+For anyone who uses the panel and wants to answer the question that comes up most: **"how much
+does the AI cost per client?"**, without opening SQL. The screens in the **Follow the agent**
+section answer almost everything; this guide shows where to click.
 
-Elas não ficam no menu lateral: abra **Agente de IA › Ver tudo em IA** e
-procure a seção **Acompanhar o agente**. As duas telas pedem papel de
-**gerente ou admin**.
+They aren't in the side menu: open **AI agent › See all in AI** and look for the section about
+following the agent. Both screens need the **manager or admin** role.
 
-Sem preço escrito à mão aqui: preço muda, a tela não mente. Tudo o que você vê
-nos valores vem de `llm_calls.cost_cents`, calculado pela tabela de preços do
-próprio código.
+No price is written by hand here, because prices change. Every value you see comes from
+`llm_calls.cost_cents`, calculated with the price table in the code itself.
 
-## Uso e orçamento — o total do período
+## Usage and budget — the total for the period
 
-Abra **Agente de IA › Ver tudo em IA**, seção **Acompanhar o agente** ›
-**Uso e orçamento** (endereço `/app/ai/usage`, depois do domínio da sua
-instalação).
+Open **AI agent › See all in AI**, then **Usage and budget** (address `/app/ai/usage`, after your
+installation's domain).
 
-A tela mostra:
+The screen shows:
 
-- o **custo no período** e o **custo médio por turno**;
-- o card **Orçamento mensal de IA**, com o limite de gasto do mês. O mês do
-  gasto vira à meia-noite do dia 1º no **fuso da empresa**, não no seu (#6149);
-- os filtros **Agente** e **Tipo de uso**, que separam o custo por agente e por
-  ponto da IA — é assim que você acha o ponto que mais consome. No runbook de
-  SQL, o mesmo recorte é a coluna `llm_calls.purpose`, se você precisar descer
-  um nível.
+- the **cost in the period** and the **average cost per turn**;
+- the **monthly AI budget** card, with the month's spending limit. The spending month starts at
+  midnight on the 1st in the **company's time zone**, not yours (#6149);
+- the **Agent** and **Type of use** filters, which split the cost by agent and by AI item. That is
+  how you find the item that uses the most. In the SQL runbook, the same split is the column
+  `llm_calls.purpose`, if you need to go one level down.
 
-É a tela para responder "quanto gastei este mês" e para acompanhar se o uso
-está encostando no limite.
+This is the screen to answer "how much did I spend this month" and to see whether usage is getting
+close to the limit.
 
-Quando o modelo em uso não tem preço conhecido pelo produto, o custo dessas
-chamadas não entra na conta e o card avisa: **"Parte do que a IA gastou este
-mês não entra nesta conta…"**. Com esse aviso na tela, o número mostrado é
-menor que o real; acompanhe o gasto também no painel do seu provedor de IA.
+When the product doesn't know the price of the model in use, the cost of those calls isn't counted
+and the card warns that part of what the AI spent this month isn't included. With that warning on
+the screen, the number shown is lower than the real one; also check the spending in your AI
+provider's own panel.
 
-## Execuções — cada chamada, uma a uma
+## Runs — each call, one by one
 
-Abra **Agente de IA › Ver tudo em IA**, seção **Acompanhar o agente** ›
-**Execuções** (endereço `/app/ai/runs`).
+Open **AI agent › See all in AI**, then **Runs** (address `/app/ai/runs`).
 
-Cada linha é uma chamada que a IA fez, com o que deu certo e — quando falhou —
-o que aconteceu. A leitura útil para custo:
+Each row is one call the AI made, with what worked and, when it failed, what happened. What helps
+with cost:
 
-- **Assinatura × chave paga:** quando a assinatura do ChatGPT caiu e a chamada
-  saiu pela chave paga da OpenAI, a execução mostra o selo **reserva da
-  assinatura** e o **motivo da queda** (#6353). É aqui que você vê se um custo
-  inesperado veio de chamadas fora da assinatura.
+- **Subscription or paid key:** when the ChatGPT subscription failed and the call went through the
+  paid OpenAI key, the run shows a **subscription backup** badge and the **reason** (#6353). This is
+  where you see whether an unexpected cost came from calls outside the subscription.
 
-## Teste do agente — o custo de um teste
+## Agent test — the cost of one test
 
-Abra **Agente de IA › Agentes**, entre no agente e vá à aba **Teste** (ela fica
-liberada depois que o agente tem uma versão). Depois de cada teste, o painel
-mostra **Tokens in/out** e **Custo (cents)** do teste (#6768). Use antes de
-colar um prompt novo em produção: o custo do teste já aparece na hora, sem
-esperar a tela de uso atualizar.
+Open **AI agent › Agents**, enter the agent and go to the **Test** tab (available once the agent has
+a version). After each test, the panel shows **Tokens in/out** and the test's **Cost (cents)**
+(#6768). Use it before putting a new prompt into production: the cost appears at once, without
+waiting for the usage screen to refresh.
 
-## Custo médio de cada atendimento
+## Average cost of each conversation
 
-O total por atendimento ("quanto custa um cliente") cruza turnos com chamadas
-auxiliares e não tem tela própria hoje. O caminho pronto está no
-[`runbook de custo e latência`](runbooks/medir-custo-e-latencia-da-ia.md),
-**seção 2 — "Atendimentos por dia e custo médio de cada um"**. Aviso honesto:
-ali é SQL, rodado na VPS.
+The total per conversation ("how much does one client cost") combines turns with helper calls and
+has no screen of its own today. The ready path is in the
+[cost and latency runbook](runbooks/medir-custo-e-latencia-da-ia.md), **section 2**. To be clear:
+that is SQL, run on the VPS.
 
 ---
 
-## Resumo
+## Summary
 
-| Pergunta | Onde clicar |
+| Question | Where to click |
 |---|---|
-| Quanto gastei no mês? | **Uso e orçamento** |
-| Qual ponto da IA mais consome? | **Uso e orçamento**, filtro **Tipo de uso** |
-| Por que o custo subiu hoje? | **Execuções** (selo da reserva + motivo) |
-| Quanto custa testar um prompt? | Aba **Teste** do agente |
-| Quanto custa cada atendimento? | Runbook de custo, seção 2 (SQL) |
+| How much did I spend this month? | **Usage and budget** |
+| Which AI item uses the most? | **Usage and budget**, **Type of use** filter |
+| Why did the cost go up today? | **Runs** (backup badge + reason) |
+| How much does testing a prompt cost? | The agent's **Test** tab |
+| How much does each conversation cost? | Cost runbook, section 2 (SQL) |

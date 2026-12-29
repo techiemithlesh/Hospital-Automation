@@ -36,6 +36,7 @@
  * criar dado pessoal fora do alcance do titular — a mesma doutrina de
  * `message.edited` / `message.revoked`.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 
 import { type NextRequest } from "next/server";
@@ -84,7 +85,7 @@ export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> 
   const authz = await requireRole("viewer", { requestId, resource: "messages" });
   if (!authz.ok) return authz.response;
   const { user, org } = authz;
-  const t = (texto: string) => traduzir(texto, user.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, user.idioma ?? IDIOMA_PADRAO);
 
   const supabase = await createClient();
   const foraDoAlcance = await mensagemForaDoAlcance(

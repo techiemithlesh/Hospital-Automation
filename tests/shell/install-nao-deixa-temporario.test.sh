@@ -136,7 +136,7 @@ ENV
   OUT="$raiz/saida.txt"; TMPD="$raiz/tmp"; RC=0
   # `SUPABASE_ACCESS_TOKEN=` vazio: o marca-emails.sh não chama rede e ESCREVE a
   # pendência — é o caso em que o arquivo temporário tem conteúdo.
-  ( cd "$proj" && env PATH="$WORK/bin:$PATH" TMPDIR="$TMPD" \
+  ( cd "$proj" && env PATH="$WORK/bin:$PATH" NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR TMPDIR="$TMPD" \
       DOCKER_LOG="$raiz/docker.log" FAKE_CRONTAB="$raiz/crontab.txt" \
       SUPABASE_ACCESS_TOKEN= "$@" \
       bash hostgator-setup-kit/install.sh --yes

@@ -159,11 +159,11 @@ describe("gravar_modelos_do_gotrue: o assunto nasce no idioma da instalação", 
     expect(valor(sb, "GOTRUE_MAILER_SUBJECTS_RECOVERY")).toBe("Redefinir sua senha");
   });
 
-  it("sem APP_LOCALE no .env do app: cai em português, como antes", () => {
+  it("sem APP_LOCALE no .env do app: cai no idioma desta edição (inglês)", () => {
     const { app, sb } = instalacao(null);
     gravar(app, sb);
 
-    expect(valor(sb, "GOTRUE_MAILER_SUBJECTS_CONFIRMATION")).toBe("Confirme seu e-mail");
+    expect(valor(sb, "GOTRUE_MAILER_SUBJECTS_CONFIRMATION")).toBe("Confirm your email");
   });
 
   it("etiqueta regional (es-MX) casa pelo primário", () => {

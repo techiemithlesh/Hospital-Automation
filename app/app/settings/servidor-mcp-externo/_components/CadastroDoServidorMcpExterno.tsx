@@ -301,7 +301,7 @@ export function CadastroDoServidorMcpExterno({ liberadasIniciais = "" }: { liber
 
       {erro ? (
         <p data-testid="erro" role="alert" className="text-sm text-destructive">
-          {erro}
+          {t(erro)}
         </p>
       ) : null}
 

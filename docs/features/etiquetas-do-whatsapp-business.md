@@ -1,106 +1,94 @@
-# Trazer a base do WhatsApp Business para o CRM (etiquetas)
+# Bringing your WhatsApp Business contacts into the CRM (labels)
 
-> Origem: issue #5296 (comunidade, post "Etiquetas WhatsApp Business"). Este é o
-> passo a passo da **saída 1** — a instrução que faz as outras funcionarem. O que
-> já está no produto e o que ainda não está aparecem separados, de propósito: o
-> documento não promete sincronização que não existe.
+> Source: the original project's issue #5296. What already exists in the product and what doesn't
+> are kept separate on purpose: this guide doesn't promise a sync that doesn't exist.
 
-Quem já usa o **aplicativo WhatsApp Business** costuma organizar a base por
-etiquetas do próprio WhatsApp (por exemplo `Interessados`, `Clientes`,
-`Novos contatos`). No Deskcomm essas etiquetas não chegam sozinhas: elas viram
-**marcadores de contato** (o campo de etiquetas do CRM) por um destes caminhos.
+People who already use the **WhatsApp Business app** usually organize contacts with WhatsApp's own
+labels (for example `Interested`, `Patients`, `New contacts`). Those labels don't reach the CRM by
+themselves: they become **contact tags** in one of these ways.
 
-## Antes de começar: o que "etiqueta do CRM" é
+## Before you start: what a "CRM tag" is
 
-- A etiqueta do contato é um marcador de texto em minúsculas, com no máximo 40
-  caracteres, e **cada contato aceita até 20** marcadores. O teto de 20 é o
-  mesmo da planilha, do lote e da ficha — não é um número desta importação.
-- Os dois caminhos abaixo **somam** etiquetas. Nenhum deles remove etiqueta que
-  o contato já tem: a etiqueta que já estava fica, e a nova entra no fim.
-- A campanha já filtra por etiqueta ("Com alguma destas etiquetas"), então a
-  etiqueta é o que amarra a base trazida ao público do disparo.
+- A contact tag is a lowercase text marker with up to 40 characters, and **each contact takes up to
+  20**. The limit of 20 is the same in the spreadsheet, in bulk and on the record.
+- The two import paths below **add** tags. Neither removes a tag the contact already has: existing
+  tags stay, and the new one goes at the end.
+- Campaigns already filter by tag ("With any of these tags"), so the tag is what links the imported
+  contacts to the campaign's audience.
 
-## Caminho 1 — Importar etiquetas do WhatsApp (recomendado)
+## Path 1 — Import labels from WhatsApp (recommended)
 
-Para quem conectou o número por QR (a conexão que conversa com o **aplicativo**
-WhatsApp Business) e quer as etiquetas **sem montar planilha**:
+For those who connected the number by QR (the connection that talks to the WhatsApp Business **app**)
+and want the labels **without making a spreadsheet**:
 
-1. Abra **Contatos**.
-2. Clique em **Importar etiquetas do WhatsApp**.
-3. Escolha o número conectado, se houver mais de um, e confirme.
-4. Leia o resumo: quantas etiquetas o aplicativo devolveu, quantas viraram
-   marcador, quantos contatos receberam etiqueta nova e quantas conversas não
-   têm contato no CRM.
+1. Open **Contacts**.
+2. Click **Import WhatsApp labels**.
+3. Choose the connected number, if there is more than one, and confirm.
+4. Read the summary: how many labels the app returned, how many became tags, how many contacts got a
+   new tag and how many conversations have no contact in the CRM.
 
-O que este caminho faz e não faz:
+What this path does and doesn't do:
 
-- Lê as etiquetas do aplicativo e as conversas de cada uma, e **soma** a
-  etiqueta aos contatos **que já existem** no CRM — casando pelo telefone.
-- **Não cria contato**: conversa que ainda não é ficha no CRM é contada como
-  "sem contato" no resumo e não vira cadastro. Traga esses contatos antes pelo
-  caminho 2 ou por "Sincronizar agenda".
-- **Não altera o WhatsApp**: nada é escrito no aplicativo, nenhuma etiqueta é
-  criada ou removida lá. É uma leitura de mão única.
-- Ignora as **listas embutidas** do aplicativo (Não lidas, Grupos, Favoritos,
-  Leads): elas moram no mesmo lugar que as etiquetas, mas não são etiqueta de
-  negócio e não viram marcador.
-- Conversa de identidade `@lid` (número ainda não resolvido) não tem telefone
-  para casar e também entra em "sem contato". Conversa de **grupo** é ignorada:
-  não vira marcador e não aparece no resumo.
-- Rodar de novo é seguro: a soma não repete etiqueta e não mexe nas que o
-  contato já tinha.
+- Reads the app's labels and each one's conversations, and **adds** the tag to contacts that
+  **already exist** in the CRM, matching by phone number.
+- **Doesn't create contacts**: a conversation that isn't a record in the CRM yet is counted as
+  "without a contact" in the summary. Bring those contacts first through path 2 or by syncing the
+  phone's address book.
+- **Doesn't change WhatsApp**: nothing is written to the app, and no label is created or removed
+  there. It is one-way reading.
+- Ignores the app's **built-in lists** (Unread, Groups, Favorites, Leads): they are stored in the same
+  place but aren't business labels.
+- A conversation with an `@lid` identity (number not resolved yet) has no phone to match and also
+  counts as "without a contact". **Group** conversations are ignored and don't appear in the summary.
+- Running it again is safe: it doesn't repeat tags or touch the ones the contact already had.
 
-## Caminho 2 — Planilha CSV com a coluna de etiquetas
+## Path 2 — CSV spreadsheet with a tags column
 
-Para base exportada/Organizada fora do aplicativo, ou para quem quer revisar
-linha a linha antes de entrar:
+For contacts exported/organized outside the app, or if you want to review row by row first:
 
-1. Monte um arquivo `.csv` com cabeçalho. A coluna de etiquetas pode se chamar
-   `etiquetas` ou `tags` (as duas são reconhecidas).
-2. Separe as etiquetas de um mesmo contato por ponto e vírgula (`;`) — o `|`
-   também é aceito. Exemplo de linha:
-   `Maria Souza;+5511999999999;interessados;clientes` com o cabeçalho
-   `nome;telefone;etiquetas`.
-3. No Excel, salve como **CSV UTF-8**.
-4. Em **Contatos**, clique em **Importar CSV**, escolha o arquivo e **marque**
-   **Acrescentar etiquetas aos contatos que já existem**.
-5. Leia o resumo: importados, já existentes com etiqueta acrescentada e quantas
-   etiquetas foram somadas.
+1. Make a `.csv` file with a header. The tags column can be called `etiquetas` or `tags` (both are
+   recognized).
+2. Separate one contact's tags with a semicolon (`;`); `|` is also accepted. For example, with
+   commas between columns:
 
-Com a opção **desmarcada** — o padrão —, o contato que já existe continua sendo
-pulado como duplicado, exatamente como antes. Marcada, ele não é recriado e não
-tem a lista trocada: as etiquetas da planilha entram junto das que ele já tem.
+   ```csv
+   name,phone,tags
+   Priya Sharma,+919876543210,interested;patient
+   ```
+3. In Excel, save as **CSV UTF-8**.
+4. In **Contacts**, click **Import CSV**, choose the file and **tick** the option to **add tags to
+   contacts that already exist**.
+5. Read the summary: imported, already existing with a tag added, and how many tags were added.
 
-## Caminho 3 — Lote manual na lista de contatos
+With the option **unticked** (the default), a contact that already exists is skipped as a duplicate.
+When ticked, it isn't recreated and its list isn't replaced: the spreadsheet's tags join the ones it
+already has.
 
-Para um ajuste pontual, sem arquivo e sem conexão:
+## Path 3 — In bulk, by hand, in the contacts list
 
-1. Em **Contatos**, filtre ou busque quem você quer etiquetar.
-2. Selecione os contatos (a caixa do cabeçalho seleciona os visíveis).
-3. Na barra do lote, use **Adicionar etiqueta** e digite a etiqueta.
+For a small adjustment, with no file and no connection:
 
-É o mesmo resultado dos outros dois caminhos, contato por contato — serve para
-corrigir o que passou, não para trazer base grande.
+1. In **Contacts**, filter or search for the people you want to tag.
+2. Select the contacts (the box in the header selects the visible ones).
+3. In the bulk bar, use **Add tag** and type the tag.
 
-## O que ainda não existe (saída 4)
+The result is the same as the other two paths. It is meant for fixing what was missed, not for
+bringing in a large list.
 
-**Não existe sincronização contínua** das etiquetas entre o WhatsApp Business e
-o CRM. Os três caminhos acima são passadas pontuais: rodam no clique e não
-voltam a olhar o aplicativo sozinhos.
+## What doesn't exist yet
 
-A sincronização nos dois sentidos é **decisão de produto** em aberto na issue
-#5296: quando o mesmo contato tem etiquetas diferentes dos dois lados, **qual
-lado manda**? Sobrescrever o CRM com o WhatsApp apagaria organização feita na
-tela; sobrescrever o WhatsApp com o CRM apagaria a organização feita no
-aparelho; unir os dois nunca remove etiqueta e transforma qualquer remoção em
-impossível. Enquanto essa resposta não existir, o produto não escreve no
-aplicativo — e é por isso que a importação é só de leitura.
+There is **no continuous sync** of labels between WhatsApp Business and the CRM. The three paths
+above are one-off: they run when you click and don't look at the app again by themselves.
 
-## Como conferir depois de importar
+Two-way sync is an open product decision: when the same contact has different labels on each side,
+**which side wins**? Overwriting the CRM with WhatsApp would erase organization done on the screen;
+overwriting WhatsApp with the CRM would erase organization done on the phone; merging both never
+removes a label. Until that is decided, the product doesn't write to the app, which is why the import
+is read-only.
 
-- Em **Contatos**, filtre por etiqueta e conte os contatos: o número precisa
-  bater com o "contatos com etiqueta" do resumo.
-- Abra a ficha de um contato importado: as etiquetas antigas continuam lá, com
-  as novas no fim da lista.
-- Em **Campanhas › Nova**, escolha "Com alguma destas etiquetas" e a etiqueta
-  trazida: a prévia deve mostrar o mesmo público.
+## How to check after importing
+
+- In **Contacts**, filter by tag and count the contacts: the number must match the summary.
+- Open an imported contact's record: the old tags are still there, with the new ones at the end.
+- In **Campaigns › New**, choose "With any of these tags" and the imported tag: the preview should
+  show the same audience.

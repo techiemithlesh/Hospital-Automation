@@ -49,6 +49,7 @@
  * lá a frase é INSTRUÇÃO ao modelo, aqui é FALA ao cliente.
  */
 
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { createHash } from "node:crypto";
 
 import { normalizarFraseDoAviso } from "./frase-do-aviso-configurada";
@@ -448,7 +449,7 @@ const TEXTOS: Record<"pt" | "es" | "tr" | "fr" | "en", TextosDoAviso> = {
  * ausente) segue em português, que é o comportamento de antes desta tabela.
  */
 function textosDoIdioma(idioma: string | null | undefined): TextosDoAviso {
-  const codigo = (idioma ?? "").trim().toLowerCase();
+  const codigo = (idioma || IDIOMA_PADRAO).trim().toLowerCase();
   if (codigo.startsWith("es")) return TEXTOS.es;
   if (codigo.startsWith("tr")) return TEXTOS.tr;
   if (codigo.startsWith("fr")) return TEXTOS.fr;

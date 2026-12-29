@@ -58,7 +58,7 @@ function normalizar(s: string): string {
 const RE_DATA_BR = /\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})\b/;
 const RE_DATA_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/;
 const RE_ACENO =
-  /^(ok|okay|blz|beleza|certo|ta|tá|entendi|entendido|vlw|valeu|obg|obrigado|obrigada|kkk+|rs+|haha+|hehe+|👍+|👌+|🙏+|❤️?|sim|nao|não|n|claro|isso|certo|beleza|depois eu vejo|vou ver|deixa eu ver|vou verificar)$/;
+  /^(ok|okay|blz|beleza|certo|ta|tá|entendi|entendido|vlw|valeu|obg|obrigado|obrigada|kkk+|rs+|haha+|hehe+|👍+|👌+|🙏+|❤️?|sim|nao|não|n|yes|no|thanks|thank you|theek hai|thik hai|haan|nahi|claro|isso|certo|beleza|depois eu vejo|vou ver|deixa eu ver|vou verificar)$/;
 
 /** Sem emoji, sem pontuação e sem espaços supérfluos — base das comparações. */
 function soPalavras(texto: string): string {
@@ -206,13 +206,13 @@ function capturarBooleano(
   // Sem contexto e mensagem longa ("tenho interesse em uma moto") não é resposta
   // a um sim/não — booleano só captura em réplica curta ou com pista do rótulo.
   if (!temContexto && tokens(bruto).length > 3) return null;
-  const neg = /\b(nao|nunca|negativo|falso|sem)\b/.test(` ${n} `);
+  const neg = /\b(nao|nunca|negativo|falso|sem|no|nope|not|never|nahi|nahin|nhi)\b|नहीं|नही|(?<!\p{L})না(?!\p{L})/u.test(` ${n} `);
   // A lista FORTE vale sempre. "tenho"/"possuo"/"sou" são genéricos demais
   // sozinhos — "tenho interesse em uma moto" virava `true` para o campo CNH —
   // então só contam quando o RÓTULO está presente ("tenho cnh", "tenho
   // habilitação"): aí a palavra carrega o sentido de posse do campo.
   const forte =
-    /\b(sim|claro|isso|com certeza|positivo|verdadeiro|pode ser|exato|correto|ja tenho|ja possuo|eu tenho|eu possuo)\b/.test(
+    /\b(sim|claro|isso|com certeza|positivo|verdadeiro|pode ser|exato|correto|ja tenho|ja possuo|eu tenho|eu possuo|yes|yeah|yep|sure|of course|correct|i do|i have|haan|haa|ji|bilkul)\b|हाँ|हां|(?<!\p{L})जी(?![\p{L}\p{M}])|হ্যাঁ/u.test(
       ` ${n} `,
     );
   const comContexto = temContexto && /\b(tenho|possuo|sou)\b/.test(` ${n} `);

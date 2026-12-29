@@ -187,7 +187,7 @@ export function AgendaFeegow({
           role="alert"
           className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
         >
-          {erro}
+          {t(erro)}
         </p>
       )}
       {consulta && (

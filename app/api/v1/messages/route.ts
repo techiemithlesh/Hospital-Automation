@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST /api/v1/messages — envia mensagem outbound (handler em ./_handler.ts).
@@ -234,7 +235,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     throw err;
   }
 
-  const t = (texto: string) => traduzir(texto, idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, idioma ?? IDIOMA_PADRAO);
 
   /**
    * ─── Os dois identificadores juntos são AMBIGUIDADE (#4513) ───────────────

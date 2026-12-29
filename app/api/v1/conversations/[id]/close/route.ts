@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { z } from "zod";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   // sessão passa sem contagem (quem digita é uma pessoa).
   const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
   if (teto) return teto;
-  const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
 
   try {
     const { conversation, devolucao, already_closed, idempotent_replay } = await fecharConversaHandler(

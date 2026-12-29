@@ -36,6 +36,7 @@
  * ele vira ramo por idioma.
  */
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 import { createHash } from "node:crypto";
 
@@ -128,7 +129,7 @@ function mensagemDoBrasil(args: SendArgs, shortId: string): Mensagem {
   // nos arts. 7 e 11). O Brasil declara "Direito exercido"; o `??` cobre só
   // payload construído à mão em teste — este caminho é o do perfil padrão.
   const rotulo = args.perfil.lei?.rotuloNoDocumento ?? "Base legal";
-  const expiresFmt = args.expiresAt.toLocaleString("pt-BR", {
+  const expiresFmt = args.expiresAt.toLocaleString(TAG_PADRAO, {
     timeZone: FUSO_PADRAO,
   });
 

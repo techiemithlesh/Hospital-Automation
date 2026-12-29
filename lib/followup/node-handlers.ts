@@ -236,7 +236,7 @@ export function destinoJaPreenchido(lead: LeadFacts, saveTo: ReplySaveTo): boole
 /** Resposta que MANTÉM o valor já gravado no modo `confirm`. */
 export function ehConfirmacao(body: string): boolean {
   const t = body.trim().toLowerCase();
-  return /^(sim|s|yes|ok|isso|correto|confirmo|confirmar|pode)([.!]?)$/.test(t) || t === "isso mesmo";
+  return /^(sim|s|yes|y|yes please|yes correct|correct|right|confirm|haan|haan ji|ha|han|ji|ji haan|sahi hai|हाँ|हां|जी|जी हाँ|जी हां|হ্যাঁ|ok|isso|correto|confirmo|confirmar|pode)([.!]?)$/.test(t) || t === "isso mesmo";
 }
 
 function modoSeJaExiste(node: Extract<FlowNode, { type: "match_reply" }>): "skip" | "overwrite" | "confirm" {

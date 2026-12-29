@@ -1,3 +1,4 @@
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -152,7 +153,7 @@ export default async function AiUsagePage({ searchParams }: PageProps) {
                   "das chamadas de turno passaram de 100 mil tokens de entrada nos últimos 30 dias",
                   idioma,
                 )}
-                {` (${aviso.acima_do_limite.toLocaleString("pt-BR")} de ${aviso.chamadas.toLocaleString("pt-BR")}).`}
+                {` (${aviso.acima_do_limite.toLocaleString(TAG_PADRAO)} de ${aviso.chamadas.toLocaleString(TAG_PADRAO)}).`}
               </li>
             ))}
           </ul>

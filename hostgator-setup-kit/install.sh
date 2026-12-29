@@ -18,7 +18,7 @@ set -euo pipefail
 # de qualquer 'cd' (step 2 pode entrar num repo clonado à parte).
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 
-REPO_URL="${REPO_URL:-https://github.com/melgarafael/DeskcommCRM.git}"
+REPO_URL="${REPO_URL:-https://github.com/techiemithlesh/Hospital-Automation.git}"
 # Duas constantes, de propósito com nomes que não se confundem: quem travou
 # recebe SEMPRE a gratuita (ajuda, não página de vendas); a paga só aparece, dita
 # como paga, no fim feliz. O comecar.sh tem a gêmea da gratuita. Link repetido
@@ -341,9 +341,9 @@ v_locale() {
 # aqui, e nas duas pontas de uma vez.
 # Defaults for this edition; NEXT_PUBLIC_PAIS_DA_INSTALACAO=BR restores the original project's.
 if [ "${NEXT_PUBLIC_PAIS_DA_INSTALACAO:-IN}" = BR ]; then
-  NOME_PADRAO_DO_APP=DeskcommCRM; REGIAO_PADRAO_DO_SUPABASE=sa-east-1
+  OPCAO_PADRAO_DE_IDIOMA=1; NOME_PADRAO_DO_APP=DeskcommCRM; REGIAO_PADRAO_DO_SUPABASE=sa-east-1
 else
-  NOME_PADRAO_DO_APP=Medbandhu; REGIAO_PADRAO_DO_SUPABASE=ap-south-1
+  OPCAO_PADRAO_DE_IDIOMA=3; NOME_PADRAO_DO_APP=Medbandhu; REGIAO_PADRAO_DO_SUPABASE=ap-south-1
 fi
 
 codigo_do_idioma() {  # codigo_do_idioma <''|1|2|3|4|pt-BR|es|en|fr> → pt-BR|es|en|fr
@@ -1525,7 +1525,7 @@ FIELDS=(
   # Idioma da instalação. Fica JUNTO do nome do produto de propósito: as duas
   # perguntas são "como o sistema se apresenta", e separá-las faria a segunda
   # parecer configuração técnica.
-  "APP_LOCALE|Idioma do sistema — 1) Português  2) Español  3) English  4) Français (Enter = Português)|1|v_locale||"
+  "APP_LOCALE|Idioma do sistema — 1) Português  2) Español  3) English  4) Français (Enter = Português)|${OPCAO_PADRAO_DE_IDIOMA}|v_locale||"
   # Sem default, e `opcional`: em `--yes` o `ask_one` devolve 0 sem associar a
   # variável (campo sem default e sem `opcional` morre em `die`), e o `envq` lá
   # embaixo usa `${APP_ACCENT_HEX:-}`. Enter = a cor do produto, que é o
@@ -1916,7 +1916,7 @@ esac
   # bootstrap, o SQL abaixo, um operador conferindo — precisa do código. A tabela
   # é a MESMA de `v_locale` (`codigo_do_idioma`): duas listas gravariam em
   # português um idioma que o menu já aceita, e sem erro nenhum.
-  APP_LOCALE="$(codigo_do_idioma "${APP_LOCALE:-}")" || APP_LOCALE="pt-BR"
+  APP_LOCALE="$(codigo_do_idioma "${APP_LOCALE:-}")" || APP_LOCALE="$(codigo_do_idioma '')"
   envq APP_NAME "$APP_NAME"
   envq APP_LOCALE "$APP_LOCALE"
   # Idioma da CLI (t()/_i18n.sh) — distinto de APP_LOCALE, que é o idioma da
@@ -2386,7 +2386,7 @@ curl -fsS -X POST "${SUPABASE_INTERNAL_URL:-${NEXT_PUBLIC_SUPABASE_URL}}/auth/v1
   -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
   -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
   -H "Content-Type: application/json" \
-  -d "{\"email\":\"${OWNER_EMAIL}\",\"password\":\"${OWNER_PASSWORD}\",\"email_confirm\":true,\"user_metadata\":{\"locale\":\"${APP_LOCALE:-pt-BR}\"}}" \
+  -d "{\"email\":\"${OWNER_EMAIL}\",\"password\":\"${OWNER_PASSWORD}\",\"email_confirm\":true,\"user_metadata\":{\"locale\":\"${APP_LOCALE:-en}\"}}" \
   >/dev/null 2>&1 || true
 
 # 2) Resolve o id direto do auth.users e cria org + membership + platform_admin.
@@ -2411,7 +2411,7 @@ begin
     -- própria cai neste valor, então gravar só no dono entregaria o sistema em
     -- português para todo mundo que ele convidasse numa instalação em espanhol.
     insert into public.organizations (slug, display_name, legal_name, locale, created_by)
-    values ('minha-empresa','Minha Empresa','Minha Empresa','${APP_LOCALE:-pt-BR}', v_uid)
+    values ('minha-empresa','Minha Empresa','Minha Empresa','${APP_LOCALE:-en}', v_uid)
     returning id into v_org;
   else
     -- Re-execução do instalador com outra resposta: quem rodou de novo para
@@ -2419,7 +2419,7 @@ begin
     -- estiver no padrão — se alguém já escolheu pela tela, a escolha dela vale
     -- mais que uma resposta repetida no terminal.
     update public.organizations
-       set locale = '${APP_LOCALE:-pt-BR}'
+       set locale = '${APP_LOCALE:-en}'
      where id = v_org and coalesce(locale, 'pt-BR') = 'pt-BR';
   end if;
   -- O provedor que a pessoa ESCOLHEU passa a valer no banco. O trigger

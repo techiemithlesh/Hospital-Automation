@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 
 /**
@@ -31,7 +32,7 @@ import { TracosDoTurno } from "./TracosDoTurno";
  * O MESMO formato da tela de Uso — as duas leem `llm_calls.cost_cents`, que é
  * centavo de DÓLAR (`pricing.ts` cota o provedor em USD).
  */
-const usd = new Intl.NumberFormat("pt-BR", {
+const usd = new Intl.NumberFormat(TAG_PADRAO, {
   style: "currency",
   currency: "USD",
   // 6 casas porque uma execução isolada custa fração de centavo, e arredondar

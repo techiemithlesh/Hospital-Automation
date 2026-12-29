@@ -39,6 +39,7 @@
  * `respostas`/`campos`: perder o que a pessoa digitou seria pior que não casar
  * contato, e é do valor cru que quem depurar a fonte precisa.
  */
+import { chaveDeFormulario, NOMES_NA_INDIA, TELEFONES_NA_INDIA } from "@/lib/leads/campos-de-identidade";
 import { normalizePhoneBR } from "@/lib/channels/phone-variants";
 
 /** Uma resposta do formulário, como a Meta manda: rótulo técnico + valores. */
@@ -119,7 +120,7 @@ export type LeituraDoLeadAds =
  * importam: o mesmo formulário chega como `Full Name`, `full_name` ou
  * `Nome Completo` conforme quem montou.
  */
-const CAMPOS_DE_NOME = ["full_name", "nome_completo", "nome", "name"] as const;
+const CAMPOS_DE_NOME = ["full_name", "nome_completo", "nome", "name", ...NOMES_NA_INDIA];
 const CAMPOS_DE_TELEFONE = [
   "phone_number",
   "telefone",
@@ -127,7 +128,8 @@ const CAMPOS_DE_TELEFONE = [
   "celular",
   "whatsapp",
   "phone",
-] as const;
+  ...TELEFONES_NA_INDIA,
+];
 const CAMPOS_DE_EMAIL = ["email", "e_mail", "email_address", "correio_eletronico"] as const;
 
 /**
@@ -137,15 +139,7 @@ const CAMPOS_DE_EMAIL = ["email", "e_mail", "email_address", "correio_eletronico
  * caírem na mesma chave — e é o mesmo tratamento que `lib/contacts` usa para
  * etiqueta e busca.
  */
-function chaveCanonica(bruto: string): string {
-  return bruto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
+const chaveCanonica = chaveDeFormulario;
 
 function texto(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() !== "" ? valor.trim() : null;

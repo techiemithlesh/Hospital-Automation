@@ -9,9 +9,20 @@ import {
 import { mostrarAvisoOrgDivergente } from "@/lib/auth/aviso-org-divergente";
 import { CODIGO_ORG_DIVERGENTE, HEADER_ORG_DA_ABA, orgDaAba } from "@/lib/auth/org-da-aba";
 import { CODIGO_SENHA_PROVISORIA } from "@/lib/auth/senha-provisoria";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { randomId } from "@/lib/random-id";
 import { registrarRetentativa } from "@/lib/api/registro-de-retentativa";
 import { entrarEmVoo, sairDeVoo } from "@/lib/api/requisicoes-em-voo";
+
+/**
+ * A API escreve as mensagens em português; quem lê é a pessoa da tela. O idioma
+ * vem de `<html lang>`, que o `IdiomaProvider` mantém igual ao da interface.
+ */
+function mensagemNoIdiomaDaTela(mensagem: string | undefined): string | undefined {
+  if (!mensagem || typeof document === "undefined") return mensagem;
+  return traduzir(mensagem, normalizarIdioma(document.documentElement.lang));
+}
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
@@ -453,7 +464,7 @@ async function executarRequisicao<T>(
           e.code ?? synthesizeCode(res.status),
           e.details,
           e.request_id ?? responseRequestId,
-          e.message,
+          mensagemNoIdiomaDaTela(e.message),
         );
       }
       throw new ApiError(

@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { escritaComMarca, marcaDoAssistido } from "@/lib/automation/parada-no-assistido";
 import { guardServiceEffect } from "@/lib/atendimento/fronteira-server";
 import { observeServiceOrigin } from "@/lib/atendimento/origem";
@@ -97,7 +98,7 @@ async function ownerPatchOrThrow(
       ctx.requestId,
       traduzir(
         "Um lead tem um dono: informe owner_user_id OU owner_agent_id.",
-        ctx.idioma ?? "pt-BR",
+        ctx.idioma ?? IDIOMA_PADRAO,
       ),
     );
   }
@@ -121,7 +122,7 @@ async function ownerPatchOrThrow(
         "validation_failed",
         undefined,
         ctx.requestId,
-        traduzir("Agente não encontrado nesta organização.", ctx.idioma ?? "pt-BR"),
+        traduzir("Agente não encontrado nesta organização.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
   }
@@ -158,7 +159,7 @@ async function ownerPatchOrThrow(
         "validation_failed",
         undefined,
         ctx.requestId,
-        traduzir("Responsável não é um atendente ativo desta organização.", ctx.idioma ?? "pt-BR"),
+        traduzir("Responsável não é um atendente ativo desta organização.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
   }
@@ -200,7 +201,7 @@ async function contatoDaOrgOrThrow(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   // Contato pessoal está fora da operação (spec 21, decisão 3): nenhum negócio
@@ -211,7 +212,7 @@ async function contatoDaOrgOrThrow(
       "forbidden",
       undefined,
       ctx.requestId,
-      traduzir("Contato marcado como pessoal.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato marcado como pessoal.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 }
@@ -250,7 +251,7 @@ async function recusaPessoalNaEscrita(
       "forbidden",
       undefined,
       ctx.requestId,
-      traduzir("Contato marcado como pessoal.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato marcado como pessoal.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 }
@@ -277,7 +278,7 @@ function recusaDaGuardaDoBanco(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   if (erro?.code === "PT422") {
@@ -286,7 +287,7 @@ function recusaDaGuardaDoBanco(
       "validation_failed",
       undefined,
       ctx.requestId,
-      traduzir("Responsável não é um atendente ativo desta organização.", ctx.idioma ?? "pt-BR"),
+      traduzir("Responsável não é um atendente ativo desta organização.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   // Uma cópia aberta por negócio de origem e funil (#5281): criar ou editar o
@@ -305,7 +306,7 @@ function recusaDaGuardaDoBanco(
       ctx.requestId,
       traduzir(
         "Sem permissão para salvar este negócio: pela visibilidade definida na organização, ele ficaria fora do que você pode ver.",
-        ctx.idioma ?? "pt-BR",
+        ctx.idioma ?? IDIOMA_PADRAO,
       ),
     );
   }
@@ -464,7 +465,7 @@ export async function listLeadsHandler(
         "invalid_cursor",
         undefined,
         ctx.requestId,
-        traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
+        traduzir("Cursor inválido.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
     query = query.or(
@@ -538,7 +539,7 @@ export async function countLeadsHandler(
       "validation_error",
       undefined,
       ctx.requestId,
-      traduzir("por_etapa exige pipeline_id e não combina com stage_id.", ctx.idioma ?? "pt-BR"),
+      traduzir("por_etapa exige pipeline_id e não combina com stage_id.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -635,7 +636,7 @@ export async function getLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Lead não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   // Negócio de pessoal some até por link direto (spec 21, etapa 12): o mesmo
@@ -653,7 +654,7 @@ export async function getLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Lead não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   return ocultarProvaMetaNaResposta(data as Record<string, unknown>);
@@ -766,7 +767,7 @@ export async function createLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Stage não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Stage não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   if (stage.pipeline_id !== input.pipeline_id) {
@@ -775,7 +776,7 @@ export async function createLeadHandler(
       "stage_pipeline_mismatch",
       undefined,
       ctx.requestId,
-      traduzir("Stage não pertence ao pipeline informado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Stage não pertence ao pipeline informado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1035,7 +1036,7 @@ export async function createLeadHandler(
       "internal_error",
       undefined,
       ctx.requestId,
-      insErr?.message ?? traduzir("Falha ao criar lead.", ctx.idioma ?? "pt-BR"),
+      insErr?.message ?? traduzir("Falha ao criar lead.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1143,7 +1144,7 @@ export async function updateLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Lead não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1326,7 +1327,7 @@ export async function updateLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Lead não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1644,7 +1645,7 @@ export async function moveLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Lead não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   // Mover negócio de pessoal é escrita para fora da operação (spec 21, etapa 12).
@@ -1664,7 +1665,7 @@ export async function moveLeadHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Stage não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Stage não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   if (stage.pipeline_id !== lead.pipeline_id) {
@@ -1673,7 +1674,7 @@ export async function moveLeadHandler(
       "pipeline_immutable_use_clone",
       { use: "/api/v1/leads/{id}/clone" },
       ctx.requestId,
-      traduzir(RECUSA_DE_TROCA_DE_FUNIL, ctx.idioma ?? "pt-BR"),
+      traduzir(RECUSA_DE_TROCA_DE_FUNIL, ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1850,7 +1851,7 @@ export async function moveLeadHandler(
       "lead_stage_changed_concurrent",
       undefined,
       ctx.requestId,
-      traduzir("Lead foi modificado concorrentemente.", ctx.idioma ?? "pt-BR"),
+      traduzir("Lead foi modificado concorrentemente.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -2109,7 +2110,7 @@ export async function retomarLeadHandler(
   leadId: string,
   input: RetomarLeadInput = {},
 ): Promise<Record<string, unknown>> {
-  const idioma = ctx.idioma ?? "pt-BR";
+  const idioma = ctx.idioma ?? IDIOMA_PADRAO;
 
   const { data: origem, error: selErr } = await supabase
     .from("crm_leads")

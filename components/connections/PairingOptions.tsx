@@ -254,7 +254,7 @@ export function PairingOptions({
               </Button>
               {error && (
                 <p role="alert" className="text-sm text-error-fg">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               {code && (

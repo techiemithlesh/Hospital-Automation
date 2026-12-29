@@ -62,7 +62,7 @@ export function AgentRowMenu({ agent }: Props) {
             res.error === "cannot_archive_default"
               ? t("O agente padrão da organização não pode ser arquivado.")
               : res.message ?? `${t("Falha")}: ${res.error ?? "unknown"}`;
-          toast.error(message);
+          toast.error(t(message));
         }
       } catch {
         toast.error(t("Erro ao executar ação."));

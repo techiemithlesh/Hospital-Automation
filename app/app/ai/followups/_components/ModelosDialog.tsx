@@ -212,7 +212,7 @@ export function ModelosDialog({ open, onOpenChange, nomesExistentes }: Props) {
 
                 {erro?.modelo === modelo.id && (
                   <p role="alert" data-testid="erro-do-modelo" className="text-sm text-error-fg">
-                    {erro.mensagem}
+                    {t(erro.mensagem)}
                   </p>
                 )}
 

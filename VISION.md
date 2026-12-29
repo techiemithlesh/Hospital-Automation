@@ -1,79 +1,76 @@
-# 🧭 Visão — DeskcommCRM
+# 🧭 Vision — DeskcommCRM (the base of Medbandhu)
 
-> **O sistema operacional de vendas com agentes de IA, open source, nativo no WhatsApp.**
-> Este documento é a fonte da verdade do posicionamento do projeto. Tudo que for público (README, site, docs, descrições) deriva daqui.
+> **The open source, WhatsApp-native sales operating system with AI agents.**
+> This is the original project's positioning document, translated from Portuguese. Medbandhu is built on this code (MIT License).
 
 ---
 
-## O nome
+## The name
 
-**Deskcomm** vem de **Desk** (mesa) + **comm** (comércio): **o comercial de mesa**.
-A ideia que o nome carrega: toda a operação comercial de um negócio — atendimento, qualificação, funil, pós-venda — operada a partir de uma única mesa, por pessoas e por agentes de IA trabalhando juntos.
+**Deskcomm** comes from **Desk** + **comm** (commerce): **the sales desk**.
+The idea behind the name: a business's whole sales operation (conversations, qualification, pipeline, after-sales) run from a single desk, by people and AI agents working together.
 
-O "CRM" no nome é a categoria de entrada, não o teto. O DeskcommCRM é **mais que um CRM**: é o sistema onde a venda acontece.
+"CRM" in the name is the entry category, not the ceiling. DeskcommCRM is **more than a CRM**: it is the system where the sale happens.
 
-## De onde viemos, pra onde vamos
+## Where it came from and where it is going
 
-O projeto nasceu em 2026 como um CRM operacional para **e-commerce brasileiro** — WhatsApp via WAHA, integração Nuvemshop, LGPD nativa. Quando abrimos o código, a comunidade decidiu outra coisa: a maioria dos adopters passou a rodar o Deskcomm em **clínicas, infoprodutos, imobiliárias, agências e prestadores de serviço** — qualquer negócio que vende conversando.
+The project started in 2026 as an operational CRM for **Brazilian e-commerce**: WhatsApp through WAHA, Nuvemshop integration, native privacy compliance. When the code was opened, the community decided otherwise: most adopters started running Deskcomm in **clinics, digital products, real estate, agencies and service providers**, any business that sells by talking.
 
-Os pedidos de feature dessa comunidade empurraram o produto na direção que hoje é a nossa identidade: **agentes de IA cada vez mais capazes, integrados ao sistema via MCP, operando o CRM de verdade**. O e-commerce continua sendo um caso de uso de primeira classe (foi nosso berço e a integração Nuvemshop prova isso) — mas ele é **um** vertical, não **o** produto.
+The community's feature requests pushed the product towards what is its identity today: **AI agents that are more and more capable, integrated with the system through MCP, really operating the CRM**. E-commerce is still a first-class use case, but it is **one** vertical, not **the** product.
 
-**A transição, em uma frase:** de "CRM de e-commerce com IA" para **"sistema operacional de vendas com agentes de IA, para qualquer negócio que vende pelo WhatsApp"**.
+**The transition in one sentence:** from "e-commerce CRM with AI" to **"sales operating system with AI agents, for any business that sells on WhatsApp"**.
 
-## O que acreditamos sobre agentes de IA
+## What we believe about AI agents
 
-1. **Agente que opera, não chatbot que enfeita.** Nosso agente lê contexto real (histórico, perfil, pedido), consulta a base de conhecimento do tenant (RAG por organização), responde, qualifica, move o lead no funil — e é **assignee de primeira classe** no sistema, com as mesmas regras de governança de um atendente humano.
+1. **An agent that operates, not a decorative chatbot.** Our agent reads real context (history, profile, order), consults the tenant's knowledge base (RAG per organization), replies, qualifies, moves the lead in the pipeline, and is a **first-class assignee** in the system, with the same governance rules as a human agent.
 
-2. **Agentes que se auto-aprimoram.** O sistema é desenhado como um flywheel: conversas resolvidas viram conhecimento novo na base RAG; handoffs pro humano marcam onde o agente ainda não alcança; métricas e budget por tenant fecham o loop. Cada dia de operação torna o agente melhor — com **gate humano** nas decisões que importam. Essa é a aposta central do roadmap.
+2. **Agents that improve themselves.** The system is designed as a flywheel: resolved conversations become new knowledge in the RAG base; handoffs to people show where the agent can't reach yet; metrics and a budget per tenant close the loop. Each day of operation makes the agent better, with a **human gate** on the decisions that matter. This is the roadmap's central bet.
 
-3. **MCP como sistema nervoso.** O CRM inteiro é exposto como tools MCP — primeiro para os agentes internos, depois como contrato público. Um negócio deve poder plugar o agente que quiser (Claude, o que vier) e ele **opera** o Deskcomm: cria lead, responde cliente, agenda, consulta pedido. O CRM vira infraestrutura para agentes.
+3. **MCP as the nervous system.** The whole CRM is offered as MCP tools, first to internal agents, then as a public contract. A business should be able to plug in the agent it wants (Claude, or whatever comes) and have it **operate** Deskcomm: create leads, reply to clients, book, look up orders. The CRM becomes infrastructure for agents.
 
-4. **Humano no comando.** Handoff auditado, escopo por papel (RBAC), fila com posição, budget de IA por organização. Autonomia do agente cresce na medida em que a governança prova que ele acerta.
+4. **People in command.** Audited handoff, scope by role (RBAC), a queue with positions, an AI budget per organization. The agent's autonomy grows as governance proves that it gets things right.
 
-## Os pilares do produto
+## The pillars of the product
 
-| Pilar | O que significa na prática |
+| Pillar | What it means in practice |
 |---|---|
-| **Agentes de IA nativos** | RAG por tenant, análise de sentimento, handoff IA→humano auditado, IA como assignee, budget por org |
-| **CRM automatizado pela IA** | O agente move leads, aplica tags, dispara automações QUANDO/SE/ENTÃO — o funil anda sozinho |
-| **Ferramentas de apoio ao comercial** | Inbox em tempo real, kanban com fractional indexing, customer 360, métricas por atendente, roteamento automático |
-| **WhatsApp-native** | WAHA multi-número, anti-banimento, mídia, STOP detection — o canal onde o Brasil vende |
-| **Multi-nicho por design** | `vocabulary` configurável por pipeline (lead = Cliente/Paciente/Comprador; won = Pago/Agendado/Fechado) — o mesmo core serve e-commerce, clínica, imobiliária, infoproduto |
-| **Self-hosted de verdade** | Seus dados na sua VPS, kit de instalação com 1 comando, `baseline.sql` auto-curativo, atualização com 1 script |
-| **Compliance nativo** | Multi-tenant com RLS testada em CI, LGPD by-design (redact, data_request, anonimização), audit append-only |
+| **Native AI agents** | RAG per tenant, sentiment analysis, audited AI→human handoff, AI as assignee, budget per org |
+| **CRM automated by AI** | The agent moves leads, applies tags, runs WHEN/IF/THEN automations; the pipeline moves by itself |
+| **Tools for the sales team** | Real-time inbox, kanban with fractional indexing, customer 360, metrics per agent, automatic routing |
+| **WhatsApp-native** | Multi-number WAHA, anti-ban, media, STOP detection |
+| **Multi-niche by design** | Configurable `vocabulary` per pipeline (lead = Client/Patient/Buyer; won = Paid/Booked/Closed). The same core serves e-commerce, clinics, real estate and digital products |
+| **Really self-hosted** | Your data on your VPS, one-command installation kit, self-healing `baseline.sql`, one-script update |
+| **Native compliance** | Multi-tenant with RLS tested in CI, privacy by design (redact, data_request, anonymization), append-only audit |
 
-## Posicionamento
+## Positioning
 
-**Categoria de entrada (âncora):** a alternativa **open source e self-hosted** às plataformas fechadas de atendimento e vendas por WhatsApp (Kommo, Octadesk, Intercom, Zendesk).
+**Entry category (anchor):** the **open source, self-hosted** alternative to closed WhatsApp service and sales platforms (Kommo, Octadesk, Intercom, Zendesk).
 
-**Categoria própria (bandeira):** **sistema operacional de vendas com agentes de IA** — *AI Sales OS*. É pra onde a âncora nos leva: os incumbentes vendem assinatura de chat com bot acoplado; nós entregamos um sistema onde o agente de IA é operador nativo e o código é seu.
+**Own category (flag):** **sales operating system with AI agents** (*AI Sales OS*). The incumbents sell a chat subscription with a bot attached; this project delivers a system where the AI agent is a native operator and the code is yours.
 
-**Uma frase (pt-br):**
-> DeskcommCRM é o sistema operacional de vendas open source com agentes de IA nativos e WhatsApp — self-hosted, multi-tenant, para qualquer negócio que vende conversando.
-
-**One-liner (en):**
+**One-liner:**
 > Open-source AI sales OS: a self-hosted CRM where AI agents natively operate sales and support over WhatsApp — an open alternative to Kommo, Octadesk and Intercom.
 
-**Público:** negócios brasileiros (e além) que vendem pelo WhatsApp — e-commerce, clínicas, imobiliárias, infoprodutores, agências, serviços — e a comunidade dev/self-hosted que instala pra si ou pra clientes.
+**Audience:** businesses that sell on WhatsApp (e-commerce, clinics, real estate, digital products, agencies, services) and the dev/self-hosted community that installs it for themselves or for clients.
 
-## Modelo do projeto (sem letra miúda)
+## The original project's model (no small print)
 
-- **O software é 100% open source (MIT), completo, sem versão paga.** Nós não vendemos assinatura; quem instala pode cobrar os próprios clientes ([ADR-0004](docs/adr/0004-cobranca-do-revendedor.md)). Não existe feature travada.
-- **A monetização é por infraestrutura:** o projeto é desenvolvido em parceria com a **HostGator** — o caminho recomendado de produção é a VPS deles (datacenter em São Paulo), instalada pelo `hostgator-setup-kit` com 1 comando. Assinar pelo link de parceiro apoia o projeto e sai mais barato pra quem assina.
-- **O caminho genérico nunca é sabotado:** `docker compose` e o kit self-host funcionam em qualquer VPS. A parceria é o caminho recomendado, nunca o único. (Regra de ouro do open source sustentável: percepção de pegadinha mata a marca.)
+- **The software is 100% open source (MIT), complete, with no paid version.** The original project sells no subscription; whoever installs it can charge their own clients ([ADR-0004](docs/adr/0004-cobranca-do-revendedor.md)). No feature is locked.
+- **It earns through infrastructure:** the original project is developed in partnership with **HostGator**; its recommended production path is their VPS (datacenter in São Paulo), installed by `hostgator-setup-kit` with one command.
+- **The generic path is never sabotaged:** `docker compose` and the self-host kit work on any VPS. The partnership is the recommended path, never the only one.
 
-## Princípios de comunicação
+## Communication principles
 
-1. **Keyword primeiro, jargão depois.** Em todo título público: "open source", "AI agents", "WhatsApp", "CRM", "self-hosted" antes de qualquer nome interno de subsistema.
-2. **Mostrar, não descrever.** Screenshot/GIF do produto no primeiro scroll de qualquer página.
-3. **Âncora explícita.** "Alternativa open source a X" aparece no About do GitHub, no README e no site — é assim que a demanda dos incumbentes nos encontra (busca e LLMs).
-4. **E-commerce é exemplo, não definição.** Ao citar casos de uso, sempre em lista multi-nicho ("e-commerce, clínicas, imobiliárias...").
-5. **Transparência de modelo.** Parceria HostGator e telemetria declaradas em linguagem humana no README, nunca escondidas.
+1. **Keyword first, jargon later.** In every public title: "open source", "AI agents", "WhatsApp", "CRM", "self-hosted" before any internal subsystem name.
+2. **Show, don't describe.** A product screenshot/GIF in the first scroll of any page.
+3. **Explicit anchor.** "Open source alternative to X" appears in GitHub's About, in the README and on the website.
+4. **E-commerce is an example, not the definition.** When naming use cases, always use a multi-niche list ("e-commerce, clinics, real estate...").
+5. **A transparent model.** The HostGator partnership and telemetry are stated in plain language in the README, never hidden.
 
-## Norte de 3 anos
+## 3-year goal
 
-Ser a resposta padrão — do Google, do ChatGPT, do Reddit e do dev brasileiro — para a pergunta **"qual o melhor CRM open source com agentes de IA e WhatsApp?"**; com milhares de instâncias self-hosted rodando, um ecossistema de agentes plugados via MCP público, e um flywheel de auto-aprimoramento que faça cada instância vender melhor a cada mês de operação.
+To be the default answer to **"what is the best open source CRM with AI agents and WhatsApp?"**, with thousands of self-hosted instances running, an ecosystem of agents connected through public MCP, and a self-improvement flywheel that makes each instance sell better with each month of operation.
 
 ---
 
-*Última revisão: 2026-09-29 — quem instala pode cobrar os próprios clientes (ADR-0004). Anterior: 2026-07-19 — reposicionamento e-commerce → multi-nicho / AI Sales OS.*
+*Last reviewed in the original: 2026-09-29 (whoever installs can charge their own clients, ADR-0004). Before that: 2026-07-19 (repositioning from e-commerce to multi-niche / AI Sales OS).*

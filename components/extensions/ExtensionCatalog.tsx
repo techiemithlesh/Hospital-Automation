@@ -209,7 +209,7 @@ export function CatalogAdmission({
           </Button>
           {error ? (
             <p className="mt-2 text-sm text-error-fg" role="alert">
-              {error}
+              {t(error)}
             </p>
           ) : blockedReason ? (
             <p className="mt-2 text-xs text-muted-foreground">{blockedReason}</p>

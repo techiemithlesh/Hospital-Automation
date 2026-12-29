@@ -29,6 +29,7 @@
  *  - nada de dado pessoal, credencial ou conexão entra no arquivo.
  */
 
+import { camposNaLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { chaveDeNome } from "@/lib/leads/stage-editing";
 
 /** Uma resposta rápida do blueprint, na forma que a tela edita. */
@@ -59,7 +60,7 @@ export const LIMITE_DO_ATALHO = 40;
 /** Teto deste passo: uma lista inicial não é catálogo inteiro. */
 export const MAXIMO_DE_RESPOSTAS = 20;
 
-export const BLUEPRINTS: readonly BlueprintDeConfiguracao[] = [
+const BLUEPRINTS_DE_FABRICA: readonly BlueprintDeConfiguracao[] = [
   {
     id: "clinica",
     comoSeApresenta: "Clínica, consultório ou salão",
@@ -206,6 +207,11 @@ export const BLUEPRINTS: readonly BlueprintDeConfiguracao[] = [
   },
 ] as const;
 
+export const BLUEPRINTS: readonly BlueprintDeConfiguracao[] = camposNaLinguaDaInstalacao(
+  BLUEPRINTS_DE_FABRICA,
+  new Set(["titulo", "corpo", "atalho"]),
+);
+
 /** O último recurso — uma constante, nunca `BLUEPRINTS[0]`, como nos pacotes de funil. */
 export const BLUEPRINT_PADRAO: BlueprintDeConfiguracao =
   BLUEPRINTS.find((p) => p.id === "generico") ??
@@ -216,7 +222,7 @@ export const BLUEPRINT_PADRAO: BlueprintDeConfiguracao =
 /** Palavras que o próprio dono usaria, na mesma régua dos pacotes de funil. */
 const PISTAS: Record<string, RegExp> = {
   clinica:
-    /\b(cl[ií]nic|consult[óo]ri|dentist|odonto|m[ée]dic|terapeut|psic[óo]log|fisioterap|est[ée]tic|sal[ãa]o|barbear|petshop|veterin[áa]ri|nutricion)/i,
+    /\b(cl[ií]nic|hospital|doctor|\bdr\b|ivf|fertility|patholog|diagnostic|skin|hair|physio|consult[óo]ri|dentist|odonto|m[ée]dic|terapeut|psic[óo]log|fisioterap|est[ée]tic|sal[ãa]o|barbear|petshop|veterin[áa]ri|nutricion)/i,
   imobiliaria: /\b(imobili[áa]ri|corret|im[óo]ve|apartament|alugu[ée]|loteament|terren)/i,
   servicos:
     /\b(ag[êe]nci|consultori|advocac|advogad|contabil|arquitet|engenhar|reform|obra|marcenar|servi[çc]o|manuten[çc]|instala[çc])/i,

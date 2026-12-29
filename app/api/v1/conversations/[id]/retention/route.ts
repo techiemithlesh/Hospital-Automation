@@ -4,6 +4,7 @@
  * (client de sessão): responde POR QUE a resposta do assistente foi retida, com o
  * contexto dos knobs efetivos do número para a UI compor a copy leiga.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     if (!authz.ok) return authz.response;
     const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
     if (teto) return teto;
-    const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+    const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
     const foraDoAlcance = await conversaForaDoAlcance(
       authz.supabase,
       { organizationId: authz.organizationId, actor: authz.actor },
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   }
 
   const authUser = await loadAuthUser();
-  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? "pt-BR");
+  const t = (texto: string) => traduzir(texto, authUser?.idioma ?? IDIOMA_PADRAO);
   const ativa = await orgAtivaDaApi(authUser, requestId);
   if (!ativa.ok) return ativa.response;
   const activeOrg = ativa.org;

@@ -1,5 +1,6 @@
 "use client";
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -37,7 +38,7 @@ interface Resultado {
   };
 }
 
-const dinheiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
+const dinheiro = new Intl.NumberFormat(TAG_PADRAO, { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 function nomeDoModo(modo: string, t: (texto: string) => string): string {
   if (modo === "tradicional_comparacao") return t("IA de sempre decide; Jev observa");
   if (modo === "jev_comparacao") return t("Jev decide; comparação ativa");
@@ -135,7 +136,7 @@ export function RoteamentoResultados() {
           <Input id="filtro-contexto" type="number" min={0} max={16} value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder={t("Todas")} className="mt-1" />
         </div>
       </Card>
-      {erro && <Card className="p-4 text-sm text-destructive">{erro} <Button size="sm" variant="outline" onClick={() => void carregar()}>{t("Tentar de novo")}</Button></Card>}
+      {erro && <Card className="p-4 text-sm text-destructive">{t(erro)} <Button size="sm" variant="outline" onClick={() => void carregar()}>{t("Tentar de novo")}</Button></Card>}
       {!dados && !erro && <p className="text-sm text-muted-foreground">{t("Carregando…")}</p>}
       {r && <>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -231,7 +231,7 @@ export function FormularioDeComportamento({
 
         {erro && (
           <p className="text-sm text-destructive" role="alert">
-            {erro}
+            {t(erro)}
           </p>
         )}
       </CardContent>
@@ -647,7 +647,7 @@ export function FormularioDeModulos({
 
         {erro && (
           <p className="text-sm text-destructive" role="alert">
-            {erro}
+            {t(erro)}
           </p>
         )}
       </CardContent>

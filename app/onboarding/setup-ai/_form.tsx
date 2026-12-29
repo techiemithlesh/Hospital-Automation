@@ -1,5 +1,6 @@
 "use client";
 
+import { naLinguaDaInstalacao } from "@/lib/i18n/da-instalacao";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useT } from "@/hooks/i18n/useT";
@@ -99,7 +100,7 @@ function SeloDoItem({ estado, ondeLigar }: { estado: EstadoDoItem | null; ondeLi
 
 export function SetupAiForm({ capacidades, conferencias }: Props) {
   const t = useT();
-  const [name, setName] = useState("Atendente IA");
+  const [name, setName] = useState(naLinguaDaInstalacao("Atendente IA"));
   const [jeito, setJeito] = useState<PromptTemplate>("ecommerce_friendly");
   const [regras, setRegras] = useState("");
   const [naoPublicado, setNaoPublicado] = useState<string | null>(null);

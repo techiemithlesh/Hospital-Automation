@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { assertProspectingDelivery } from "@/lib/prospecting/guard";
 import { assertAgentOperationSupabase, mesmaOperacao } from "@/lib/ai/agents/operation";
 import {
@@ -420,7 +421,7 @@ function conversaNaoEncontrada(ctx: HandlerCtx): ApiError {
     "not_found",
     undefined,
     ctx.requestId,
-    traduzir("Conversa não encontrada.", ctx.idioma ?? "pt-BR"),
+    traduzir("Conversa não encontrada.", ctx.idioma ?? IDIOMA_PADRAO),
   );
 }
 
@@ -514,7 +515,7 @@ export async function listMessagesHandler(
         "invalid_cursor",
         undefined,
         ctx.requestId,
-        traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
+        traduzir("Cursor inválido.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
     query = query.or(
@@ -859,7 +860,7 @@ export async function sendMessageHandler(
       "forbidden",
       undefined,
       ctx.requestId,
-      traduzir("Contato bloqueou o atendimento.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato bloqueou o atendimento.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -892,7 +893,7 @@ export async function sendMessageHandler(
         "forbidden",
         undefined,
         ctx.requestId,
-        traduzir("Contato marcado como pessoal.", ctx.idioma ?? "pt-BR"),
+        traduzir("Contato marcado como pessoal.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
   }
@@ -934,7 +935,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Não foi possível conferir o número desta conversa. Nada foi enviado.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -963,8 +964,8 @@ export async function sendMessageHandler(
       // Traduz UMA vez: quando há continuação, a frase vem do modelo já
       // traduzido (`mensagemDaContinua`), com o nome colado depois.
       const mensagem = continua
-        ? mensagemDaContinua(continua, (texto) => traduzir(texto, ctx.idioma ?? "pt-BR"))
-        : traduzir(MENSAGEM_DO_NUMERO[veredito.codigo], ctx.idioma ?? "pt-BR");
+        ? mensagemDaContinua(continua, (texto) => traduzir(texto, ctx.idioma ?? IDIOMA_PADRAO))
+        : traduzir(MENSAGEM_DO_NUMERO[veredito.codigo], ctx.idioma ?? IDIOMA_PADRAO);
 
       throw new ApiError(
         409,
@@ -1022,7 +1023,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Janela de 24 horas fechada: texto livre é recusado pela plataforma (131047). Envie um modelo aprovado ou aguarde o cliente escrever.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1229,7 +1230,7 @@ export async function sendMessageHandler(
           "not_found",
           undefined,
           ctx.requestId,
-          traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+          traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
         );
       }
       const row = shared as {
@@ -1247,7 +1248,7 @@ export async function sendMessageHandler(
           "contact_anonymized",
           undefined,
           ctx.requestId,
-          traduzir("Contato anonimizado não pode ser compartilhado.", ctx.idioma ?? "pt-BR"),
+          traduzir("Contato anonimizado não pode ser compartilhado.", ctx.idioma ?? IDIOMA_PADRAO),
         );
       }
       // Cartão de pessoal também não sai (spec 21, etapa 11): compartilhar o
@@ -1258,7 +1259,7 @@ export async function sendMessageHandler(
           "forbidden",
           undefined,
           ctx.requestId,
-          traduzir("Contato marcado como pessoal.", ctx.idioma ?? "pt-BR"),
+          traduzir("Contato marcado como pessoal.", ctx.idioma ?? IDIOMA_PADRAO),
         );
       }
       if (!row.phone_number) {
@@ -1267,7 +1268,7 @@ export async function sendMessageHandler(
           "missing_phone_number",
           undefined,
           ctx.requestId,
-          traduzir("Contato sem telefone para envio como cartão.", ctx.idioma ?? "pt-BR"),
+          traduzir("Contato sem telefone para envio como cartão.", ctx.idioma ?? IDIOMA_PADRAO),
         );
       }
       const displayName = nomeDoContato(row) ?? row.phone_number;
@@ -1290,7 +1291,7 @@ export async function sendMessageHandler(
           "invalid_payload",
           undefined,
           ctx.requestId,
-          traduzir("Telefone inválido para envio como cartão.", ctx.idioma ?? "pt-BR"),
+          traduzir("Telefone inválido para envio como cartão.", ctx.idioma ?? IDIOMA_PADRAO),
         );
       }
       const nameRaw = typeof o.name === "string" ? o.name.trim() : "";
@@ -1308,7 +1309,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Informe metadata.shared_contact_id ou metadata.shared_contact com telefone.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1350,7 +1351,7 @@ export async function sendMessageHandler(
         "validation_error",
         undefined,
         ctx.requestId,
-        traduzir("A mensagem citada não é desta conversa.", ctx.idioma ?? "pt-BR"),
+        traduzir("A mensagem citada não é desta conversa.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
     if ((alvo as { revoked_at?: string | null }).revoked_at) {
@@ -1361,7 +1362,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "A mensagem citada foi apagada e não pode ser citada. Envie a resposta sem citá-la.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1402,7 +1403,7 @@ export async function sendMessageHandler(
       ctx.requestId,
       traduzir(
         "Envio em nome de outro usuário exige o escopo messages:on_behalf.",
-        ctx.idioma ?? "pt-BR",
+        ctx.idioma ?? IDIOMA_PADRAO,
       ),
     );
   }
@@ -1416,7 +1417,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Agentes de IA não podem enviar mensagens institucionais.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1429,7 +1430,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Envio institucional exige o escopo messages:institutional.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1441,7 +1442,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Mensagens institucionais não podem ser enviadas em nome de um atendente.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1453,7 +1454,7 @@ export async function sendMessageHandler(
         ctx.requestId,
         traduzir(
           "Não é possível enviar mensagem institucional em conversa encerrada, resolvida ou arquivada.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -2258,7 +2259,7 @@ export async function sendMessageHandler(
           ctx.requestId,
           traduzir(
             "Não é possível enviar mensagem institucional em conversa encerrada, resolvida ou arquivada.",
-            ctx.idioma ?? "pt-BR",
+            ctx.idioma ?? IDIOMA_PADRAO,
           ),
         );
       }

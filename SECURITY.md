@@ -1,34 +1,34 @@
-# Política de Segurança
+# Security Policy
 
-## Versões suportadas
+## Supported versions
 
-O DeskcommCRM é distribuído em rolling release a partir da branch `main`. Correções de segurança são aplicadas apenas à versão mais recente — mantenha sua instalação atualizada (`bash hostgator-setup-kit/update.sh` em self-host).
+This project is distributed as a rolling release from the `main` branch. Security fixes are applied only to the latest version, so keep your installation up to date (`bash hostgator-setup-kit/update.sh` when self-hosted).
 
-| Versão | Suportada |
+| Version | Supported |
 | --- | --- |
-| `main` (mais recente) | ✅ |
-| Snapshots antigos | ❌ |
+| `main` (latest) | ✅ |
+| Old snapshots | ❌ |
 
-## Reportando uma vulnerabilidade
+## Reporting a vulnerability
 
-**Não abra issue pública para vulnerabilidades.**
+**Don't open a public issue for vulnerabilities.**
 
-Use o [relato privado de vulnerabilidades do GitHub](https://github.com/melgarafael/DeskcommCRM/security/advisories/new) — o relato chega só aos mantenedores, e o histórico fica auditável.
+For a flaw in the original DeskcommCRM code, use [GitHub's private vulnerability report](https://github.com/melgarafael/DeskcommCRM/security/advisories/new). It reaches only the maintainers of the original project, and the history stays auditable.
 
-O que esperar:
+What the original project says to expect:
 
-- **Confirmação de recebimento** em até 7 dias.
-- **Avaliação e resposta** em até 30 dias, com plano de correção quando confirmada.
-- **Crédito** no advisory publicado, se você quiser.
+- **Confirmation of receipt** within 7 days.
+- **Assessment and reply** within 30 days, with a fix plan when confirmed.
+- **Credit** in the published advisory, if you want it.
 
-## Escopo
+## Scope
 
-Interessam especialmente relatos sobre:
+Reports about these are especially useful:
 
-- Vazamento entre tenants (bypass de RLS ou de filtro `organization_id`)
-- Bypass de autenticação/RBAC (roles `viewer`/`agent`/`manager`/`admin`, super-admin)
-- Exposição de dados pessoais (LGPD): contatos, conversas, mídia do WhatsApp
-- Injeção via payloads de webhook (WAHA, Nuvemshop) ou da API `/api/v1`
-- Vazamento de segredos (API keys, tokens bearer, cookies de sessão)
+- Data leaking between tenants (bypassing RLS or the `organization_id` filter)
+- Bypassing authentication/RBAC (roles `viewer`/`agent`/`manager`/`admin`, super-admin)
+- Exposure of personal data: contacts, conversations, WhatsApp media
+- Injection through webhook payloads (WAHA, Nuvemshop) or the `/api/v1` API
+- Leaked secrets (API keys, bearer tokens, session cookies)
 
-Instalações self-host são responsabilidade de quem hospeda; problemas de configuração do servidor (firewall, TLS do VPS etc.) estão fora do escopo do projeto, mas melhorias no kit de instalação são bem-vindas como issue normal.
+Whoever hosts a self-hosted installation is responsible for it. Server configuration problems (firewall, VPS TLS and so on) are outside the project's scope, but improvements to the installation kit are welcome as a normal issue.

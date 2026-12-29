@@ -6,6 +6,7 @@
  * - Lançam `ApiError` em caso de erro estruturado; sucesso retorna data.
  * - Audit + emit_event são responsabilidade do handler (DRY entre REST e MCP).
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { normalizarTelefoneIN } from "@/lib/pais/telefone-in";
 import { paisDaInstalacao } from "@/lib/pais/instalacao";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -402,7 +403,7 @@ export async function listContactsHandler(
         "invalid_cursor",
         undefined,
         ctx.requestId,
-        traduzir("Cursor inválido.", ctx.idioma ?? "pt-BR"),
+        traduzir("Cursor inválido.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
     const op = asc ? "gt" : "lt";
@@ -526,7 +527,7 @@ export async function getContactHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   const contact = fichaDaResposta(data as LinhaDeContato);
@@ -617,7 +618,7 @@ async function erroDeConflitoUnico(
   excluirId?: string,
 ): Promise<ApiError | null> {
   if (erro.code !== "23505") return null;
-  const idioma = ctx.idioma ?? "pt-BR";
+  const idioma = ctx.idioma ?? IDIOMA_PADRAO;
   const conflito = (idNaVista: string | undefined, mensagem: string) =>
     new ApiError(
       409,
@@ -785,7 +786,7 @@ export async function createContactHandler(
         "conflict",
         undefined,
         ctx.requestId,
-        traduzir("Este negócio já tem contato vinculado. Atualize a ficha.", ctx.idioma ?? "pt-BR"),
+        traduzir("Este negócio já tem contato vinculado. Atualize a ficha.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     if (insErr.code === "42501") throw new ApiError(403, "forbidden", undefined, ctx.requestId);
     // 409 quando o dado já pertence a um contato vivo desta organização (#3084).
@@ -946,7 +947,7 @@ export async function patchContactHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
   if (existing.is_anonymized) {
@@ -955,7 +956,7 @@ export async function patchContactHandler(
       "lgpd_anonymization_irreversible",
       undefined,
       ctx.requestId,
-      traduzir("Contato anonimizado — edição bloqueada (LGPD).", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato anonimizado — edição bloqueada (LGPD).", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1056,7 +1057,7 @@ export async function patchContactHandler(
         ctx.requestId,
         traduzir(
           "Este contato disse que não tem interesse. Só um administrador desfaz essa recusa, na aba LGPD da ficha do contato.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1075,7 +1076,7 @@ export async function patchContactHandler(
         ctx.requestId,
         traduzir(
           "Este contato recusou o atendimento por IA. A edição do contato não altera essa recusa.",
-          ctx.idioma ?? "pt-BR",
+          ctx.idioma ?? IDIOMA_PADRAO,
         ),
       );
     }
@@ -1099,7 +1100,7 @@ export async function patchContactHandler(
       "invalid_request",
       undefined,
       ctx.requestId,
-      traduzir("Nenhum campo para atualizar.", ctx.idioma ?? "pt-BR"),
+      traduzir("Nenhum campo para atualizar.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1122,7 +1123,7 @@ export async function patchContactHandler(
         "primary_phone_has_extras",
         undefined,
         ctx.requestId,
-        traduzir("Torne outro número principal antes de remover este.", ctx.idioma ?? "pt-BR"),
+        traduzir("Torne outro número principal antes de remover este.", ctx.idioma ?? IDIOMA_PADRAO),
       );
     }
   }
@@ -1155,7 +1156,7 @@ export async function patchContactHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado após update.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado após update.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 
@@ -1369,7 +1370,7 @@ async function contatoExistente(supabase: SB, ctx: HandlerCtx, contactId: string
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 }
@@ -1463,7 +1464,7 @@ export async function deleteContactHandler(
       ctx.requestId,
       traduzir(
         "Não foi possível excluir: o contato ainda tem registros vinculados.",
-        ctx.idioma ?? "pt-BR",
+        ctx.idioma ?? IDIOMA_PADRAO,
       ),
     );
   }
@@ -1531,7 +1532,7 @@ export async function deleteContactHandler(
       "not_found",
       undefined,
       ctx.requestId,
-      traduzir("Contato não encontrado.", ctx.idioma ?? "pt-BR"),
+      traduzir("Contato não encontrado.", ctx.idioma ?? IDIOMA_PADRAO),
     );
   }
 

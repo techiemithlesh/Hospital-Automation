@@ -266,7 +266,7 @@ export function ContactsListClient() {
       link.remove();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error(falhou);
+      toast.error(t(falhou));
     }
   }, [selecao.selecionados, t]);
 

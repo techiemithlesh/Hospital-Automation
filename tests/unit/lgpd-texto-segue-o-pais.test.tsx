@@ -327,6 +327,12 @@ describe("alarme ao encarregado", () => {
   });
 });
 
+/**
+ * O texto do PDF passa por tradução, e cada frase virou um nó próprio: onde o
+ * JSX quebra mudou, as palavras não. Compara as palavras, não a quebra dos nós.
+ */
+const soAsPalavras = (texto: string) => texto.replace(/[\u0001\s]+/g, "");
+
 describe("data.json e PDF de acesso", () => {
   it("Brasil: o data.json é o de antes, sem `lei_rotulo` nem `fuso` — fora as duas chaves do doc 110", async () => {
     const { vazio, cheio } = await dataJson(null, "America/Sao_Paulo");
@@ -359,13 +365,15 @@ describe("data.json e PDF de acesso", () => {
     // O rótulo vem do PERFIL do Brasil (`lei.rotuloNoDocumento`), e não mais
     // de um literal no renderizador: o art. 18 é um direito, não uma base.
     const { cheio } = await dataJson(null, "America/Sao_Paulo");
-    expect(pdfDe(cheio).join("\u0001")).toBe(fixture("pdf-textos.txt"));
+    expect(soAsPalavras(pdfDe(cheio).join("\u0001"))).toBe(soAsPalavras(fixture("pdf-textos.txt")));
   });
 
   it("Brasil: CPF informado na conversa sai mascarado (#2341) e o aviso de assinatura sai como antes", async () => {
     const { cheio } = await dataJson(null, "America/Sao_Paulo");
     const pdf = pdfDe(cheio, { contato: { cpf_informado_na_conversa: true }, unsignedWarning: true });
-    expect(pdf.join("\u0001")).toBe(fixture("pdf-textos-cpf-da-conversa-e-aviso.txt"));
+    expect(soAsPalavras(pdf.join("\u0001"))).toBe(
+      soAsPalavras(fixture("pdf-textos-cpf-da-conversa-e-aviso.txt")),
+    );
   });
 
   it("Portugal: o CPF que veio da conversa é chamado de CPF, não de NIF", async () => {

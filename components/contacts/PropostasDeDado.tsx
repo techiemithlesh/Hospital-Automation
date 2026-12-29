@@ -127,7 +127,7 @@ export function PropostasDeDado({ contactId, podeDecidir, aoDecidir }: Props) {
         {t("Nada foi salvo ainda. Confira o que a pessoa escreveu e decida.")}
       </p>
 
-      {erro && <p className="mb-3 text-sm text-error-fg">{erro}</p>}
+      {erro && <p className="mb-3 text-sm text-error-fg">{t(erro)}</p>}
 
       <ul className="space-y-3">
         {(itens ?? []).map((p) => (

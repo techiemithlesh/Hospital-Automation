@@ -48,7 +48,7 @@ beforeAll(() => {
 
 describe("a agenda nasce com o que marcar", () => {
   it("organização NOVA nasce com o piso — é o trigger", () => {
-    expect(tipos(ORG_NOVA)).toEqual(["consulta", "reuniao", "atendimento"]);
+    expect(tipos(ORG_NOVA)).toEqual(["consultation", "follow-up", "treatment"]);
   });
 
   it("os tipos semeados são VÁLIDOS contra o CHECK de categoria", () => {
@@ -81,12 +81,12 @@ describe("a agenda nasce com o que marcar", () => {
   it("o que o dono EDITOU sobrevive a re-semear", () => {
     sql(`update public.calendar_event_types
             set name = 'Consulta de avaliação', duration_minutes = 50
-          where organization_id = '${ORG_NOVA}' and slug = 'consulta';`);
+          where organization_id = '${ORG_NOVA}' and slug = 'consultation';`);
     sql(`select public.fn_semear_tipos_de_agendamento('${ORG_NOVA}');`);
     const nome = sql(`select name from public.calendar_event_types
-                       where organization_id = '${ORG_NOVA}' and slug = 'consulta';`);
+                       where organization_id = '${ORG_NOVA}' and slug = 'consultation';`);
     const duracao = sql(`select duration_minutes from public.calendar_event_types
-                          where organization_id = '${ORG_NOVA}' and slug = 'consulta';`);
+                          where organization_id = '${ORG_NOVA}' and slug = 'consultation';`);
     expect(nome).toBe("Consulta de avaliação");
     expect(duracao).toBe("50");
   });

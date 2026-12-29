@@ -125,7 +125,7 @@ check "install.sh recusa cloudflared no modo single-server" \
 check "install.sh grava CLOUDFLARE_TUNNEL_TOKEN no .env" \
   bash -c 'grep -qE "envq CLOUDFLARE_TUNNEL_TOKEN" "$1"' _ "$KIT_DIR/install.sh"
 check "install-single-server.sh recusa cloudflared" \
-  bash -c 'grep -q "não suporta REVERSE_PROXY=cloudflared" "$1"' _ "$KIT_DIR/install-single-server.sh"
+  bash -c 'grep -q "does not support REVERSE_PROXY=cloudflared" "$1"' _ "$KIT_DIR/install-single-server.sh"
 check "update.sh não recria o Caddy em modo cloudflared" \
   bash -c 'grep -qE "traefik\|npm\|cloudflared\)" "$1"' _ "$KIT_DIR/update.sh"
 check "_common.sh declara COMPOSE_CLOUDFLARED" \

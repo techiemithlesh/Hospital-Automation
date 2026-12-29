@@ -501,7 +501,7 @@ export function ContactDetailClient({
           <TabsTrigger value="overview">{t("Visão geral")}</TabsTrigger>
           <TabsTrigger value="timeline">{t("Linha do tempo")}</TabsTrigger>
           <TabsTrigger value="diagnostico">{t("Diagnóstico")}</TabsTrigger>
-          {isAdmin && <TabsTrigger value="lgpd">LGPD</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="lgpd">{t("LGPD")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">

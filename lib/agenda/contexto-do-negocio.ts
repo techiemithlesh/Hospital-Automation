@@ -27,6 +27,8 @@
  *    o bloco só sai do CRM quando alguém liga na tela do tipo.
  */
 
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
+
 /** Uma linha da proposta do negócio (`crm_proposal_items`). */
 export interface ItemDaProposta {
   descricao: string;
@@ -72,7 +74,7 @@ export function escaparHtml(valor: string): string {
 export function linhaDoProduto(item: ItemDaProposta): string {
   const descricao = item.descricao.trim();
   const quantidade = Number.isFinite(item.quantidade) && item.quantidade > 0 ? item.quantidade : 1;
-  const rotulo = quantidade.toLocaleString("pt-BR");
+  const rotulo = quantidade.toLocaleString(TAG_PADRAO);
   return `${escaparHtml(descricao)} (${rotulo}×)`;
 }
 

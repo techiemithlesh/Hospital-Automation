@@ -27,6 +27,7 @@
  * código): este arquivo só desenha. É o que permite testar o texto sem abrir
  * PDF, e o PDF sem redigitar texto.
  */
+import { naLinguaDaInstalacao as L } from "@/lib/i18n/da-instalacao";
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
@@ -68,28 +69,28 @@ export function AtestadoDeAnonimizacaoPdf({ dados, codigo, algoritmo }: PropsDoA
   const e = dados.evidencia;
   const executor = e.executor
     ? `${e.executor.nome}${e.executor.papel ? ` — ${e.executor.papel}` : ""}${e.executor.email ? ` <${e.executor.email}>` : ""}`
-    : "execução automática do sistema";
+    : L("execução automática do sistema");
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.title}>Atestado de Anonimização de Dados Pessoais</Text>
-          <Text style={styles.subtitle}>{`Protocolo #${dados.request_id.slice(0, 8)}`}</Text>
+          <Text style={styles.title}>{L("Atestado de Anonimização de Dados Pessoais")}</Text>
+          <Text style={styles.subtitle}>{`${L("Protocolo")} #${dados.request_id.slice(0, 8)}`}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Controlador</Text>
+          <Text style={styles.sectionTitle}>{L("Controlador")}</Text>
           <View style={styles.row}>
-            <Text style={styles.label}>Razão social:</Text>
+            <Text style={styles.label}>{L("Razão social:")}</Text>
             <Text style={styles.value}>{dados.organization_name}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>CNPJ:</Text>
-            <Text style={styles.value}>{dados.organization_document ?? "não cadastrado"}</Text>
+            <Text style={styles.label}>{L("CNPJ:")}</Text>
+            <Text style={styles.value}>{dados.organization_document ?? L("não cadastrado")}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Encarregado (DPO):</Text>
-            <Text style={styles.value}>{dados.organization_email ?? "não cadastrado"}</Text>
+            <Text style={styles.label}>{L("Encarregado (DPO):")}</Text>
+            <Text style={styles.value}>{dados.organization_email ?? L("não cadastrado")}</Text>
           </View>
         </View>
 
@@ -99,45 +100,43 @@ export function AtestadoDeAnonimizacaoPdf({ dados, codigo, algoritmo }: PropsDoA
           guardaria numa cópia nova o dado que a cascata acabou de apagar.
         */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Requerente</Text>
+          <Text style={styles.sectionTitle}>{L("Requerente")}</Text>
           <View style={styles.row}>
-            <Text style={styles.label}>Protocolo:</Text>
+            <Text style={styles.label}>{L("Protocolo:")}</Text>
             <Text style={styles.value}>{dados.request_id}</Text>
           </View>
           <Text style={styles.notaFina}>
-            O requerente é identificado apenas pelo protocolo do pedido: este documento não reproduz nome,
-            documento nem contato do titular — nem mascarados. É a trilha de auditoria que guarda o vínculo com
-            o pedido.
+            {L("O requerente é identificado apenas pelo protocolo do pedido: este documento não reproduz nome, documento nem contato do titular — nem mascarados. É a trilha de auditoria que guarda o vínculo com o pedido.")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Declaração</Text>
+          <Text style={styles.sectionTitle}>{L("Declaração")}</Text>
           <Text style={styles.declaracao}>{textoDaDeclaracao(dados)}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Execução</Text>
+          <Text style={styles.sectionTitle}>{L("Execução")}</Text>
           <View style={styles.row}>
-            <Text style={styles.label}>Data e hora:</Text>
+            <Text style={styles.label}>{L("Data e hora:")}</Text>
             <Text style={styles.value}>{dataHoraNoFuso(e.em, dados.fuso)}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Executado por:</Text>
+            <Text style={styles.label}>{L("Executado por:")}</Text>
             <Text style={styles.value}>{executor}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>IP de origem:</Text>
-            <Text style={styles.value}>{e.ip ?? "sem ato humano (execução automática)"}</Text>
+            <Text style={styles.label}>{L("IP de origem:")}</Text>
+            <Text style={styles.value}>{e.ip ?? L("sem ato humano (execução automática)")}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Origem do pedido:</Text>
-            <Text style={styles.value}>{e.origem === "aprovacao_manual" ? "aprovação no painel" : "automática"}</Text>
+            <Text style={styles.label}>{L("Origem do pedido:")}</Text>
+            <Text style={styles.value}>{e.origem === "aprovacao_manual" ? L("aprovação no painel") : L("automática")}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Escopo:</Text>
+            <Text style={styles.label}>{L("Escopo:")}</Text>
             <Text style={styles.value}>
-              {dados.escopo === "tenant" ? "base completa da organização" : "dados do titular"}
+              {dados.escopo === "tenant" ? L("base completa da organização") : L("dados do titular")}
             </Text>
           </View>
         </View>
@@ -145,20 +144,20 @@ export function AtestadoDeAnonimizacaoPdf({ dados, codigo, algoritmo }: PropsDoA
         <View style={styles.caixa}>
           <Text style={styles.caixaTitulo}>
             {algoritmo === "hmac-sha256"
-              ? "Código de autenticidade (HMAC-SHA256)"
-              : "Código de integridade (SHA-256 — instalação sem chave de assinatura)"}
+              ? L("Código de autenticidade (HMAC-SHA256)")
+              : L("Código de integridade (SHA-256 — instalação sem chave de assinatura)")}
           </Text>
           <Text style={styles.codigo}>{codigo}</Text>
           <Text style={styles.notaFina}>
             {algoritmo === "hmac-sha256"
-              ? "Produzido com a chave de assinatura desta instalação sobre os campos declarados neste documento: só quem tem a chave reproduz o código, e qualquer edição em qualquer campo o invalida."
-              : "Esta instalação não tem chave de assinatura configurada: o código prova que os campos declarados não foram editados, mas não prova a origem do documento."}
-            {` Formato ${VERSAO_DO_ATESTADO}. O código é citável e reconferível pelo controlador.`}
+              ? L("Produzido com a chave de assinatura desta instalação sobre os campos declarados neste documento: só quem tem a chave reproduz o código, e qualquer edição em qualquer campo o invalida.")
+              : L("Esta instalação não tem chave de assinatura configurada: o código prova que os campos declarados não foram editados, mas não prova a origem do documento.")}
+            {` ${L("Formato")} ${VERSAO_DO_ATESTADO}. ${L("O código é citável e reconferível pelo controlador.")}`}
           </Text>
         </View>
 
         <Text style={styles.footer} fixed render={({ pageNumber, totalPages }) =>
-          `Documento gerado automaticamente pelo sistema do controlador · página ${pageNumber} de ${totalPages}`
+          `${L("Documento gerado automaticamente pelo sistema do controlador")} · ${L("página")} ${pageNumber}/${totalPages}`
         } />
       </Page>
     </Document>

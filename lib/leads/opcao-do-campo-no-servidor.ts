@@ -25,6 +25,7 @@
  * passa), e não o `ctx.actor`: `webhook_source` também é o ator da automação
  * `create_or_move_lead` e da prospecção, que continuam na régua.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { ApiError } from "@/lib/api/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
@@ -106,7 +107,7 @@ export function canonizaOpcoesDoFunil(
   );
 
   if (recusas.length > 0 && opcoes.manterForaDaLista !== true) {
-    throw erroForaDaLista(recusas, ctx.requestId, ctx.idioma ?? "pt-BR");
+    throw erroForaDaLista(recusas, ctx.requestId, ctx.idioma ?? IDIOMA_PADRAO);
   }
 
   // `mudados` e `recusas` vêm disjuntos (o recusado nunca é canônico), então o

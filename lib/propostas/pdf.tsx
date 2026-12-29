@@ -1,7 +1,8 @@
+import { naLinguaDaInstalacao as L } from "@/lib/i18n/da-instalacao";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
-import { formatarMoeda } from "./moeda";
+import { moedaNoPdf } from "./moeda";
 
 const styles = StyleSheet.create({
   page: { padding: 32, fontSize: 10 },
@@ -44,7 +45,7 @@ function PropostaPdfDoc({ d }: { d: PropostaPdfInput }): React.ReactElement {
         <View style={styles.header}>
           <View>
             <Text style={[styles.titulo, accent ? { color: accent } : undefined]}>{d.titulo}</Text>
-            {d.numero && <Text>Proposta {String(d.numero).padStart(4, "0")}/{d.ano}{d.versao > 1 ? ` — v${d.versao}` : ""}</Text>}
+            {d.numero && <Text>{L("Proposta")}{" "}{String(d.numero).padStart(4, "0")}/{d.ano}{d.versao > 1 ? ` — v${d.versao}` : ""}</Text>}
           </View>
           {d.marca.logoUrl ? (
             <Image src={d.marca.logoUrl} style={styles.logo} />
@@ -53,7 +54,7 @@ function PropostaPdfDoc({ d }: { d: PropostaPdfInput }): React.ReactElement {
           )}
         </View>
 
-        <Text>Para: {d.destinatario.nome}</Text>
+        <Text>{L("Para:")}{" "}{d.destinatario.nome}</Text>
 
         <View style={{ marginTop: 16 }}>
           {d.itens.map((it, i) => (
@@ -62,21 +63,21 @@ function PropostaPdfDoc({ d }: { d: PropostaPdfInput }): React.ReactElement {
                 {it.imagemUrl && <Image src={it.imagemUrl} style={styles.itemImagem} />}
                 <Text>{it.descricao} (x{it.quantidade})</Text>
               </View>
-              <Text>{formatarMoeda(it.quantidade * it.precoUnitarioCents - it.descontoCents, d.moeda)}</Text>
+              <Text>{moedaNoPdf(it.quantidade * it.precoUnitarioCents - it.descontoCents, d.moeda)}</Text>
             </View>
           ))}
         </View>
 
-        <Text style={[styles.total, accent ? { color: accent } : undefined]}>Total: {formatarMoeda(d.totalCents, d.moeda)}</Text>
+        <Text style={[styles.total, accent ? { color: accent } : undefined]}>{L("Total:")}{" "}{moedaNoPdf(d.totalCents, d.moeda)}</Text>
 
-        {d.validUntil && <Text style={{ marginTop: 8 }}>Válida até {d.validUntil}</Text>}
+        {d.validUntil && <Text style={{ marginTop: 8 }}>{L("Válida até")}{" "}{d.validUntil}</Text>}
         {d.condicoes && <Text style={{ marginTop: 8 }}>{d.condicoes}</Text>}
 
         <Text
           style={styles.footer}
           fixed
           render={({ pageNumber, totalPages }) =>
-            `${d.marca.app_name ?? "Proposta comercial"} — página ${pageNumber} de ${totalPages}`
+            `${d.marca.app_name ?? L("Proposta comercial")} — ${L("página")} ${pageNumber}/${totalPages}`
           }
         />
       </Page>

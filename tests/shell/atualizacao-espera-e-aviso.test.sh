@@ -55,7 +55,7 @@ set -e -o pipefail
 PROJECT_DIR="$ESPERA_TEST_PROJECT"
 MARCA_SEGREDO_DO_CRON_NOME=.senha-trocada
 REFUSED_RC=42
-SYSTEM_UPDATE_WINDOW_TZ_PADRAO=America/Sao_Paulo
+SYSTEM_UPDATE_WINDOW_TZ_PADRAO=Asia/Kolkata
 enter_project() { cd "$PROJECT_DIR"; }
 recusar_projeto_de_outra_arvore() { return 0; }
 ultima_release_estavel() { printf 'v1.90.0'; }

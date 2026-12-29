@@ -40,6 +40,7 @@
  * permite o teste antigo continuar sendo prova do piso em vez de virar
  * decoração.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { renderDeclaracaoParaHumano, type DeclaracaoDoTurno } from "@/lib/agent-engine/agent/declaracao";
 import { falaDoClienteSemMoldura } from "@/lib/agent-engine/edge/crm/moldura-de-midia";
 import { traduzir } from "@/lib/i18n/dicionario";
@@ -286,7 +287,7 @@ export function montarBriefingDaPassagem(e: EntradaDoBriefing): BriefingDaPassag
   // A declaração fresca vence a do checkpoint: a do checkpoint é do turno
   // anterior, e numa passagem o que vale é o que a pessoa acabou de dizer.
   const declaracao = e.declaracaoDoTurno ?? e.checkpoint?.declaracao ?? null;
-  const idioma: Idioma = e.idioma ?? "pt-BR";
+  const idioma: Idioma = e.idioma ?? IDIOMA_PADRAO;
   const tr = (chave: string): string => traduzir(chave, idioma);
   const rotulo = (chave: string, texto: string): string => tr(chave).replace("{texto}", () => texto);
   const doCheckpoint = blocoDoCheckpoint(e.checkpoint, declaracao, idioma);

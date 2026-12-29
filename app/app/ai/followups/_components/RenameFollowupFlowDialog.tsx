@@ -73,7 +73,7 @@ function RenameForm({
       </div>
       {erro && (
         <p role="alert" data-testid="rename-flow-error" className="text-sm text-error-fg">
-          {erro}
+          {t(erro)}
         </p>
       )}
       <DialogFooter>

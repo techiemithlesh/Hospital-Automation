@@ -118,7 +118,7 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
             </div>
             {error && (
               <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {error}
+                {t(error)}
               </div>
             )}
             {semResposta && <AvisoSemResposta />}
@@ -186,7 +186,7 @@ export function MfaEnrollModal({ motivo = "obrigatorio" }: { motivo?: "obrigator
                   />
                   {error && (
                     <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">
-                      {error}
+                      {t(error)}
                     </div>
                   )}
                   {semResposta && <AvisoSemResposta />}

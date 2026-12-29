@@ -1,3 +1,4 @@
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 /**
  * POST   /api/v1/conversations/[id]/snooze — define lembrete ("avise se o lead não responder em X h").
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<R
     if (!authz.ok) return authz.response;
     const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
     if (teto) return teto;
-    const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+    const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
     const { organizationId } = authz;
     const supabase = authz.supabase;
     const actorId = authz.actor.type === "user" ? authz.actor.id : null;
@@ -144,7 +145,7 @@ export async function DELETE(_req: NextRequest, { params }: RouteParams): Promis
     if (!authz.ok) return authz.response;
     const teto = await tetoDeEscritaDoToken(authz, "conversations", requestId);
     if (teto) return teto;
-    const t = (texto: string) => traduzir(texto, authz.idioma ?? "pt-BR");
+    const t = (texto: string) => traduzir(texto, authz.idioma ?? IDIOMA_PADRAO);
     const { organizationId } = authz;
     const supabase = authz.supabase;
     const actorId = authz.actor.type === "user" ? authz.actor.id : null;

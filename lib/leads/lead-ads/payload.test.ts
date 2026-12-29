@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { lerLeadsDoFormularioMeta, respostasDosAvisos } from "./payload";
+import { leadComRespostas, lerLeadsDoFormularioMeta, respostasDoFieldData, respostasDosAvisos } from "./payload";
 import {
   ESPERADO_DO_EXEMPLO,
   PAYLOAD_DOCUMENTADO_DA_META,
@@ -197,5 +197,36 @@ describe("respostasDosAvisos", () => {
         { checkbox_key: "optional_1", is_checked: "" },
       ]),
     ).toEqual([{ campo: "custom_disclaimer_optional_1", valor: "true" }]);
+  });
+});
+
+describe("form fields as they are written in India", () => {
+  const lead = (campos: Array<[string, string]>) =>
+    leadComRespostas(
+      { leadgenId: "1", pageId: null, formId: null, adId: null, campaignId: null, criadoEm: null, entradaEm: null, nome: null, telefone: null, email: null, respostas: [], campos: {} },
+      respostasDoFieldData(campos.map(([name, valor]) => ({ name, values: [valor] }))),
+    );
+
+  it.each(["WhatsApp number", "whatsapp_number", "Mobile Number", "mobile_no.", "Contact number", "मोबाइल नंबर", "फ़ोन नंबर", "मोबाइल नंबर?"])(
+    "saves the phone asked for as %s",
+    (campo) => {
+      const l = lead([["Your name", "Priya"], [campo, "+919876543210"]]);
+      expect(l.telefone).toBe("+919876543210");
+      expect(l.nome).toBe("Priya");
+      expect(l.campos).toEqual({});
+    },
+  );
+
+  it("keeps the answers to questions written in Hindi", () => {
+    expect(lead([["आपको कौन सा इलाज चाहिए?", "IVF"], ["कब आना चाहेंगे?", "कल"]]).campos).toEqual({
+      "आपको_कौन_सा_इलाज_चाहिए": "IVF",
+      "कब_आना_चाहेंगे": "कल",
+    });
+  });
+
+  it("never takes somebody else's phone for the patient's", () => {
+    const l = lead([["Guardian's phone number", "+919876543210"]]);
+    expect(l.telefone).toBeNull();
+    expect(l.campos).toEqual({ guardian_s_phone_number: "+919876543210" });
   });
 });

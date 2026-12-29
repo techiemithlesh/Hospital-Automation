@@ -111,7 +111,7 @@ export function RecoverOrganizationForm({
       )}
       {error && (
         <p className="text-sm text-destructive" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       {semResposta && <AvisoSemResposta />}

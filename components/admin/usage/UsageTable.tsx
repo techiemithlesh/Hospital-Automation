@@ -1,4 +1,5 @@
 "use client";
+import { TAG_PADRAO } from "@/lib/i18n/idiomas";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +27,7 @@ import { useT } from "@/hooks/i18n/useT";
 const fmtUSD = formatCentsUSD;
 
 function fmtNum(n: number): string {
-  return n.toLocaleString("pt-BR");
+  return n.toLocaleString(TAG_PADRAO);
 }
 
 // ---------------------------------------------------------------------------

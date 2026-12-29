@@ -32,8 +32,8 @@ import { ROTULO_DO_PASSO } from "@/lib/leads/agent-mapping";
  * que a chama "Em qualificação". Um nome por coisa é o que faz o botão levar a
  * algum lugar reconhecível.
  */
-function nomeiaPassos(steps: string[]): string {
-  return steps.map((s) => ROTULO_DO_PASSO[s as LeadStage] ?? s).join(", ");
+function nomeiaPassos(steps: string[], t: (texto: string) => string): string {
+  return steps.map((s) => t(ROTULO_DO_PASSO[s as LeadStage] ?? s)).join(", ");
 }
 
 type Traduzir = (texto: string) => string;
@@ -94,7 +94,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"], t: Traduzir = IDENT
         )
           .replace("{funil}", () => p.pipeline_name)
           .replace("{n}", () => String(p.steps.length))
-          .replace("{passos}", () => nomeiaPassos(p.steps)) +
+          .replace("{passos}", () => nomeiaPassos(p.steps, t)) +
         ressalvaDeFechamento(p.steps, t),
       // ⚠️ ESTE LINK É O QUE FECHA O CICLO. Antes ele apontava para o quadro com o
       // verbo "Ver", porque não existia lugar nenhum no produto para escrever

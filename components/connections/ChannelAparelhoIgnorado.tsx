@@ -184,7 +184,7 @@ function Formulario({ channelId, inicial, onClose }: { channelId: string; inicia
 
       {erro && (
         <p role="alert" className="text-sm text-destructive">
-          {erro}
+          {t(erro)}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

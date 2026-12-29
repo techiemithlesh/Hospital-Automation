@@ -17,6 +17,7 @@
  * `organizationId` vem da SESSÃO (`requireRole`), nunca do corpo; o admin client ignora RLS,
  * então toda leitura de vínculo filtra `organization_id` à mão.
  */
+import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { env } from "@/lib/env";
@@ -101,7 +102,7 @@ export async function modulosNaTela(
     if (!UUID.test(organizationId)) return [];
     const crm = origemDoCrm();
     if (!crm) return [];
-    const locale = opcoes.locale ?? "pt-BR";
+    const locale = opcoes.locale ?? IDIOMA_PADRAO;
     const supabase = opcoes.supabase ?? createAdminClient();
 
     // 1. Vínculos ligados DESTA organização (filtro à mão, organização da sessão).
